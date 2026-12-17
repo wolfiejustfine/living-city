@@ -59,6 +59,8 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:5px;margin
 nav button{padding:0 10px}
 dialog{max-width:min(500px,92vw);max-height:80vh;padding:24px}
 dialog::backdrop{background:#06152394}dialog p{margin:12px 0}
+dialog .author{white-space:nowrap;display:inline-block;padding-block:5px;margin-block:-5px;text-underline-offset:3px}
+dialog .author:hover,dialog .author:focus-visible{color:#fff}
 dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 #boot{background:radial-gradient(ellipse at 50% 70%,#273947,#111c24);display:grid;place-content:center;text-align:center;z-index:5;pointer-events:none}
 #boot svg{width:min(540px,80vw);height:auto;color:var(--gold);margin-bottom:20px}
@@ -341,7 +343,7 @@ nav button{min-height:44px;white-space:nowrap}
 <footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
-<button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
+<button class="close" aria-label="Закрыть">×</button><small>Living City · <a class="author" href="https://github.com/wolfiejustfine" target="_blank" rel="noopener noreferrer" title="GitHub · @wolfiejustfine">Алан Кодзаев</a></small><h2>О карте</h2>
 <p id="aboutText">Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение людей, велосипедов, машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
@@ -418,5 +420,5 @@ THE SOFTWARE.
 <div class="stages" aria-hidden="true"><i></i><i></i><i></i></div>
 <p role="status"><span lang="ru">Открываем карту…</span><span lang="en">Opening the map…</span></p>
 <button class="accent" type="button" id="retry" hidden onclick="location.reload()"><span lang="ru">Повторить</span><span lang="en">Try again</span></button></div>
-<script type="module" src="./map-45f0f127816967ba.js" onerror="document.querySelector('#retry').hidden=false;document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
+<script type="module" src="./map-8e5a472c855d9b9d.js" onerror="document.querySelector('#retry').hidden=false;document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
 </body></html>
