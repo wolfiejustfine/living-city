@@ -37,8 +37,10 @@ describe('Хабаровск', () => {
       expect(p.tilt).toBeLessThanOrEqual(89);
     }
     const bridge = views.get('Хабаровский мост')!;
-    expect(toLat(bridge.z!)).toBeCloseTo(48.5362, 4);
-    expect(toLon(bridge.x!)).toBeCloseTo(135.00095, 4);
+    expect(toLat(bridge.z!)).toBeCloseTo(48.53630, 4);
+    expect(toLon(bridge.x!)).toBeCloseTo(135.00091, 4);
+    // Keep the bridge deck in the detailed terrain on the lowest graphics tier.
+    expect(bridge.dist).toBeLessThan(3300);
     const [south, west, north, east] = CITY.sea!;
     for (const [, x, z] of CITY.labels!.water!) {
       expect(toLon(x)).toBeGreaterThan(west);
