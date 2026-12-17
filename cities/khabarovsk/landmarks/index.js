@@ -40,6 +40,9 @@ export function landmarks(en){
   const objects=[],group=new Group(),mat=new Matrix4(),white=new Color('#ffffff');
   en.scene.add(group);
   function put(geo,site,poses){
+    // Keep windows and beacons emissive. Floodlights tint only opaque surfaces.
+    const glow=geo.getAttribute('glow');
+    for(let i=0;i<glow.count;i++)if(glow.getX(i)===0)glow.setX(i,site===bridge?9:8);
     const batch=new Batch(geo,false,group,obj=>en.casters.push(obj),poses.length);
     for(const {x,y,z,yaw} of poses)batch.add(mat.makeRotationY(rad(yaw)).setPosition(x,y,z),white,.5,0);
     batch.flush();

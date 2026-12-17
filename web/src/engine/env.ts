@@ -34,8 +34,16 @@ float shadowAt(vec3 wp, vec3 N){
   vec4 c=uShadowMat*vec4(p,1.); vec3 s=c.xyz/c.w*.5+.5;
   if(s.z>1.||s.x<0.||s.x>1.||s.y<0.||s.y>1.) return 1.;
   float e=min(min(s.x,1.-s.x),min(s.y,1.-s.y)); float fade=smoothstep(0.,.06,e);
-  s.z-=.0006; float a=h21(gl_FragCoord.xy)*6.283; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); float r=0.;
-  for(int i=0;i<7;i++){float t=(float(i)+.5)/7.;vec2 o=R*(vec2(cos(float(i)*2.4),sin(float(i)*2.4))*sqrt(t)*2.1);r+=texture(uShadowMap,vec3(s.xy+o*uShadowTexel,s.z));}
+  #ifdef TIGHT_SHADOW
+  // At city scale the default bias can remove an entire low-rise shadow.
+  s.z-=.000105;
+  const float radius=1.28;
+  #else
+  s.z-=.0006;
+  const float radius=2.1;
+  #endif
+  float a=h21(gl_FragCoord.xy)*6.283; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); float r=0.;
+  for(int i=0;i<7;i++){float t=(float(i)+.5)/7.;vec2 o=R*(vec2(cos(float(i)*2.4),sin(float(i)*2.4))*sqrt(t)*radius);r+=texture(uShadowMap,vec3(s.xy+o*uShadowTexel,s.z));}
   return mix(1.,r/7.,fade);
 }
 float cloudAt(vec2 xz){

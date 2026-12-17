@@ -1,3 +1,4 @@
+import {tuneSky} from '../lighting/index.js';
 import {t as tr,isEnglish,place} from '../i18n/ui.js';
 import { Matrix4, Color, Vector3, Group } from 'three';
 import { toX, toZ } from '../../../shared/geo.ts';
@@ -32,9 +33,10 @@ export function attach({en,close,go,show,light,reduced,river}){
     const snow=Math.min(1,(w.snowDepthM||0)/.12);
     const wet=Math.min(1,(w.precipMmH||0)/2);
     const s=applySky(t,w,{...phenology(t),snow,wet});
+    tuneSky(s,w.cloud);
     U.uHour.value=((t/3600000)+10)%24;
     en.night=s.night;en.soft=.25+s.night*.55;
-    en.exposure=1.27+.82*s.night+.16*(w.cloud||0);
+    en.exposure=1.02+1.09*s.night+.23*(w.cloud||0);
     en.sDirty=true;
     weather.snow=reduced.matches?0:Math.min(1,(w.snowMmH||0)/2);
     weather.rain=reduced.matches?0:Math.min(1,((w.precipMmH||0)-(w.snowMmH||0))/3);

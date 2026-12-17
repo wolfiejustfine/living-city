@@ -11,6 +11,9 @@ void main(){ vec4 w=modelMatrix*vec4(pos4.xyz,1.); vW=w.xyz; vP=pos4.xyz*2047.93
 const FRAG = COMMON_FRAG + /* glsl */ `
 varying vec3 vW; varying vec3 vP; varying float vH; varying vec4 vA; varying vec2 vL; uniform float uMode,uMaskLo;
 vec3 pick(vec3 a,vec3 b,vec3 c,vec3 d,float r){return r<.25?a:r<.5?b:r<.75?c:d;}
+#ifdef CITY_FACADE
+vec3 facade(vec3 c,vec3 p,float h,float H,vec3 normal,float r,float px,float glazing);
+#endif
 void main(){
   REFLCLIP
   if(uMode>1.5&&farMasked(vL,uMaskLo)) discard;
@@ -72,6 +75,9 @@ void main(){
   vec3 c=lit(alb,N,vW,ao);
   if(spec>.01){ vec3 R=reflect(-V,N); float fr=.06+.82*pow(1.-max(dot(N,V),0.),4.); vec3 s=sky(vec3(R.x,max(R.y,.02),R.z)); float skyK=mix(.55,1.,smoothstep(-.1,.4,R.y)); s=mix(uGndCol*1.2,s,skyK);
     c=mix(c,s*(.75+.25*r3),spec*fr*(st==5?.95:.6)); c+=uSunCol*pow(max(dot(R,uSunDir),0.),90.)*spec*.55*(1.-uCloud); }
+  #ifdef CITY_FACADE
+  if(st!=8&&tint==0)c=facade(c,vP,vH,H,N,r,px,spec);
+  #endif
   c+=emit*1.15;
   ${'' /* aviation beacons on the tallest roofs */}
   if(H>120.&&vH>H-3.5&&up<.5) c+=vec3(1.,.05,.02)*uLamps*.22*(.35+.65*smoothstep(-.2,.8,sin(uTime*1.6+r*20.)));

@@ -60,6 +60,9 @@ vec2 slope(vec2 p,float t){
   vec2 c=p*.0041+w*t*.5;        float c0=noise(c); s+=vec2(noise(c+vec2(e,0.))-c0,noise(c+vec2(0.,e))-c0)*1.4;
   return s*2.;
 }
+#ifdef RIVER_SURFACE
+vec3 riverLight(vec3 c,vec3 p,vec3 V,vec2 slope,float px);
+#endif
 void main(){
   if(uMode>1.5&&farMasked(vL,uMaskLo)) discard;
   vec3 V=normalize(cameraPosition-vW); float dist=distance(cameraPosition,vW), px=max(length(dFdx(vW)),length(dFdy(vW)));
@@ -76,7 +79,12 @@ void main(){
   // sky, then the city itself: the scene mirrored about the waterline, broken by the waves and drawn out toward the viewer
   float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.); vec3 R=reflect(-V,N); R.y=abs(R.y);
   vec3 env=sky(R)*(.8+.2*sh); float k=clamp(fr*1.25+.06,0.,1.);
-  float rk=uReflOn*(1.-smoothstep(2.5,5.,abs(vW.y-uTide))); vec3 tail=vec3(0.);
+  #ifdef RIVER_SURFACE
+  float rk=uReflOn*(1.-smoothstep(3.,10.,abs(vW.y-uTide)))*(1.-uIce);
+  #else
+  float rk=uReflOn*(1.-smoothstep(2.5,5.,abs(vW.y-uTide)));
+  #endif
+  vec3 tail=vec3(0.);
   if(rk>.01){
     vec2 q=gl_FragCoord.xy/uRes; q.y=1.-q.y; float amp=(.010+.022*uWave)*calm/(1.+dist*.00022); vec2 d0=sl*amp*7.; vec4 acc=vec4(0.);
     for(int i=0;i<3;i++){ float t=float(i)*.5-.5; acc+=texture(uReflTex,q+d0*(1.+t*.8)+vec2(0.,t*amp*(1.2+abs(sl.y)*14.))); }
@@ -102,6 +110,9 @@ void main(){
   }
   if(uInland>.5){
     vec3 light=uSunCol*(.18+.65*max(uSunDir.y,0.))*(.37+.63*sh)+uSkyCol*.86;
+    #ifdef RIVER_SURFACE
+    if(uIce<1.)c=riverLight(c,vW,V,sl,px);
+    #endif
     if(uWakeCount>0)c=mix(c,light*vec3(.8,.94,.98),wakeFoam(vW.xz,px));
     if(uIce>.0){
       float pattern=noise(vW.xz*.00082)*.62+noise(vW.xz*.006)*.38;

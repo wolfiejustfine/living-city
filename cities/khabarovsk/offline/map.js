@@ -1,3 +1,4 @@
+import {illuminate,tuneSky} from '../lighting/index.js';
 import {bindLanguage,isEnglish,t,place} from '../i18n/ui.js';
 import {indexPlace,lookup} from '../i18n/places.js';
 import {stops,notes} from '../i18n/guide.js';
@@ -32,6 +33,7 @@ async function start() {
   en.rig.snap(home());
   await en.city.init(() => {});
   en.city.sea.visible = false;
+  illuminate(en);
   const pickLandmark=landmarks(en);
   const river=riverMotion(en);
   const labels = new Labels(en);
@@ -75,11 +77,12 @@ async function start() {
   function light(mode) {
     river.season(mode);
     const winter=mode==='ice';
-    const hour = {day:16.5,sunset:19.8,night:22,ice:13.5}[mode];
+    const hour = {day:10.15,sunset:19.98,night:22,ice:13.5}[mode];
     const t = Date.UTC(2026,winter?0:7,15,0,Math.round((hour - 10)*60));
     const s = applySky(t,{cloud:.12,windMps:3,visibilityM:26000},{...phenology(t),snow:winter?.79:0,wet:0});
+    tuneSky(s,.12);
     en.night=s.night; en.soft=winter||mode==='day'?0:.75;
-    en.exposure = {day:1.22,sunset:1.6,night:1.9,ice:1.05}[mode];
+    en.exposure = {day:.94,sunset:1.34,night:2.06,ice:.94}[mode];
     en.sDirty = true;
     U.uHour.value=hour;
     for(const b of document.querySelectorAll('[data-sun]'))
