@@ -161,6 +161,7 @@ async function start() {
     if(!boot.hidden && (en.city.loadedOnce || (en.city.frame>15 && en.city.stats().tiles>30)))boot.hidden=true;
   });
   en.start();
-  setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error('Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
+  setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
 }
-start().catch(e=>{console.error(e);error('Карта не загрузилась. Откройте скачанный файл в современном браузере с поддержкой WebGL 2.');});
+const web = location.protocol !== 'file:';
+start().catch(e=>{console.error(e);error(web ? 'Не удалось открыть карту. Проверьте соединение и поддержку WebGL 2, затем обновите страницу.' : 'Карта не загрузилась. Откройте скачанный файл в современном браузере с поддержкой WebGL 2.');});
