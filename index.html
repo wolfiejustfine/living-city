@@ -148,6 +148,23 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
  body:has(#feed:not([hidden])) #languages{visibility:hidden}
 }
 @media(max-height:420px){#languages{top:auto;bottom:94px;right:calc(var(--pad) + 54px)}body:has(aside:not([hidden])) #languages{visibility:hidden}}
+header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-ui;color:var(--gold);text-decoration:none;letter-spacing:.04em}
+.world:hover{text-decoration:underline}
+#progress{height:3px;border-radius:4px;margin:0 36px 12px 0;background:linear-gradient(to right,var(--gold) var(--done),var(--line) var(--done))}
+#results button{min-height:44px}
+#results button:hover,#results button:focus-visible{background:#ffda9019}
+#results em{min-width:2ch}
+#name{overflow-wrap:anywhere}
+@media(max-width:700px){
+ header .world{font-size:10px}
+ aside:has(#progress:not([hidden])){max-height:36dvh;padding:13px 15px}
+ #progress{margin-bottom:6px}
+ aside:has(#progress:not([hidden])) h2{font-size:20px;margin:4px 26px 4px 0}
+ aside:has(#progress:not([hidden])) #story{font-size:13px;margin:6px 0}
+ aside:has(#progress:not([hidden])) #source{margin:0}
+ nav{margin-top:8px}
+}
+@media(max-height:520px){header .world{display:none}aside:has(#progress:not([hidden])){max-height:55dvh}}
 #pulse{position:fixed;left:var(--pad);top:calc(var(--pad) + clamp(34px,4vw,60px) + 35px);gap:10px;padding:0 13px;font-size:14px;min-height:40px;font-variant-numeric:tabular-nums}
 #pulse time{font-weight:600}#pulse i,.now-icon{width:8px;height:8px;border-radius:100%;background:#a6bbc5}
 #pulse.online i{background:#80e3bb;box-shadow:0 0 0 4px #80e3bb20}
@@ -212,7 +229,7 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 <body>
 <main id="map"><canvas id="city" aria-label="Трёхмерная карта Хабаровска"></canvas></main>
 <div class="shade"></div>
-<div id="tracks"></div><header><small>Дальний Восток России</small><h1><span>Живой</span> Хабаровск</h1></header>
+<div id="tracks"></div><header><h1><span>Живой</span> Хабаровск</h1><a class="world" href="https://world.pja.fyi/" target="_blank" rel="noopener">Часть Living World</a></header>
 <div id="languages" class="glass" role="group" aria-label="Язык">
 <button type="button" data-locale="ru" lang="ru" title="Русский" aria-label="Русский">RU</button>
 <button type="button" data-locale="en" lang="en" title="English" aria-label="English">EN</button>
@@ -236,7 +253,7 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 </div>
 <aside class="glass" hidden>
 <button class="close" aria-label="Закрыть">×</button>
-<small id="kind"></small><h2 id="name"></h2>
+<div id="progress" hidden></div><small id="kind"></small><h2 id="name"></h2>
 <div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
 <p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте ↗︎</a>
 <div id="motion" hidden>
@@ -265,7 +282,7 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 <p id="aboutText">Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение людей, велосипедов, машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
-<p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
+<p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Создано на основе Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
 <p>Картографические данные © участники OpenStreetMap и Overture Maps Foundation, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Рельеф предоставлен Terrain Tiles. Данные аэропорта опубликованы OurAirports.</p>
 <details><summary>Лицензии программного кода</summary><pre>MIT License
 
@@ -336,5 +353,5 @@ THE SOFTWARE.
 </svg>
 <h1><span lang="ru">Живой Хабаровск</span><span lang="en">Living Khabarovsk</span></h1>
 <p role="status"><span lang="ru">Загружаем рельеф и городские кварталы…</span><span lang="en">Loading terrain and city blocks…</span></p></div>
-<script type="module" src="./map-cb33074d7ada0d34.js" onerror="document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
+<script type="module" src="./map-9771ea65c6a098d0.js" onerror="document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
 </body></html>
