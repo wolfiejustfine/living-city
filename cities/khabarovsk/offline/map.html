@@ -164,6 +164,67 @@ header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-
  nav{margin-top:8px}
 }
 @media(max-height:520px){header .world{display:none}aside:has(#progress:not([hidden])){max-height:55dvh}}
+.stages{display:flex;width:min(195px,60vw);margin:25px auto 0;gap:6px}
+.stages i{height:3px;flex:1;background:#ffffff20;border-radius:4px;transition:background .3s}
+.stages i:first-child,#boot[data-phase] i:nth-child(2),#boot[data-phase=blocks] i:last-child{background:var(--gold)}
+#boot{pointer-events:auto}
+#retry{justify-self:center}
+#boot:has(#retry:not([hidden])) .stages{display:none}
+.jump{display:flex;align-items:center;justify-content:center;position:relative;gap:6px;color:var(--gold);font-size:14px;min-height:44px;padding:0 6px;border-radius:8px}
+.jump:hover{background:#ffffff12}
+.jump:focus-within{outline:2px solid var(--gold)}
+.jump svg{width:17px}
+.jump select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#progress{margin-right:41px}
+aside:has(#progress:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
+aside:has(#progress:not([hidden]))>*{flex:none}
+aside:has(#progress:not([hidden])) .close{position:absolute;top:10px;right:10px;min-height:40px;width:40px;margin:0}
+aside:has(#progress:not([hidden])) h2{margin-right:26px}
+aside:has(#progress:not([hidden])) #story{flex:0 1 auto;min-height:32px;overflow:auto;overscroll-behavior:contain}
+#source{align-self:flex-start;line-height:1.75}
+nav button{min-height:44px;white-space:nowrap}
+@media(min-width:701px) and (max-width:950px){#help{display:none}}
+@media(max-width:700px){
+ :root{--pad:clamp(10px,3.8vw,20px)}
+ #bottom{right:var(--pad);display:grid;grid-template-columns:1fr 1.28fr 1.22fr .8fr .58fr;gap:2px;padding:4px}
+ #bottom button{min-width:0;padding:0;min-height:45px;font-size:clamp(11px,3.22vw,14px)}
+ #bottom #info svg{width:20px;height:20px}
+ #controls button{width:39px}
+ aside:has(#progress:not([hidden])){max-height:min(calc(100dvh - 240px),max(252px,36dvh))}
+ aside:has(#progress:not([hidden])) h2{font-size:clamp(17px,5vw,22px);margin-bottom:2px}
+ aside:has(#progress:not([hidden])) nav{margin-top:5px;padding-top:6px}
+ nav button{padding:0 8px}
+ #story{scrollbar-width:thin}
+ #bottom,footer,#controls,aside,#riverBadge{translate:0 calc(-1 * env(safe-area-inset-bottom,0px))}
+ header,.toolbar,#languages,#pulse,#feed{translate:0 max(0px,calc(env(safe-area-inset-top,0px) - 12px))}
+}
+@media(max-width:385px){
+ .jump,.jump span{font-size:12px}
+ .jump{gap:4px;padding:0 4px}
+ nav button{padding:0 6px;font-size:13px}
+}
+@media(max-width:345px){
+ .jump svg{display:none}
+ #bottom{gap:0;grid-template-columns:.94fr 1.27fr 1.2fr .72fr .5fr}
+}
+@media(max-height:650px) and (orientation:portrait){
+ aside:has(#progress:not([hidden])){padding:10px 12px;max-height:40dvh}
+ aside:has(#progress:not([hidden])) #story{margin:2px 0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body:has(#progress:not([hidden])) #pulse,body:has(#progress:not([hidden])) #languages{display:none}
+ aside:has(#progress:not([hidden])){width:min(360px,55vw);bottom:94px;max-height:calc(100dvh - 114px);padding:11px 14px}
+ body:has(#progress:not([hidden])) header{visibility:hidden}
+ aside:has(#progress:not([hidden])) #story{max-height:none;font-size:13px;line-height:1.35;margin:5px 0}
+ aside:has(#progress:not([hidden])) h2{font-size:19px;margin:3px 20px 2px 0}
+ aside:has(#progress:not([hidden])) nav{margin-top:4px;padding-top:4px}
+ #progress{margin-bottom:5px}
+ nav button,.jump{padding:0 6px;font-size:13px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ aside:has(#progress:not([hidden])){bottom:93px;max-height:calc(100dvh - 99px)}
+ #progress{display:none}
+}
 </style>
 </head>
 <body>
@@ -193,9 +254,9 @@ header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-
 </div>
 <aside class="glass" hidden>
 <button class="close" aria-label="Закрыть">×</button>
-<div id="progress" hidden></div><small id="kind"></small><h2 id="name"></h2>
+<div id="progress" hidden></div><small id="kind"></small><h2 id="name" aria-live="polite"></h2>
 <div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
-<p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте ↗︎</a>
+<p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте</a>
 <div id="motion" hidden>
 <div><button data-layer="walkers" aria-pressed="true">Пешеходы</button><button data-layer="bikes" aria-pressed="true">Велосипеды</button>
 <button data-layer="cars" aria-pressed="true">Машины</button><button data-layer="trains" aria-pressed="true">Поезда</button></div>
@@ -212,7 +273,9 @@ header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-
 <button data-river="ice">Ледостав<small>Зимний вид</small></button>
 <button id="boats" aria-pressed="true">Суда в модели</button>
 </div>
-<nav hidden><button id="back">← Назад</button><button id="next" class="accent">Далее →</button></nav>
+<nav hidden><button id="back">← Назад</button>
+<label class="jump"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>Остановки</span><select id="jump" aria-label="Выбрать остановку"></select></label>
+<button id="next" class="accent">Далее →</button></nav>
 </aside>
 <button id="riverBadge" class="glass" hidden><span></span><b aria-hidden="true">×</b></button>
 <footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
@@ -227,6 +290,8 @@ header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-
 <details><summary>Лицензии программного кода</summary><pre><!-- licenses --></pre></details>
 </dialog>
 <div id="boot"><!-- skyline --><h1><span lang="ru">Живой Хабаровск</span><span lang="en">Living Khabarovsk</span></h1>
-<p role="status"><span lang="ru">Загружаем рельеф и городские кварталы…</span><span lang="en">Loading terrain and city blocks…</span></p></div>
+<div class="stages" aria-hidden="true"><i></i><i></i><i></i></div>
+<p role="status"><span lang="ru">Открываем карту…</span><span lang="en">Opening the map…</span></p>
+<button class="accent" type="button" id="retry" hidden onclick="location.reload()"><span lang="ru">Повторить</span><span lang="en">Try again</span></button></div>
 <!-- bundle -->
 </body></html>

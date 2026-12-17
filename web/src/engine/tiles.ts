@@ -28,6 +28,8 @@ function geom(p: Int16Array, a: Uint8Array, i: Uint16Array | Uint32Array, r: num
 
 /** Streams and level-of-details the baked city. */
 export class City {
+  /** Optional hint to group queued files on static hosts. */
+  onTilePlan?: (queue: readonly Readonly<Tile>[]) => void;
   onGroundTile?: (tile: Tile, sections: Decoded["s"]) => void;
   onBuildingTile?: (tile: Tile, sections: Decoded["s"]) => void;
   group = new THREE.Group();
@@ -121,6 +123,7 @@ export class City {
   private want(t: Tile | null, pri: number) { if (!t) return; t.used = this.frame; t.wantT = pri; if (t.state === 0) { t.state = 1; this.queue.push(t); } }
   private pump() {
     if (this.queue.length > 1) this.queue.sort((a, b) => a.wantT - b.wantT);
+    if (this.inflight < 10 && this.queue.length) this.onTilePlan?.(this.queue);
     while (this.inflight < 10 && this.queue.length) {
       const t = this.queue.shift()!;
       if (this.frame - t.used > 90) { t.state = 0; continue; }

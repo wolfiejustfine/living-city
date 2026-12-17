@@ -26,14 +26,20 @@ const route = guide.tours[0];
 bindLanguage();
 function error(message) {
   boot.hidden = false;
+  $('#retry').hidden=false;
   $('#boot p').textContent = t(message);
 }
 async function start() {
   const en = new Engine(canvas, true);
   en.setQuality('auto');
+  if(__PAGES__)en.city.onTilePlan=localFetch.plan;
   en.rig.minDist=42;
   en.rig.snap(home());
+  boot.dataset.phase='terrain';
+  $('#boot p').textContent=t('Загружаем рельеф…');
   await en.city.init(() => {});
+  boot.dataset.phase='blocks';
+  $('#boot p').textContent=t('Собираем кварталы…');
   en.city.sea.visible = false;
   illuminate(en);
   const river=riverMotion(en);
@@ -102,7 +108,11 @@ async function start() {
     const aspect=en.rig.cam.aspect;
     const width=at>=0&&aspect>=1 ? .196 : .32;
     const dist=Math.max(site.close??p.dist,site.width/(width*aspect));
-    return {...p,dist:at>=0&&site.id==='monument'?Math.max(dist,143):dist};
+    if(at<0||!tourSpace)return {...p,dist};
+    // Fit tall subjects in the area left between the toolbar and the story.
+    const height=site.lift*2.15+site.width*.53*Math.sin(p.tilt*Math.PI/180);
+    const vertical=2*Math.tan(en.rig.cam.fov*Math.PI/360);
+    return {...p,dist:Math.max(dist,height/(vertical*tourSpace))};
   }
   function go(p,watch=false) {
     if(watch!=='people')sim.crowd.stop();
@@ -112,22 +122,51 @@ async function start() {
     else en.rig.flyTo(p);
   }
   const panel=$('aside'), input=$('input'), list=$('#results');
-  let at=-1,card;
+  let at=-1,card,tourSpace=0;
   let live;
   // Reserve room for the story panel without moving the geographic target.
   function frameTour(){
     const cam=en.rig.cam,w=canvas.clientWidth,h=canvas.clientHeight;
+    tourSpace=0;
     if(at<0||!w||!h){cam.clearViewOffset();return;}
     const portrait=w<=700&&h>w;
-    cam.setViewOffset(w,h,portrait?0:-Math.min(170,w*.17),portrait?h*.145:0,w,h);
+    if(portrait){
+      const top=Math.max($('#languages').getBoundingClientRect().bottom,$('#pulse')?.getBoundingClientRect().bottom||0);
+      const bottom=panel.getBoundingClientRect().top;
+      tourSpace=Math.max(.16,(bottom-top-28)/h);
+      cam.setViewOffset(w,h,0,(h-top-bottom)/2,w,h);
+    }else cam.setViewOffset(w,h,-Math.min(192,w*.26),0,w,h);
   }
   addEventListener('resize',()=>{if(at>=0)frameTour();});
+  const jump=$('#jump');
+  function stopList(){
+    jump.replaceChildren(...route.stops.map((s,i)=>new Option((i+1)+'. '+place(s.n),String(i))));
+    jump.selectedIndex=at;
+  }
+  stopList();
+  jump.onchange=()=>stop(jump.selectedIndex);
+  jump.onkeydown=e=>{if(e.key!=='Escape')e.stopPropagation();};
+  function tourURL(){
+    if(!/^https?:$/.test(location.protocol))return;
+    const url=new URL(location.href),query=url.searchParams;
+    if(at<0){
+      for(const k of ['tour','stop','light'])query.delete(k);
+    }else{
+      query.delete('view');query.delete('walk');
+      query.set('tour',route.id);
+      query.set('stop',String(at+1));
+      query.set('light',river.mode);
+    }
+    history.replaceState(history.state,'',url);
+  }
   function close() {
     live?.hide();
     $('#riverPanel').hidden=$('#motion').hidden=true;
     $('#amur').setAttribute('aria-expanded','false');
     $('#move').setAttribute('aria-expanded','false');
+    const leavingTour=at>=0;
     card=null;at=-1;frameTour();tours.start(null); panel.hidden=true;
+    if(leavingTour)tourURL();
     $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
     $('#story').textContent='';$('#progress').hidden=true;
     $('#tour').lastChild.textContent=t('Экскурсия');
@@ -148,7 +187,10 @@ async function start() {
   function stop(i) {
     if (i<0 || i>=route.stops.length) {close();return;}
     if(!tours.current) tours.start(route.id);
-    at=i; frameTour();const s=route.stops[i];
+    at=i;const s=route.stops[i];
+    jump.selectedIndex=i;
+    $('#story').scrollTop=0;
+    tourURL();
     show(()=>[isEnglish()?`Tour  /  ${i+1} of ${route.stops.length}`:`Маршрут  /  ${i+1} из ${route.stops.length}`,
       place(s.n),isEnglish()?stops[s.n]:s.t]);
     $('nav').hidden=$('#source').hidden=false;
@@ -157,6 +199,7 @@ async function start() {
     $('#source').href=s.u;
     $('#back').disabled=!i;
     tourButtons();
+    frameTour();
     go(views.get(s.n));
   }
   $('#back').onclick=()=>stop(at-1);
@@ -193,7 +236,7 @@ async function start() {
   addEventListener('keydown',e=>{
     if($('dialog').open)return;
     if(e.key==='Escape'){if(panel.hidden&&!$('#riverBadge').hidden)$('#riverBadge').click();else close();}
-    if(e.target===input)return;
+    if(e.target===input||e.target===jump)return;
     if(e.key==='Home')$('#home').click();
     if(e.key==='/'){e.preventDefault();$('#search').click();}
   });
@@ -306,11 +349,16 @@ async function start() {
     };
   addEventListener('citylanguage',()=>{
     translateLabels();
+    stopList();
     if(card)paintCard();
     if(!$('#lookup').hidden)filter();
     tourButtons();
+    if(at>=0)frameTour();
     live?.refresh();
   });
+  for(const button of document.querySelectorAll('[data-sun]')){
+    button.addEventListener('click',()=>{if(at>=0)tourURL();});
+  }
   // Share an explicit daytime preview. Ordinary links retain the local-time view.
   const params=new URL(location.href).searchParams;
   const walk=params.get('walk');
@@ -320,9 +368,13 @@ async function start() {
     en.rig.snap(sim.crowd.view(walk));
   }else if(scene||params.get('tour')==='amur'){
     const mode=params.get('light');
-    selectMode(['sunset','night','day'].includes(mode)?mode:'day');
+    selectMode(['sunset','night','day','ice'].includes(mode)||(__PAGES__&&mode==='now')?mode:'day');
     if(scene)en.rig.snap(framed(views.get(scene.name)));
-    else {stop(0);en.rig.snap(views.get(route.stops[0].n));}
+    else {
+      const n=Number(params.get('stop'));
+      stop(Number.isInteger(n)&&n>=1&&n<=route.stops.length?n-1:0);
+      en.rig.snap(framed(views.get(route.stops[at].n)));
+    }
   }
   en.start();
   setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);

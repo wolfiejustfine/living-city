@@ -1,24 +1,10 @@
-// Download each pack once and transfer only the requested tile to a worker.
-const cache = new Map();
-async function bytes(url) {
-  const key = url.split('?')[0].split('/city/').pop();
-  const entry = MAP_FILES.index[key];
-  if (!entry) throw Error('Unknown tile '+key);
-  const [id,offset,n] = entry;
-  if (!cache.has(id)) {
-    const pending = fetch(new URL(MAP_FILES.packs[id],import.meta.url))
-      .then(r=>{if (!r.ok) throw Error('HTTP '+r.status); return r.arrayBuffer();})
-      .catch(e=>{cache.delete(id);throw e;});
-    cache.set(id,pending);
-  }
-  const pack = await cache.get(id);
-  if (pack.byteLength < offset+n) { cache.delete(id); throw Error('Truncated pack'); }
-  return pack.slice(offset,offset+n);
-}
+import {tileStore} from './ranges.js';
+const {bytes,plan}=tileStore(MAP_FILES,(path,options)=>fetch(new URL(path,import.meta.url),options));
 function unpack(data) {
   return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')));
 }
 export async function localFetch(url) { return unpack(await bytes(url)); }
+localFetch.plan=plan;
 const src = 'const fetch = async b => (' + unpack.toString() + ')(b);\n' + __WORKER__;
 const workerUrl = URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
 export class LocalWorker extends Worker {

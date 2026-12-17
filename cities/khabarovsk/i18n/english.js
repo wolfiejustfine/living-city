@@ -1,5 +1,7 @@
 // Fixed interface copy. Translations are applied only to the initial, trusted template.
 export const english={
+  'Выбрать остановку':'Choose a stop','Остановки':'All stops',
+  'Загружаем рельеф…':'Loading terrain…','Собираем кварталы…':'Building city blocks…',
   'Часть Living World':'Part of Living World','Создано на основе Living Boston':'Built on Living Boston',
   'Живой Хабаровск':'Living Khabarovsk','Живой':'Living','Хабаровск':'Khabarovsk',
   'Дальний Восток России':'Russian Far East','Трёхмерная карта Хабаровска':'3D map of Khabarovsk',
@@ -7,7 +9,7 @@ export const english={
   'День':'Day','Закат':'Sunset','Ночь':'Night','Начальный вид':'Home view','Север сверху':'North up',
   'Приблизить':'Zoom in','Отдалить':'Zoom out','Места':'Places','Экскурсия':'Tour','Движение':'Traffic',
   'Амур':'Amur','О карте':'About the map','Закрыть':'Close','Поиск':'Search',
-  'Улица или место':'Street or place','Об этом месте ↗︎':'More about this stop ↗',
+  'Улица или место':'Street or place','Об этом месте':'More about this stop',
   'Пешеходы':'Walkers','Велосипеды':'Bicycles','У Амурского утёса':'Walk by Amur Cliff',
   'На велосипеде вдоль Амура':'Cycle along the Amur','Прогулка в парке «Динамо»':'Walk in Dynamo Park',
   'Машины':'Cars','Поезда':'Trains','Встреча на Амурском мосту':'Watch trains meet on the Amur bridge',

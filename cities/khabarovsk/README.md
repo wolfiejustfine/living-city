@@ -18,6 +18,14 @@ Use **Places** to search in English or Russian, or select **Tour** to fly from t
 
 Open the [guided tour](https://wolfiejustfine.github.io/living-city/?lang=en&tour=amur), [Assumption Cathedral at sunset](https://wolfiejustfine.github.io/living-city/?lang=en&view=assumption&light=sunset) or [Platinum Arena at night](https://wolfiejustfine.github.io/living-city/?lang=en&view=platinum&light=night). The static edition includes 19 viewpoints and 14 custom landmarks. Architecture and lighting are illustrative. Weather comes from Open-Meteo. Flight and ship markers depend on receiver coverage. Public transit is provided by the separate Transport27 viewer.
 
+## Экскурсия на телефоне
+
+В карточке выберите **Остановки** для перехода к любой из десяти точек маршрута. При смене остановки и освещения обновляется адрес страницы. Скопируйте его из браузера, чтобы сохранить вид или поделиться им. Например, [остановка 6, Успенский собор на закате](https://wolfiejustfine.github.io/living-city/?lang=ru&tour=amur&stop=6&light=sunset). Параметр `stop` задаёт номер от 1 до 10. У ссылки без номера первая остановка у моста.
+
+Select **All stops** to jump to a different viewpoint. Copy the address to share the current stop and lighting, for example [Lenin Square at night](https://wolfiejustfine.github.io/living-city/?lang=en&tour=amur&stop=8&light=night).
+
+GitHub Pages отдаёт части файлов с геометрией по HTTP Range. Для соседних участков карты запросы объединяются. При неподдерживаемом диапазоне загружается полный файл, при ошибке размера или смещения запрос повторяется без диапазона. Автономная версия по-прежнему читает встроенные данные. Проверка загрузчика — `node --test cities/khabarovsk/pages/ranges.test.mjs`.
+
 ## Собрать город
 
 В корне репозитория в Linux, macOS или Windows через WSL понадобятся Node.js 22.12+, npm, curl и [uv](https://docs.astral.sh/uv/). В одном терминале выполните
