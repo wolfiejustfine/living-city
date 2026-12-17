@@ -1,0 +1,166 @@
+import { Engine } from '../../../web/src/engine/engine.ts';
+import { U } from '../../../web/src/engine/env.ts';
+import { applySky, phenology } from '../../../web/src/engine/sky.ts';
+import { Labels } from '../../../web/src/ui/labels.ts';
+import { Tours } from '../../../web/src/live/tours.ts';
+import { CITY } from '../../../shared/city.ts';
+import { toLat, toLon } from '../../../shared/geo.ts';
+import { localFetch } from './reader.js';
+import guide from '../tours.json';
+
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const mobile = matchMedia('(max-width: 700px)');
+const home = () => mobile.matches ? CITY.view.openPhone : CITY.view.open;
+const boot = $('#boot'), canvas = $('#city');
+const views = new Map(CITY.places);
+const route = guide.tours[0];
+function error(message) {
+  boot.hidden = false;
+  $('#boot p').textContent = message;
+}
+async function start() {
+  const en = new Engine(canvas, true);
+  en.setQuality('auto');
+  en.rig.snap(home());
+  await en.city.init(() => {});
+  en.city.sea.visible = false;
+  const labels = new Labels(en);
+  $('.shade').after(labels.el);
+  // Hide labels whose text would run past a screen edge.
+  const edge = new IntersectionObserver(items => {
+    for (const i of items) i.target.classList.toggle('cut',i.intersectionRatio < .99);
+  }, {rootMargin:'-8px', threshold:[.99]});
+  new MutationObserver(changes => {
+    for (const m of changes) {
+      m.removedNodes.forEach(n => edge.unobserve(n));
+      m.addedNodes.forEach(n => edge.observe(n));
+    }
+  }).observe(labels.el,{childList:true});
+  const tours = new Tours(en.scene,(x,z) => en.city.height(x,z));
+  tours.tours = guide.tours;
+  const places = await (await localFetch('/city/places.json')).json();
+  const data = CITY.places.map(([n,p])=>({n, ...p}));
+  const marks = CITY.labels.water.map(([n,x,z,hi]) => ({n,x,z,hi,lo:.65,cls:'water',rank:1}));
+  for (const p of data.slice(1,-1)) marks.push({...p,rank:2,cls:'mark',lo:0,hi:8,pad:18});
+  for (const p of [...places.places,...places.poi]) {
+    const {n,x,y,k} = p;
+    if (!n || !Number.isFinite(x+y)) continue;
+    data.push({n,x,z:-y});
+    if (['suburb','town','village','island','neighbourhood'].includes(k))
+      marks.push({n,x,z:-y,rank:13,cls:'hood',lo:1.9,hi:17});
+  }
+  for (const [n,x,y] of places.streets) {
+    data.push({n,x,z:-y});
+    if (n.length < 36) marks.push({n,x,z:-y,cls:'st',lo:0,hi:.68,rank:30});
+  }
+  labels.set(marks);
+  // A fixed summer day. These are lighting presets, not observations.
+  function light(mode) {
+    const hour = {day:16.5,sunset:19.8,night:22}[mode];
+    const t = Date.UTC(2026,7,15,0,Math.round((hour - 10)*60));
+    const s = applySky(t,{cloud:.12,windMps:3,visibilityM:26000},{...phenology(t),snow:0,wet:0});
+    en.night=s.night; en.soft=mode==='day'?0:.75;
+    en.exposure = {day:1.22,sunset:1.6,night:1.9}[mode];
+    en.sDirty = true;
+    U.uHour.value=hour;
+    for(const b of document.querySelectorAll('[data-sun]'))
+      b.setAttribute('aria-pressed',String(b.dataset.sun===mode));
+  }
+  light('day');
+  document.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>light(b.dataset.sun));
+
+  function go(p) {
+    if(reduced.matches) en.rig.snap(p);
+    else en.rig.flyTo(p);
+  }
+  const panel=$('aside'), input=$('input'), list=$('#results');
+  let at=-1;
+  function close() {
+    at=-1; tours.start(null); panel.hidden=true;
+    $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
+    $('#story').textContent='';
+    $('#tour').lastChild.textContent='Экскурсия';
+  }
+  function show(k,n,t) {
+    $('#kind').textContent=k; $('#name').textContent=n; $('#story').textContent=t;
+    panel.hidden=false; panel.scrollTop=0;
+  }
+  function stop(i) {
+    if (i<0 || i>=route.stops.length) {close();return;}
+    if(!tours.current) tours.start(route.id);
+    at=i; const s=route.stops[i];
+    show('Маршрут  /  '+(i+1)+' из '+route.stops.length,s.n,s.t);
+    $('nav').hidden=$('#source').hidden=false;
+    $('#source').href=s.u;
+    $('#back').disabled=!i;
+    $('#next').textContent=i===route.stops.length-1?'Завершить':'Далее →';
+    $('#tour').lastChild.textContent='Завершить';
+    go(views.get(s.n));
+  }
+  $('#back').onclick=()=>stop(at-1);
+  $('#next').onclick=()=>stop(at+1);
+  $('#tour').onclick=()=>{const was=at>=0;close();if(!was)stop(0);};
+  $('aside .close').onclick=close;
+  $('#info').onclick=()=>$('dialog').showModal();
+  $('dialog .close').onclick=()=>$('dialog').close();
+  $('#home').onclick=()=>{close();go(home());};
+  $('#north').onclick=()=>go({az:0,tilt:70});
+  $('#plus').onclick=()=>go({dist:Math.max(220,en.rig.goal.dist/1.6)});
+  $('#minus').onclick=()=>go({dist:Math.min(90000,en.rig.goal.dist*1.6)});
+  const norm = s=>s.toLowerCase().replace(/[ёë]/g,'е').trim();
+  function filter() {
+    const q=norm(input.value), seen=new Set();
+    list.replaceChildren(); list.scrollTop=0;
+    for(const p of data) {
+      const key=norm(p.n);
+      if(!key.includes(q) || seen.has(key))continue;
+      seen.add(key);
+      const b=document.createElement('button'), num=document.createElement('em');
+      num.textContent=String(seen.size).padStart(2,'0');
+      b.append(num,p.n);
+      b.onclick=()=>{close();go(views.get(p.n)??{x:p.x,z:p.z,az:25,tilt:43,dist:950});};
+      list.append(b);
+      if(seen.size>=(q?30:views.size))break;
+    }
+    if(!seen.size)list.textContent='Совпадений нет. Попробуйте часть названия.';
+  }
+  $('#search').onclick=()=>{
+    const opened=!$('#lookup').hidden;
+    close();if(opened)return;
+    show('Хабаровск','Места','');$('#lookup').hidden=false;
+    input.value='';filter();if(!mobile.matches)input.focus();
+  };
+  input.oninput=filter;
+  input.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click();};
+  addEventListener('keydown',e=>{
+    if($('dialog').open)return;
+    if(e.key==='Escape')close();
+    if(e.target===input)return;
+    if(e.key==='Home')$('#home').click();
+    if(e.key==='/'){e.preventDefault();$('#search').click();}
+  });
+  let origin;
+  canvas.addEventListener('pointerdown',e=>{origin=[e.clientX,e.clientY];});
+  canvas.addEventListener('click',e=>{
+    if(!origin || Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>5 || at>=0)return;
+    const b=en.city.pick(en.rig.ray(e.clientX,e.clientY));
+    close(); if(!b)return;
+    show('Здание',b.name||'Здание без названия','Высота в модели около '+Math.round(b.top-b.base)+' м. Координаты '+toLat(b.z).toFixed(5)+', '+toLon(b.x).toFixed(5)+'.');
+  });
+  canvas.addEventListener('webglcontextlost',()=>error('Браузер освободил видеопамять. Закройте лишние вкладки и обновите страницу.'));
+  const {gx0,gn0,gw,gh,cell} = en.city.meta;
+  // Keep the focus inside the actual tile grid when dragging or zooming out.
+  en.onFrame.push(()=>{
+    const p = en.rig.goal;
+    p.x = Math.min(gx0+cell*(gw-1)-500,Math.max(gx0+500,p.x));
+    p.z = Math.min(-gn0-500,Math.max(-gn0-cell*(gh-1)+500,p.z));
+    p.dist = Math.min(90000,p.dist);
+    labels.update();
+    $('#north svg').style.transform='rotate('+(-en.rig.pose.az)+'deg)';
+    if(!boot.hidden && (en.city.loadedOnce || (en.city.frame>15 && en.city.stats().tiles>30)))boot.hidden=true;
+  });
+  en.start();
+  setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error('Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
+}
+start().catch(e=>{console.error(e);error('Карта не загрузилась. Откройте скачанный файл в современном браузере с поддержкой WebGL 2.');});
