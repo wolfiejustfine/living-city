@@ -38,10 +38,13 @@ const paints=palette('edece6 b9c4cb 2c3742 c84c39 fffdf9 728593 437188 454543 e6
 const freight=palette('c44e33 3e7381 b55736 486488 b29762 618b75 994230');
 const red=new Color('#de4032');
 
-export function motion(en){
+export function motion(en,river){
   const group=new Group(), roads=new Map(), ready=new Set();
   en.scene.add(group);
-  en.city.onGroundTile=(tile,s)=>roads.set(tile,ribbons(tile,s));
+  en.city.onGroundTile=(tile,s)=>{
+    roads.set(tile,ribbons(tile,s));
+    river?.tile(tile,s);
+  };
   const batch=(geo,cap)=>new Batch(geo,false,group,o=>en.casters.push(o),cap);
   const car=batch(vehicle(false),1024),van=batch(vehicle(true),256);
   const engine=batch(MODELS.loco.geo,32),coach=batch(MODELS.coach.geo,96),box=batch(cargo(),160);

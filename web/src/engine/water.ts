@@ -5,6 +5,53 @@ const FRAG = COMMON_FRAG + /* glsl */ `
 varying vec3 vW; varying vec2 vL;
 uniform float uMode,uMaskLo,uInland; uniform sampler2D uShore,uReflTex; uniform vec4 uShoreBox; uniform vec2 uRes;
 
+uniform float uIce;
+uniform int uWakeCount;
+uniform vec4 uWakes[8];
+
+// Fixed world-space seams and snow patches. Drifting surface normals never
+// affect solid ice, even when the wind or the camera changes.
+vec3 frozen(vec3 light, float px){
+  vec2 p=vW.xz;
+  float drift=noise(p*.00086)*.54+noise(p*.0041)*.31+noise(p*.016)*.15;
+  vec2 q=p/vec2(71.,46.)+vec2(drift,noise(p*.002))*.41;
+  vec2 cell=floor(q), f=fract(q);
+  float nearD=8.,nextD=8.,slab=0.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+    vec2 g=vec2(float(i),float(j));
+    vec3 n=h33(vec3(cell+g,1.56));
+    vec2 d=g+.16+.68*n.xy-f; float ds=dot(d,d);
+    if(ds<nearD){nextD=nearD;nearD=ds;slab=n.z;}else nextD=min(nextD,ds);
+  }
+  float seam=(sqrt(nextD)-sqrt(nearD))*41.;
+  float edge=(1.-smoothstep(.0,1.1+px,seam))/(1.+px*.7);
+  float snow=smoothstep(.12,.75,drift+.11*slab);
+  vec3 ice=mix(vec3(.23,.41,.54),vec3(.85,.91,.94),snow);
+  ice*=.88+.12*slab+.08*noise(p*.08);
+  return light*(ice*(1.-edge*.49)+vec3(.10)*exp(-abs(seam-1.6)))/(1.+px*.0002);
+}
+
+// Each vector holds the stern and a horizontal unit heading. Shading the
+// water triangles directly keeps the foam on the surface and off the banks.
+float wakeFoam(vec2 p,float px){
+  float foam=0.;
+  for(int i=0;i<8;i++){
+    if(i>=uWakeCount)break;
+    vec4 w=uWakes[i];vec2 r=w.xy-p;
+    float t=dot(r,w.zw);
+    if(t<0.||t>115.)continue;
+    float x=abs(r.x*w.w-r.y*w.z);
+    if(x>9.+t*.37)continue;
+    float grain=noise(p*.061+uTime*.018)*.65+noise(p*.28-uTime*.027)*.35;
+    float edge=x-3.1-t*.27+2.6*(grain-.5);
+    float v=exp(-abs(edge)/(1.+.017*t+px*.35));
+    float spray=exp(-x*x/(6.+t*.92))*exp(-t*.027);
+    float ribbon=.28*exp(-abs(edge+3.7)*.56);
+    foam+=smoothstep(0.,3.,t)*(1.-smoothstep(15.,115.,t))*(.33+grain)*(.69*v+spray+ribbon);
+  }
+  return min(1.,foam);
+}
+
 // Surface slope from three drifting octaves of the shared noise.
 vec2 slope(vec2 p,float t){
   const float e=1./256.; vec2 w=uWind, s=vec2(0.);
@@ -53,13 +100,26 @@ void main(){
     float cap=smoothstep(.80-uWave*.16,.94-uWave*.1,noise(vW.xz*.016+uWind*uTime*.006)*.6+noise(vW.xz*.06-uWind*uTime*.02)*.4)*smoothstep(8.,1.,px)*uWave;
     c+=(vec3(.8)*foam*.22+vec3(.75)*cap)*(uSunCol*.19+uSkyCol*.6);
   }
+  if(uInland>.5){
+    vec3 light=uSunCol*(.18+.65*max(uSunDir.y,0.))*(.37+.63*sh)+uSkyCol*.86;
+    if(uWakeCount>0)c=mix(c,light*vec3(.8,.94,.98),wakeFoam(vW.xz,px));
+    if(uIce>.0){
+      float pattern=noise(vW.xz*.00082)*.62+noise(vW.xz*.006)*.38;
+      float cover=smoothstep(pattern-.055,pattern+.055,uIce*1.12-.06);
+      c=mix(c,frozen(light,px),cover);
+    }
+  }
   if(uXray>.01) c=mix(c,c*.3+vec3(.008,.016,.026),uXray);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.);
 }`;
 const VERT = COMMON_VERT + 'attribute vec4 pos4; varying vec3 vW; varying vec2 vL; void main(){ vec4 w=modelMatrix*vec4(pos4.xyz,1.); vW=w.xyz; vL=pos4.xz*2047.9375; gl_Position=projectionMatrix*viewMatrix*w; }';
+export const inland = {
+  uIce: {value: 0}, uWakeCount: {value: 0},
+  uWakes: {value: Array.from({length: 8}, () => new THREE.Vector4())}
+};
 export const shore = { uShore: { value: null as THREE.Texture | null }, uShoreBox: { value: new THREE.Vector4(0, 0, 1, 1) } };
 export function waterMaterial(kind: 'sea' | 'inland' | 'far') {
-  const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...shore, uInland: { value: kind === 'sea' ? 0 : 1 }, uMode: { value: kind === 'far' ? 2 : 0 }, uMaskLo: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG });
+  const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...shore, ...inland, uInland: { value: kind === 'sea' ? 0 : 1 }, uMode: { value: kind === 'far' ? 2 : 0 }, uMaskLo: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG });
   if (kind === 'sea') { m.polygonOffset = true; m.polygonOffsetFactor = 2.5; m.polygonOffsetUnits = 16; } else m.side = THREE.DoubleSide;
   return m;
 }

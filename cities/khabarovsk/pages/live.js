@@ -10,7 +10,7 @@ const $=s=>document.querySelector(s);
 const time=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Vladivostok',hour:'2-digit',minute:'2-digit'});
 const clock=t=>time.format(t);
 const temp=t=>Math.round(t)+' °C';
-export function attach({en,close,go,show,light,reduced}){
+export function attach({en,close,go,show,light,reduced,river}){
   const panel=$('#feed'), pulse=$('#pulse'), transit=$('#transit');
   const weather=new Weather(en), reports={}, failed={};
   let mode='now';
@@ -40,6 +40,7 @@ export function attach({en,close,go,show,light,reduced}){
   }
   function select(m){
     mode=m;
+    if(m==='now')river.season(m);
     if(m==='now')sun();
     else {weather.rain=weather.snow=0;light(mode)}
     for(const b of document.querySelectorAll('[data-sun]'))b.setAttribute('aria-pressed',String(b.dataset.sun===mode));
@@ -117,5 +118,5 @@ export function attach({en,close,go,show,light,reduced}){
   setInterval(()=>{if(!document.hidden)update()},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
   for(const k of Object.keys(feeds))subscribe(k,d=>{failed[k]=!d;if(d)reports[k]=d;update()});
-  return {hide};
+  return {hide,select};
 }

@@ -92,6 +92,20 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 #motion [data-view]:after{content:'→';color:var(--gold)}
 @media(max-width:550px){#bottom button:not(#info) svg{display:none}#bottom button{padding:0 6px;font-size:13px}}
 @media(max-width:365px){#bottom button{font-size:12px;padding:0 4px}#controls{bottom:109px}}
+#riverPanel{margin-top:12px}
+#riverPanel button{display:flex;width:100%;text-align:left;justify-content:space-between;font-size:15px;padding:12px 3px;border-top:1px solid var(--line);border-radius:0}
+#riverPanel small{font-size:10px;letter-spacing:.08em;text-align:right}
+#riverPanel #boats{font-size:14px;justify-content:center;padding:9px 5px;background:#ffffff0d;border-radius:8px;margin-top:8px}
+#boats:after{content:'Выкл.'}
+#boats[aria-pressed=true]:after{content:'Вкл.';color:var(--gold)}
+#riverBadge{position:fixed;left:var(--pad);bottom:120px;font-size:13px;padding:0 12px;gap:12px;min-height:36px}
+#riverBadge b{color:var(--gold);font-size:18px;font-weight:400}
+body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
+#amur svg{color:#8edadd}
+@media(max-width:700px){#bottom button{padding:0 7px;font-size:13px}#controls{bottom:111px}#riverBadge{bottom:110px}}
+@media(max-width:420px){#bottom button{padding:0 5px;font-size:12px}#riverPanel button{font-size:14px}}
+@media(max-width:355px){#bottom button{padding:0 3px;font-size:11px}#bottom #info svg{width:17px}#riverBadge{font-size:12px;gap:6px;padding:0 8px}}
+@media(max-height:520px){#riverBadge{bottom:94px}}
 </style>
 </head>
 <body>
@@ -112,6 +126,7 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 <button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Места</button>
 <button id="tour" class="accent"><svg viewBox="0 0 24 24"><path d="M5 19h11a4 4 0 0 0 0-8H8a3.5 3.5 0 0 1 0-7h9"/><circle cx="5" cy="19" r="2"/><circle cx="18" cy="4" r="2"/></svg>Экскурсия</button>
 <button id="move" aria-expanded="false" aria-controls="motion"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M12 3v8M8 15h1m6 0h1M9 18l-3 4m9-4 3 4"/></svg>Движение</button>
+<button id="amur" aria-expanded="false" aria-controls="riverPanel"><svg viewBox="0 0 24 24"><path d="M2 9q2.5 3 5 0t5 0t5 0t5 0M2 15q2.5 3 5 0t5 0t5 0t5 0"/></svg>Амур</button>
 <button id="info" aria-label="О карте" title="О карте"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg></button>
 </div>
 <aside class="glass" hidden>
@@ -125,13 +140,20 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 <button data-view="station">Прибытие на Хабаровск-1</button>
 <button data-view="street">Улица Муравьёва-Амурского</button>
 </div>
+<div id="riverPanel" hidden>
+<button data-river="ferry">Речной трамвайчик<small>У утёса</small></button>
+<button data-river="barge">Буксир с баржей<small>С грузом</small></button>
+<button data-river="ice">Ледостав<small>Зимний вид</small></button>
+<button id="boats" aria-pressed="true">Суда в модели</button>
+</div>
 <nav hidden><button id="back">← Назад</button><button id="next" class="accent">Далее →</button></nav>
 </aside>
+<button id="riverBadge" class="glass" hidden><span></span><b aria-hidden="true">×</b></button>
 <footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
 <button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
-<p>Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин и поездов смоделировано. Внешние источники погоды и транспорта в этом файле отключены.</p>
+<p>Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
 <p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>

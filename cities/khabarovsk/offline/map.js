@@ -1,3 +1,4 @@
+import { riverMotion } from '../motion/river.js';
 import { motion } from "../motion/motion.js";
 import { Engine } from '../../../web/src/engine/engine.ts';
 import { U } from '../../../web/src/engine/env.ts';
@@ -26,6 +27,7 @@ async function start() {
   en.rig.snap(home());
   await en.city.init(() => {});
   en.city.sea.visible = false;
+  const river=riverMotion(en);
   const labels = new Labels(en);
   $('.shade').after(labels.el);
   // Hide labels whose text would run past a screen edge.
@@ -56,13 +58,15 @@ async function start() {
     if (n.length < 36) marks.push({n,x,z:-y,cls:'st',lo:0,hi:.68,rank:30});
   }
   labels.set(marks);
-  // A fixed summer day. These are lighting presets, not observations.
+  // Fixed summer and winter scenes. These are lighting presets, not observations.
   function light(mode) {
-    const hour = {day:16.5,sunset:19.8,night:22}[mode];
-    const t = Date.UTC(2026,7,15,0,Math.round((hour - 10)*60));
-    const s = applySky(t,{cloud:.12,windMps:3,visibilityM:26000},{...phenology(t),snow:0,wet:0});
-    en.night=s.night; en.soft=mode==='day'?0:.75;
-    en.exposure = {day:1.22,sunset:1.6,night:1.9}[mode];
+    river.season(mode);
+    const winter=mode==='ice';
+    const hour = {day:16.5,sunset:19.8,night:22,ice:13.5}[mode];
+    const t = Date.UTC(2026,winter?0:7,15,0,Math.round((hour - 10)*60));
+    const s = applySky(t,{cloud:.12,windMps:3,visibilityM:26000},{...phenology(t),snow:winter?.79:0,wet:0});
+    en.night=s.night; en.soft=winter||mode==='day'?0:.75;
+    en.exposure = {day:1.22,sunset:1.6,night:1.9,ice:1.05}[mode];
     en.sDirty = true;
     U.uHour.value=hour;
     for(const b of document.querySelectorAll('[data-sun]'))
@@ -71,7 +75,8 @@ async function start() {
   light('day');
   document.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>light(b.dataset.sun));
 
-  function go(p) {
+  function go(p,watch=false) {
+    if(!watch)river.stop();
     if(reduced.matches) en.rig.snap(p);
     else en.rig.flyTo(p);
   }
@@ -80,7 +85,8 @@ async function start() {
   let live;
   function close() {
     live?.hide();
-    $('#motion').hidden=true;
+    $('#riverPanel').hidden=$('#motion').hidden=true;
+    $('#amur').setAttribute('aria-expanded','false');
     $('#move').setAttribute('aria-expanded','false');
     at=-1; tours.start(null); panel.hidden=true;
     $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
@@ -140,7 +146,7 @@ async function start() {
   input.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click();};
   addEventListener('keydown',e=>{
     if($('dialog').open)return;
-    if(e.key==='Escape')close();
+    if(e.key==='Escape'){if(panel.hidden&&!$('#riverBadge').hidden)$('#riverBadge').click();else close();}
     if(e.target===input)return;
     if(e.key==='Home')$('#home').click();
     if(e.key==='/'){e.preventDefault();$('#search').click();}
@@ -167,9 +173,52 @@ async function start() {
   });
   if (__PAGES__) {
     const { attach } = await import('../pages/live.js');
-    live=attach({en,close,go,show,light,reduced});
+    live=attach({en,close,go,show,light,reduced,river});
   }
-  const sim=motion(en);
+  const sim=motion(en,river);
+  const badge=$('#riverBadge'), label=badge.querySelector('span');
+  const selectMode=m=>live?live.select(m):light(m);
+  let previous=__PAGES__?'now':'day',lastLabel='';
+  function setBoats(on){
+    river.state.boats=on;
+    if(!on)river.stop();
+    $('#boats').setAttribute('aria-pressed',String(on));
+  }
+  $('#boats').onclick=()=>setBoats(!river.state.boats);
+  $('#amur').onclick=()=>{
+    const opened=!$('#riverPanel').hidden;
+    close();if(opened)return;
+    show('Симуляция','Амур',river.ice>0?
+      'Лёд показан по календарю. Выберите судно, чтобы перейти в летний день и плыть вместе с ним.':
+      'Выберите судно, чтобы камера следовала за ним. Маршруты условные. Перетащите карту для выхода.');
+    $('#boats').hidden=river.ice>0;
+    $('#riverPanel').hidden=false;
+    $('#amur').setAttribute('aria-expanded','true');
+  };
+  for(const b of document.querySelectorAll('[data-river]'))b.onclick=()=>{
+    const name=b.dataset.river,mode=river.mode;
+    close();
+    if(mode!=='ice')previous=mode;
+    if(name==='ice')selectMode('ice');
+    else{
+      if(river.ice>0)selectMode('day');
+      setBoats(true);
+    }
+    go(river.view(name),true);
+  };
+  badge.onclick=()=>{
+    river.stop();
+    if(river.mode==='ice')selectMode(previous);
+  };
+  en.onFrame.push(()=>{
+    const name=river.watching;
+    const caption=name==='ferry'?'Речной трамвайчик':name==='barge'?'Буксир с баржей':river.mode==='ice'?'Ледостав':'';
+    if(caption===lastLabel)return;
+    lastLabel=caption;
+    badge.hidden=!caption;
+    label.textContent=caption+' · Модель';
+    badge.setAttribute('aria-label',caption+' — завершить просмотр');
+  });
   $('#move').onclick=()=>{
     const opened=!$('#motion').hidden;
     close();if(opened)return;
