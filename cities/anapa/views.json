@@ -1,0 +1,126 @@
+[
+  {
+    "id": "bay",
+    "n": "Анапская бухта",
+    "name": "Anapa Bay",
+    "alias": "бухта анапский залив черное море black sea coast",
+    "t": "У морского вокзала берег поворачивает на север. За изгибом бухты начинается длинная полоса песчаных пляжей в сторону Витязево.",
+    "en": "The shore turns north at the passenger port. Around the curve of the bay, sandy beaches stretch towards Vityazevo."
+  },
+  {
+    "id": "lighthouse",
+    "n": "Анапский маяк",
+    "name": "Anapa Lighthouse",
+    "alias": "маяк мыс высокий берег mayak cape",
+    "t": "На Анапском мысе стоит восьмигранная башня с тремя тёмными полосами. С моря она отмечает начало Высокого берега.",
+    "en": "The octagonal lighthouse with three dark bands stands on Cape Anapa. From the sea it marks the start of the High Bank.",
+    "architecture": true
+  },
+  {
+    "id": "port",
+    "n": "Морской вокзал",
+    "name": "Marine Passenger Terminal",
+    "alias": "порт причал гавань морпорт port pier harbour harbor terminal",
+    "t": "Над стеклянной галереей вокзала возвышается башня с названием города. Поверни карту к морю, чтобы проследить, как далеко причал уходит в бухту.",
+    "en": "A tower bearing the city’s name rises above the glass gallery. Rotate towards the sea to see how far the pier extends into the bay.",
+    "architecture": true
+  },
+  {
+    "id": "anapka",
+    "n": "Устье Анапки",
+    "name": "Anapka River Mouth",
+    "alias": "анапка река речка мост anapka river beach",
+    "t": "Здесь Анапка пересекает песчаный пляж. Проследи за руслом вглубь города до моста и заросших пойменных участков.",
+    "en": "The Anapka crosses the sandy beach here. Follow the river inland past the bridge to the marshy floodplain."
+  },
+  {
+    "id": "promenade",
+    "n": "Центральная набережная",
+    "name": "Central Promenade",
+    "alias": "набережная центр embankment waterfront",
+    "t": "Между портом и пляжем набережная повторяет дугу бухты. За первой линией домов видна сетка улиц старого центра.",
+    "en": "The promenade follows the bay between the port and the beach. The street grid of the old centre begins just behind the waterfront."
+  },
+  {
+    "id": "bank",
+    "n": "Высокий берег",
+    "name": "High Bank",
+    "alias": "обрыв скалы cliff coast vysokiy bereg",
+    "t": "К югу от маяка кварталы подходят к самому краю обрыва. Отсюда берег тянется к Супсеху и предгорьям Кавказа.",
+    "en": "South of the lighthouse, city blocks extend to the cliff edge. The coast continues towards Supsekh and the Caucasus foothills."
+  },
+  {
+    "id": "avenue",
+    "n": "Пионерский проспект",
+    "name": "Pionersky Avenue",
+    "alias": "пионерский проспект джемете pioneer pionerskiy dzhemete",
+    "t": "Проспект проходит вдоль моря в сторону Витязево. Между дорогой и песчаным берегом расположены санатории и детские лагеря.",
+    "en": "The avenue follows the coast towards Vityazevo. Resorts and summer camps occupy the strip between the road and the sandy shore."
+  },
+  {
+    "id": "vityazevo",
+    "n": "Витязево",
+    "name": "Vityazevo",
+    "alias": "витязево витязевский лиман vitiazevo lagoon",
+    "t": "У Витязево полоса песка отделяет лиман от моря. Здесь особенно хорошо заметна разница между берегами двух водоёмов.",
+    "en": "At Vityazevo, a sand barrier separates the sea from the lagoon. The two shorelines have very different shapes."
+  },
+  {
+    "id": "anapskaya",
+    "n": "Станица Анапская",
+    "name": "Anapskaya",
+    "alias": "анапская станица stanitsa anapskaya",
+    "t": "К востоку от города плотная застройка сменяется длинными кварталами станицы. Участки вытянуты от улиц в глубину дворов.",
+    "en": "East of the city, dense urban blocks give way to the long blocks of Anapskaya. Narrow plots extend back from the streets."
+  },
+  {
+    "id": "supsekh",
+    "n": "Супсех",
+    "name": "Supsekh",
+    "alias": "су псех супсех su psekh supseh",
+    "t": "Южнее Анапы равнина переходит в холмы. На склонах Супсеха улицы меняют направление вместе с рельефом.",
+    "en": "South of Anapa, the plain gives way to hills. Streets in Supsekh change direction as they follow the slopes."
+  },
+  {
+    "id": "overview",
+    "n": "Панорама города",
+    "name": "City Panorama",
+    "alias": "обзор вся карта overview map panorama",
+    "t": "Отсюда видны центр Анапы, побережье до Витязево и холмы на юге. Приблизь карту, чтобы рассмотреть отдельные кварталы.",
+    "en": "This view takes in central Anapa, the coast to Vityazevo and the hills to the south. Zoom in to explore individual blocks."
+  },
+  {
+    "id": "horizon",
+    "n": "Чёрное море от маяка",
+    "name": "Black Sea from the Lighthouse",
+    "alias": "горизонт море закат sunset horizon",
+    "t": "Вид с мыса на Чёрное море. Выбери закат, чтобы увидеть солнечную дорожку на воде.",
+    "en": "Look out across the Black Sea from the cape. Choose Sunset to see the light on the water."
+  },
+  {
+    "id": "gate",
+    "n": "Русские ворота",
+    "name": "Russian Gate",
+    "alias": "ворота крепость османская турецкая пушки русские ворота fortress ottoman russkiye vorota gates",
+    "t": "Восточные ворота османской крепости сохранились в центре Анапы. Между двумя пушками видна решётка, за ней в глубину стены уходит сводчатый проезд.",
+    "en": "The eastern gate of the Ottoman fortress survives in central Anapa. Between two cannons, an iron grille closes off the vaulted passage.",
+    "architecture": true
+  },
+  {
+    "id": "onuphrius",
+    "n": "Храм Онуфрия Великого",
+    "name": "Church of St Onuphrius",
+    "alias": "церковь святого онуфрия храм соборная onufriya onufry church saint cathedral",
+    "t": "Со стороны Соборной улицы над входом поднимается колокольня с высоким шпилем. За ней виден округлый купол над основным объёмом храма.",
+    "en": "On Sobornaya Street a tall spire rises over the entrance. Behind the open bell tower, a rounded dome crowns the main body of the church.",
+    "architecture": true
+  },
+  {
+    "id": "pier",
+    "n": "Панорама порта",
+    "name": "Port Panorama",
+    "alias": "причал порт панорама гавань pier harbour port",
+    "t": "Главный причал выступает в бухту. За ним набережная огибает порт и выходит к Центральному пляжу.",
+    "en": "The main pier extends into the bay. Behind it, the promenade curves around the port towards Central Beach."
+  }
+]

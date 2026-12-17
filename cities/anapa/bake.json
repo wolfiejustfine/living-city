@@ -1,0 +1,28 @@
+{
+  "osm": "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+  "gtfs": [],
+  "fresh": [
+    "Анапка",
+    "лиман",
+    "озеро",
+    "пруд",
+    "водохранилище"
+  ],
+  "landmarks": [
+    [
+      "[Мм]аяк",
+      "stone",
+      0
+    ],
+    [
+      "[Вв]окзал|[Тт]еатр",
+      "civic",
+      0
+    ],
+    [
+      "[Хх]рам|[Сс]обор",
+      "stone",
+      3
+    ]
+  ]
+}

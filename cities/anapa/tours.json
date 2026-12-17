@@ -1,0 +1,83 @@
+{
+  "tours": [
+    {
+      "id": "coast",
+      "n": "От маяка к бухте",
+      "name": "From the lighthouse to the bay",
+      "stops": [
+        {
+          "id": "lighthouse",
+          "n": "Анапский маяк",
+          "x": -1567.3,
+          "z": 4890.3,
+          "t": "Начнём с Анапского мыса. У подножия полосатой башни берег обрывается к морю. Отсюда полетим к колокольне в старом центре.",
+          "en": "Start at Cape Anapa. Below the striped lighthouse, the cliff drops to the sea. From here we head to a bell tower in the old centre.",
+          "seconds": 10
+        },
+        {
+          "id": "onuphrius",
+          "n": "Храм Онуфрия Великого",
+          "x": -744.88,
+          "z": 4083.98,
+          "t": "У храма два силуэта. Над входом вытянулся шпиль колокольни, а за ним виден округлый купол. Чуть восточнее стоят Русские ворота.",
+          "en": "Look for two distinct shapes above the church. A tall spire marks the entrance, with a round dome behind it. The Russian Gate is just east of here.",
+          "seconds": 10
+        },
+        {
+          "id": "gate",
+          "n": "Русские ворота",
+          "x": -593.51,
+          "z": 4046.86,
+          "t": "Это восточный вход в османскую крепость. За решёткой арка уходит вглубь стены. Теперь свернём к морю, в сторону порта.",
+          "en": "This was the eastern entrance to the Ottoman fortress. The arch extends deep into the wall behind the grille. Now we turn towards the port.",
+          "seconds": 10
+        },
+        {
+          "id": "port",
+          "n": "Морской вокзал",
+          "x": -1082.62,
+          "z": 3830.12,
+          "t": "Над стеклянной галереей видна башня с надписью «Анапа». За ней начинается бухта. Поднимемся выше, чтобы увидеть причал целиком.",
+          "en": "The tower above the glass gallery bears the name Anapa. The bay opens up behind it. Let’s climb higher to see the full length of the pier.",
+          "seconds": 10
+        },
+        {
+          "id": "pier",
+          "n": "Панорама порта",
+          "x": -1083,
+          "z": 3750,
+          "t": "С высоты особенно заметно, как далеко причал уходит в воду. Вдоль берега от вокзала к пляжу тянется набережная.",
+          "en": "From above you can see how far the pier reaches into the bay. The promenade follows the shoreline from the terminal to the beach.",
+          "seconds": 10
+        },
+        {
+          "id": "promenade",
+          "n": "Центральная набережная",
+          "x": -540,
+          "z": 3890,
+          "t": "Сравни плавный изгиб набережной с прямыми улицами центра. Дальше каменный край уступает место песку Центрального пляжа.",
+          "en": "Compare the curve of the promenade with the straight streets of the old centre. Further along, stone gives way to the sand of Central Beach.",
+          "seconds": 10
+        },
+        {
+          "id": "anapka",
+          "n": "Устье Анапки",
+          "x": 45,
+          "z": 2940,
+          "t": "Тонкая полоса воды пересекает пляж. Это Анапка. Проследи её путь от моста до места, где речная вода встречается с морем.",
+          "en": "A narrow ribbon of water crosses the sand. Follow the Anapka from the bridge to the point where it meets the Black Sea.",
+          "seconds": 10
+        },
+        {
+          "id": "bay",
+          "n": "Анапская бухта",
+          "x": -670,
+          "z": 3560,
+          "t": "Теперь весь путь виден с высоты. Найди причал и проследи дугу берега от мыса до песчаных пляжей за устьем Анапки.",
+          "en": "Take in the whole route from above. Find the pier and trace the curve of the shore from the cape to the beaches beyond the river mouth.",
+          "seconds": 10
+        }
+      ]
+    }
+  ]
+}
