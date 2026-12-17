@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Хабаровск · Living City</title>
+<title>Живой Хабаровск · Living City</title>
+<script>"use strict";(()=>{var c="living-city.language";function g(n,t,r){for(let e of[n,t])if(e==="ru"||e==="en")return e;for(let e of r){let o=e.toLowerCase().split(/[-_]/)[0];if(o==="ru"||o==="en")return o}return"en"}function a(){let n;try{n=localStorage.getItem(c)}catch{}let t=new URL(location.href).searchParams.get("lang");document.documentElement.lang=g(t,n,navigator.languages||[navigator.language])}a();})();
+</script>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--glass:#14222bea;--gold:#ffda90;--line:#ffffff2e;--pad:clamp(16px,3vw,44px)}
@@ -106,6 +108,41 @@ body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 @media(max-width:420px){#bottom button{padding:0 5px;font-size:12px}#riverPanel button{font-size:14px}}
 @media(max-width:355px){#bottom button{padding:0 3px;font-size:11px}#bottom #info svg{width:17px}#riverBadge{font-size:12px;gap:6px;padding:0 8px}}
 @media(max-height:520px){#riverBadge{bottom:94px}}
+html[lang=ru] #boot [lang=en],html[lang=en] #boot [lang=ru]{display:none}
+#boot{text-align:center;padding:16px}
+#boot svg{margin-inline:auto}
+#languages{position:fixed;right:var(--pad);top:calc(var(--pad) + 60px);padding:3px;display:flex;gap:2px;border-radius:11px}
+#languages button{min-height:32px;min-width:36px;font:600 12px system-ui;letter-spacing:.04em;padding:0 6px;border-radius:8px}
+#languages button[aria-pressed=true]{background:var(--gold);color:#152635}
+html[lang=en] #boats:after{content:'Off'}
+html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
+@media(min-width:701px) and (max-width:970px){
+ header h1{font-size:clamp(29px,3.8vw,36px)}header small{font-size:10px}
+ .toolbar button{padding-inline:9px}
+}
+@media(max-width:700px){
+ #languages{top:86px}
+ header small{font-size:9px;letter-spacing:.1em;margin-bottom:4px}
+ header small:after{display:none}
+ header h1 span{display:none}
+ header h1{font-size:clamp(23px,6.65vw,32px)}
+}
+@media(max-width:440px){
+ #languages{top:78px}
+ #languages button{min-width:32px}
+ header small{font-size:8px}
+}
+@media(max-width:365px){
+ header small{letter-spacing:.04em}
+ #languages{right:12px}
+ #languages button{min-width:29px}
+ #riverPanel button small{font-size:9px}
+}
+@media(max-height:550px){
+ #languages{top:max(80px,calc(var(--pad) + 60px))}
+ body:has(#feed:not([hidden])) #languages{visibility:hidden}
+}
+@media(max-height:420px){#languages{top:auto;bottom:94px;right:calc(var(--pad) + 54px)}body:has(aside:not([hidden])) #languages{visibility:hidden}}
 #pulse{position:fixed;left:var(--pad);top:calc(var(--pad) + clamp(34px,4vw,60px) + 35px);gap:10px;padding:0 13px;font-size:14px;min-height:40px;font-variant-numeric:tabular-nums}
 #pulse time{font-weight:600}#pulse i,.now-icon{width:8px;height:8px;border-radius:100%;background:#a6bbc5}
 #pulse.online i{background:#80e3bb;box-shadow:0 0 0 4px #80e3bb20}
@@ -145,12 +182,21 @@ body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 @media(max-width:700px){#feed{max-height:calc(100dvh - 244px)}#pulse span{max-width:40vw}#pulse{gap:7px;padding:0 10px}}
 @media(max-width:370px){#pulse span{max-width:32vw}}
 @media(max-height:550px){#feed{max-height:calc(100dvh - 24px)}}
+
+@media(max-width:700px){
+ #pulse{max-width:calc(100vw - 2 * var(--pad) - 92px);gap:7px;padding:0 9px}
+ #pulse span{min-width:0;max-width:none}
+ #pulse time,#pulse em,#pulse b,#pulse i{flex:none}
+}
+@media(max-width:440px){header h1{font-size:clamp(22px,6.45vw,27px)}}
+@media(max-width:370px){#pulse{gap:5px;font-size:12px}#pulse em{font-size:12px}#pulse span{padding-left:6px}}
+@media(max-width:340px){.toolbar button{padding:0 4px}header h1{font-size:21px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="./skyline.svg">
 <link rel="canonical" href="https://wolfiejustfine.github.io/living-city/">
 <link rel="preload" href="./data/22eb4f7ffcdeac11.bin" as="fetch" crossorigin>
 <meta name="description" content="Хабаровск с высоты. Перелетите от моста через Амур к утёсу и пройдите через центр города до прудов на Уссурийском бульваре.">
-<meta property="og:title" content="Хабаровск · Living City">
+<meta property="og:title" content="Живой Хабаровск · Living Khabarovsk">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wolfiejustfine.github.io/living-city/">
 <meta property="og:image" content="https://wolfiejustfine.github.io/living-city/social.jpg">
@@ -161,7 +207,11 @@ body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 <body>
 <main id="map"><canvas id="city" aria-label="Трёхмерная карта Хабаровска"></canvas></main>
 <div class="shade"></div>
-<div id="tracks"></div><header><small>Living City</small><h1>Хабаровск</h1></header>
+<div id="tracks"></div><header><small>Дальний Восток России</small><h1><span>Живой</span> Хабаровск</h1></header>
+<div id="languages" class="glass" role="group" aria-label="Язык">
+<button type="button" data-locale="ru" lang="ru" title="Русский" aria-label="Русский">RU</button>
+<button type="button" data-locale="en" lang="en" title="English" aria-label="English">EN</button>
+</div>
 <div class="toolbar glass" aria-label="Освещение">
 <button data-sun="now" aria-label="Сейчас" title="Текущее время и погода" aria-pressed="false"><i class="now-icon"></i>Сейчас</button><button data-sun="day" title="День" aria-label="День" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>День</button>
 <button data-sun="sunset" title="Закат" aria-label="Закат"><svg viewBox="0 0 24 24"><path d="M3 16h18M6 20h12M6 16a6 6 0 0 1 12 0M3 7l2 2M19 9l2-2M12 3v3"/></svg>Закат</button>
@@ -203,7 +253,7 @@ body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
 <button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
-<p>Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
+<p id="aboutText">Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
 <p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
@@ -275,6 +325,7 @@ THE SOFTWARE.
   <path class="ink" pathLength="1" d="M0 113H227L244 110 256 99H278V88H288V80H293V75H310V80H314V88H327V99H336V92H349V83H360V96H368V69H382V91H394V76H402V66H408M0 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M54 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M108 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M162 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M51 113l-1 14h8l-1-14M105 113l-1 14h8l-1-14M159 113l-1 14h8l-1-14M213 113l-1 14h8l-1-14M227 113l13 6 25-2 23-8h24l20 7 78 1 36 6 56-3 58 5M255 99h72M264 99v-7h10v7m21-11h12M298 79v-7h7v7M302 72v-5M372 78h5m-5 5h5M411 117V79h18V117M409 79h22M413 79v-6h14v6M420 80v7M413 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM420 55.0v-10m-3 4h6M443 117V54h18V117M441 54h22M445 54v-6h14v6M452 55v7M445 48q-6-5 0-12l7-11.5 7 11.5q6 7 0 12ZM452 24.5v-10m-3 4h6M475 117V79h18V117M473 79h22M477 79v-6h14v6M484 80v7M477 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM484 55.0v-10m-3 4h6M406 115V89h5m18 0h8V76h6m18 0h7v13h7m18 0h8v28M446 117V98q6-10 12 0v19M501 112h9V93h17v18h9v-9h13v13h11"/>
   <path class="sea" d="M4 132h20m15 4h28m5-4h39m-6 10h22m42-10h54m-34 7h74m13-9h22m10 4h74m-23 7h42m18-11h59m-17 8h32m10-6h54"/>
 </svg>
-<h1>Хабаровск</h1><p role="status">Загружаем рельеф и городские кварталы…</p></div>
-<script type="module" src="./map-876b70cc00f983ba.js" onerror="document.querySelector('#boot p').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
+<h1><span lang="ru">Живой Хабаровск</span><span lang="en">Living Khabarovsk</span></h1>
+<p role="status"><span lang="ru">Загружаем рельеф и городские кварталы…</span><span lang="en">Loading terrain and city blocks…</span></p></div>
+<script type="module" src="./map-b1de68bb09972e93.js" onerror="document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
 </body></html>
