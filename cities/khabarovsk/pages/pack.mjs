@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Group compressed tiles by neighbourhood and level of detail. The index lives
@@ -46,7 +46,12 @@ export function publish(out, here, entries, html, app, city) {
   writeFileSync(join(out,'.nojekyll'),'');
   copyFileSync(join(here,'../static/media/social.jpg'),join(out,'social.jpg'));
   copyFileSync(join(here,'../boot.svg'),join(out,'skyline.svg'));
-  const page=html.replace('</head>',`<link rel="icon" type="image/svg+xml" href="./skyline.svg">
+  const asset = name => readFileSync(join(here,'../pages/',name),'utf8');
+  const page=html.replace('</style>',()=>asset('live.css')+'</style>')
+    .replace('<header>', '<div id="tracks"></div><header>')
+    .replace('<button data-sun="day"', '<button data-sun="now" aria-label="Сейчас" title="Текущее время и погода" aria-pressed="false"><i class="now-icon"></i>Сейчас</button><button data-sun="day"')
+    .replace('<div id="boot">',()=>asset('live.html')+'<div id="boot">')
+    .replace('</head>',`<link rel="icon" type="image/svg+xml" href="./skyline.svg">
 <link rel="canonical" href="${base}">
 <link rel="preload" href="./${packs[0]}" as="fetch" crossorigin>
 <meta name="description" content="${city.description}">
@@ -59,7 +64,7 @@ export function publish(out, here, entries, html, app, city) {
 <meta name="theme-color" content="#14222b">
 </head>`)
     .replace('Автономная 3D-карта','Интерактивная 3D-карта')
-    .replace('Внешние источники погоды и транспорта в этом файле отключены.', 'Погода и транспорт в реальном времени пока не подключены.')
+    .replace('Внешние источники погоды и транспорта в этом файле отключены.', '«Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).')
     .replace('<!-- bundle -->',`<script type="module" src="./${script}" onerror="document.querySelector('#boot p').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>`);
   writeFileSync(join(out,'index.html'),page);
   console.log(out, packs.length,'packs',Object.keys(index).length,'assets');

@@ -1,0 +1,16 @@
+<button class="glass" id="pulse" aria-expanded="false" aria-controls="feed" title="Погода и транспорт"><i></i><time></time><span>Погода и транспорт</span><em hidden>Транспорт</em><b>⌄</b></button>
+<section class="glass" hidden id="feed" aria-label="Сейчас в Хабаровске">
+<button class="close" aria-label="Закрыть панель">×</button><h2>Погода и транспорт</h2>
+<article><strong id="conditions">Погода</strong><p id="wind"></p>
+<div class="stamp">Модель <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <span id="metTime">Загрузка…</span></div></article>
+<article><strong>Городской транспорт</strong><p>Автобусы, трамваи и троллейбусы на карте городского портала.</p><button class="accent" id="bus">Открыть Транспорт27</button></article>
+<article><strong>Гражданские рейсы</strong><p id="airStatus">Получаем позиции…</p>
+<div class="stamp"><a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> · <span id="airTime">Снимок каждые 3 мин</span></div>
+<div id="airList"></div><a class="airlink" href="https://khv.aero/online/" target="_blank" rel="noopener">Табло аэропорта ↗</a></article>
+<article><strong>Суда на Амуре</strong><p id="riverStatus">Получаем позиции…</p>
+<div class="stamp"><a href="https://openwaters.io/ais/faq/license/" target="_blank" rel="noopener">Open Waters AIS</a> · <span id="riverTime">Запрос раз в минуту</span></div>
+<div id="riverList"></div><div class="stamp" id="credits"></div></article>
+</section>
+<dialog id="transit" class="glass"><div><button class="close" aria-label="Закрыть транспорт">×</button><h2>Городской транспорт</h2>
+<p>Выберите «Хабаровск» и нажмите «Подтвердить». <a href="https://xn--27-6kc6cffeeggh.xn--p1ai/" target="_blank" rel="noopener">Открыть отдельно ↗</a></p></div>
+<iframe title="Транспорт27 · Go2Bus" referrerpolicy="no-referrer"></iframe></dialog>

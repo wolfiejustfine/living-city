@@ -76,7 +76,9 @@ async function start() {
   }
   const panel=$('aside'), input=$('input'), list=$('#results');
   let at=-1;
+  let live;
   function close() {
+    live?.hide();
     at=-1; tours.start(null); panel.hidden=true;
     $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
     $('#story').textContent='';
@@ -160,6 +162,10 @@ async function start() {
     $('#north svg').style.transform='rotate('+(-en.rig.pose.az)+'deg)';
     if(!boot.hidden && (en.city.loadedOnce || (en.city.frame>15 && en.city.stats().tiles>30)))boot.hidden=true;
   });
+  if (__PAGES__) {
+    const { attach } = await import('../pages/live.js');
+    live=attach({en,close,go,show,light,reduced});
+  }
   en.start();
   setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
 }

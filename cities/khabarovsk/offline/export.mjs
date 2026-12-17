@@ -28,7 +28,7 @@ const app = await bundle(join(here, 'map.js'), {
     }));
     b.onResolve({filter: /^(tile-reader|\.\/reader\.js)$/}, () => ({path: join(here, web ? '../pages/reader.js' : 'reader.js')}));
   }}],
-  define: { __CITY__: JSON.stringify(city), __WORKER__: JSON.stringify(worker) }
+  define: { __PAGES__: JSON.stringify(web), __CITY__: JSON.stringify(city), __WORKER__: JSON.stringify(worker) }
 });
 const entries = {};
 for (const k of ['meta.json','height.bin','shore.bin','places.json']) {
