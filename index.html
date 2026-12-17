@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хабаровск · Living City</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--glass:#14222bea;--gold:#ffda90;--line:#ffffff2e;--pad:clamp(16px,3vw,44px)}
+body{margin:0;color:#fffbf0;background:#14222b;font:15px/1.45 'Segoe UI',system-ui,sans-serif;overflow:hidden}
+button,input{color:inherit;font:inherit;background:none;border:0}
+button,a{cursor:pointer;touch-action:manipulation}
+button{border-radius:8px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;gap:8px;transition:background .16s}
+button:hover{background:#ffffff1a}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+button:disabled{opacity:.42;cursor:default}
+a{color:inherit;text-underline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.06}
+h1{font-size:clamp(34px,4vw,60px);letter-spacing:-.03em}
+h2{font-size:28px;margin:6px 0 14px}
+[hidden]{display:none!important}
+#map,canvas,.shade,.labels,#boot{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+.shade,.labels{pointer-events:none}
+.shade{background:linear-gradient(#0b172a80,transparent 23%,transparent 71%,#07132187)}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s;white-space:nowrap;line-height:1;color:#fff;text-shadow:0 1px 3px #101e2c,0 0 8px #081923,0 0 2px #081923;font-size:13px;font-weight:500}
+.lb.in:not(.cut){opacity:1}.water{font:italic 24px Georgia,serif;letter-spacing:.24em;color:#e3f7ff}
+.st{font-size:11px}.hood{font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+header,.toolbar,#controls,#bottom,aside,footer{position:fixed}
+header{left:var(--pad);top:var(--pad);pointer-events:none;text-shadow:0 2px 10px #0e1e2b9e}
+small{font-size:11px;letter-spacing:.16em;font-weight:650;text-transform:uppercase;color:var(--gold)}
+header small{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header small:after{content:'';height:1px;width:62px;background:var(--gold)}
+.glass,dialog{background:var(--glass);color:inherit;box-shadow:0 6px 24px #0a16232b;border:1px solid #fff2;border-radius:14px;backdrop-filter:blur(16px)}
+.toolbar{top:var(--pad);right:var(--pad);padding:4px;display:flex;align-items:center;gap:2px}
+.toolbar button{padding:0 13px;font-size:14px}
+.toolbar button[aria-pressed=true],.accent{color:#1b2832;background:var(--gold);font-weight:600}
+.accent:hover{background:#ffe5b6}
+#controls{right:var(--pad);bottom:54px;padding:3px;display:grid}
+#controls button{padding:0;width:42px;font-size:24px}
+#controls button+button{border-top:1px solid var(--line);border-radius:0}
+#bottom{left:var(--pad);bottom:54px;display:flex;padding:5px;gap:5px}
+#bottom button{font-weight:550}
+footer{bottom:14px;left:var(--pad);right:var(--pad);text-shadow:0 1px 5px #0c202a;display:flex;align-items:center;justify-content:space-between;font-size:12px}
+footer span{padding:3px 7px;background:#14222bb3;border-radius:5px}
+footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+aside{left:var(--pad);bottom:122px;padding:20px;width:min(380px,calc(100% - 2 * var(--pad)));max-height:calc(100dvh - 230px);overflow:auto;scrollbar-width:thin}
+.close{float:right;min-height:34px;width:34px;padding:0;margin:-6px -6px 2px 6px;font-size:22px}
+#results{display:grid;max-height:35vh;overflow:auto;scrollbar-width:thin}
+#results button{justify-content:flex-start;text-align:left;font-size:14px;padding:8px;border-bottom:1px solid #fff1}
+#results em{font-size:11px;font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums;margin-right:5px}
+input{width:100%;border:1px solid var(--line);padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:16px}
+#story{color:#eef2f4;line-height:1.5}#source{color:var(--gold);font-size:13px;display:inline-block;margin-top:12px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+nav button{padding:0 10px}
+dialog{max-width:min(500px,92vw);max-height:80vh;padding:24px}
+dialog::backdrop{background:#06152394}dialog p{margin:12px 0}
+dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
+#boot{background:radial-gradient(ellipse at 50% 70%,#273947,#111c24);display:grid;place-content:center;text-align:center;z-index:5;pointer-events:none}
+#boot svg{width:min(540px,80vw);height:auto;color:var(--gold);margin-bottom:20px}
+.ghost{stroke:#fff2}.ink{stroke-dasharray:1;animation:draw 3s ease both}.sea{stroke:#81b8ca}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#boot p{margin:12px 0;font-size:14px;color:#dfebec}
+@media(max-width:700px){
+ header{top:20px}.toolbar{top:20px}.toolbar button{font-size:0;gap:0;padding:0 10px}
+ header small{font-size:10px}header small:after{width:28px}
+ #bottom{bottom:49px;gap:1px}#bottom button{padding:0 10px;font-size:14px}
+ #controls{bottom:49px}#controls button{width:36px}
+ footer{bottom:10px;font-size:10px}#help{display:none}
+ aside{bottom:116px;max-height:calc(100dvh - 215px);width:calc(100vw - 2 * var(--pad) - 52px);padding:16px;font-size:14px}
+ h2{font-size:24px}
+}
+@media(max-width:390px){.toolbar button{padding:0 7px}h1{font-size:29px}#bottom button{padding:0 7px}#bottom button:not(#info) svg{display:none}aside{width:calc(100vw - 2 * var(--pad))}body:has(aside:not([hidden])) #controls{display:none}}
+@media(max-width:700px){
+ #bottom button{padding:0 10px}
+ #bottom button:not(#info) svg{display:none}
+ aside{width:calc(100vw - 2 * var(--pad));max-height:45dvh}
+ body:has(aside:not([hidden])) #controls{display:none}
+ #story{max-height:18dvh;overflow:auto}
+ #results{max-height:22dvh}
+}
+@media(max-height:520px){header small{display:none}aside{bottom:80px;max-height:calc(100dvh - 100px)}#bottom,#controls{bottom:31px}footer{bottom:1px;font-size:10px}#help{display:none}}
+@media(prefers-reduced-motion:reduce){.ink{animation:none}}
+</style>
+<link rel="icon" type="image/svg+xml" href="./skyline.svg">
+<link rel="canonical" href="https://wolfiejustfine.github.io/living-city/">
+<link rel="preload" href="./data/22eb4f7ffcdeac11.bin" as="fetch" crossorigin>
+<meta name="description" content="Хабаровск с высоты. Перелетите от моста через Амур к утёсу и пройдите через центр города до прудов на Уссурийском бульваре.">
+<meta property="og:title" content="Хабаровск · Living City">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wolfiejustfine.github.io/living-city/">
+<meta property="og:image" content="https://wolfiejustfine.github.io/living-city/social.jpg">
+<meta property="og:image:alt" content="Панорама набережной Хабаровска с Амура">
+<meta property="og:description" content="Хабаровск с высоты. Перелетите от моста через Амур к утёсу и пройдите через центр города до прудов на Уссурийском бульваре.">
+<meta name="theme-color" content="#14222b">
+</head>
+<body>
+<main id="map"><canvas id="city" aria-label="Трёхмерная карта Хабаровска"></canvas></main>
+<div class="shade"></div>
+<header><small>Living City</small><h1>Хабаровск</h1></header>
+<div class="toolbar glass" aria-label="Освещение">
+<button data-sun="day" title="День" aria-label="День" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>День</button>
+<button data-sun="sunset" title="Закат" aria-label="Закат"><svg viewBox="0 0 24 24"><path d="M3 16h18M6 20h12M6 16a6 6 0 0 1 12 0M3 7l2 2M19 9l2-2M12 3v3"/></svg>Закат</button>
+<button data-sun="night" title="Ночь" aria-label="Ночь"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z"/></svg>Ночь</button>
+</div>
+<div class="glass" id="controls">
+<button id="home" aria-label="Начальный вид" title="Начальный вид"><svg viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button>
+<button id="north" title="Север сверху" aria-label="Север сверху"><svg viewBox="0 0 24 24"><path d="M12 2 5 21l7-4 7 4Z" fill="#ffda90" stroke="none"/><path d="M12 2v15l7 4Z" fill="#be9154" stroke="none"/></svg></button>
+</div>
+<div id="bottom" class="glass">
+<button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Места</button>
+<button id="tour" class="accent"><svg viewBox="0 0 24 24"><path d="M5 19h11a4 4 0 0 0 0-8H8a3.5 3.5 0 0 1 0-7h9"/><circle cx="5" cy="19" r="2"/><circle cx="18" cy="4" r="2"/></svg>Экскурсия</button>
+<button id="info" aria-label="О карте" title="О карте"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg></button>
+</div>
+<aside class="glass" hidden>
+<button class="close" aria-label="Закрыть">×</button>
+<small id="kind"></small><h2 id="name"></h2>
+<div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
+<p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте ↗︎</a>
+<nav hidden><button id="back">← Назад</button><button id="next" class="accent">Далее →</button></nav>
+</aside>
+<footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
+<span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
+<dialog>
+<button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
+<p>Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин условное. Погода и транспорт в реальном времени пока не подключены.</p>
+<p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
+<p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
+<p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
+<p>Картографические данные © участники OpenStreetMap и Overture Maps Foundation, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Рельеф предоставлен Terrain Tiles. Данные аэропорта опубликованы OurAirports.</p>
+<details><summary>Лицензии программного кода</summary><pre>MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details>
+</dialog>
+<div id="boot"><svg viewBox="0 0 560 150" aria-hidden="true">
+  <path class="ghost" pathLength="1" d="M0 113H227L244 110 256 99H278V88H288V80H293V75H310V80H314V88H327V99H336V92H349V83H360V96H368V69H382V91H394V76H402V66H408M0 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M54 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M108 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M162 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M51 113l-1 14h8l-1-14M105 113l-1 14h8l-1-14M159 113l-1 14h8l-1-14M213 113l-1 14h8l-1-14M227 113l13 6 25-2 23-8h24l20 7 78 1 36 6 56-3 58 5M255 99h72M264 99v-7h10v7m21-11h12M298 79v-7h7v7M302 72v-5M372 78h5m-5 5h5M411 117V79h18V117M409 79h22M413 79v-6h14v6M420 80v7M413 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM420 55.0v-10m-3 4h6M443 117V54h18V117M441 54h22M445 54v-6h14v6M452 55v7M445 48q-6-5 0-12l7-11.5 7 11.5q6 7 0 12ZM452 24.5v-10m-3 4h6M475 117V79h18V117M473 79h22M477 79v-6h14v6M484 80v7M477 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM484 55.0v-10m-3 4h6M406 115V89h5m18 0h8V76h6m18 0h7v13h7m18 0h8v28M446 117V98q6-10 12 0v19M501 112h9V93h17v18h9v-9h13v13h11"/>
+  <path class="ink" pathLength="1" d="M0 113H227L244 110 256 99H278V88H288V80H293V75H310V80H314V88H327V99H336V92H349V83H360V96H368V69H382V91H394V76H402V66H408M0 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M54 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M108 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M162 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M51 113l-1 14h8l-1-14M105 113l-1 14h8l-1-14M159 113l-1 14h8l-1-14M213 113l-1 14h8l-1-14M227 113l13 6 25-2 23-8h24l20 7 78 1 36 6 56-3 58 5M255 99h72M264 99v-7h10v7m21-11h12M298 79v-7h7v7M302 72v-5M372 78h5m-5 5h5M411 117V79h18V117M409 79h22M413 79v-6h14v6M420 80v7M413 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM420 55.0v-10m-3 4h6M443 117V54h18V117M441 54h22M445 54v-6h14v6M452 55v7M445 48q-6-5 0-12l7-11.5 7 11.5q6 7 0 12ZM452 24.5v-10m-3 4h6M475 117V79h18V117M473 79h22M477 79v-6h14v6M484 80v7M477 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM484 55.0v-10m-3 4h6M406 115V89h5m18 0h8V76h6m18 0h7v13h7m18 0h8v28M446 117V98q6-10 12 0v19M501 112h9V93h17v18h9v-9h13v13h11"/>
+  <path class="sea" d="M4 132h20m15 4h28m5-4h39m-6 10h22m42-10h54m-34 7h74m13-9h22m10 4h74m-23 7h42m18-11h59m-17 8h32m10-6h54"/>
+</svg>
+<h1>Хабаровск</h1><p role="status">Загружаем рельеф и городские кварталы…</p></div>
+<script type="module" src="./map-eb95ff71646cfd3c.js" onerror="document.querySelector('#boot p').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
+</body></html>
