@@ -55,7 +55,7 @@ export function publish(out, here, entries, html, app, city) {
 <link rel="canonical" href="${base}">
 <link rel="preload" href="./${packs[0]}" as="fetch" crossorigin>
 <meta name="description" content="${city.description}">
-<meta property="og:title" content="Хабаровск · Living City">
+<meta property="og:title" content="Живой Хабаровск · Living Khabarovsk">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${base}">
 <meta property="og:image" content="${base}social.jpg">
@@ -65,7 +65,7 @@ export function publish(out, here, entries, html, app, city) {
 </head>`)
     .replace('Автономная 3D-карта','Интерактивная 3D-карта')
     .replace('Внешние источники погоды и транспорта в этом файле отключены.', '«Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).')
-    .replace('<!-- bundle -->',`<script type="module" src="./${script}" onerror="document.querySelector('#boot p').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>`);
+    .replace('<!-- bundle -->',`<script type="module" src="./${script}" onerror="document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>`);
   writeFileSync(join(out,'index.html'),page);
   console.log(out, packs.length,'packs',Object.keys(index).length,'assets');
 }

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Хабаровск · Living City</title>
+<title>Живой Хабаровск · Living City</title>
+<!-- language -->
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--glass:#14222bea;--gold:#ffda90;--line:#ffffff2e;--pad:clamp(16px,3vw,44px)}
@@ -106,12 +107,51 @@ body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 @media(max-width:420px){#bottom button{padding:0 5px;font-size:12px}#riverPanel button{font-size:14px}}
 @media(max-width:355px){#bottom button{padding:0 3px;font-size:11px}#bottom #info svg{width:17px}#riverBadge{font-size:12px;gap:6px;padding:0 8px}}
 @media(max-height:520px){#riverBadge{bottom:94px}}
+html[lang=ru] #boot [lang=en],html[lang=en] #boot [lang=ru]{display:none}
+#boot{text-align:center;padding:16px}
+#boot svg{margin-inline:auto}
+#languages{position:fixed;right:var(--pad);top:calc(var(--pad) + 60px);padding:3px;display:flex;gap:2px;border-radius:11px}
+#languages button{min-height:32px;min-width:36px;font:600 12px system-ui;letter-spacing:.04em;padding:0 6px;border-radius:8px}
+#languages button[aria-pressed=true]{background:var(--gold);color:#152635}
+html[lang=en] #boats:after{content:'Off'}
+html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
+@media(min-width:701px) and (max-width:970px){
+ header h1{font-size:clamp(29px,3.8vw,36px)}header small{font-size:10px}
+ .toolbar button{padding-inline:9px}
+}
+@media(max-width:700px){
+ #languages{top:86px}
+ header small{font-size:9px;letter-spacing:.1em;margin-bottom:4px}
+ header small:after{display:none}
+ header h1 span{display:none}
+ header h1{font-size:clamp(23px,6.65vw,32px)}
+}
+@media(max-width:440px){
+ #languages{top:78px}
+ #languages button{min-width:32px}
+ header small{font-size:8px}
+}
+@media(max-width:365px){
+ header small{letter-spacing:.04em}
+ #languages{right:12px}
+ #languages button{min-width:29px}
+ #riverPanel button small{font-size:9px}
+}
+@media(max-height:550px){
+ #languages{top:max(80px,calc(var(--pad) + 60px))}
+ body:has(#feed:not([hidden])) #languages{visibility:hidden}
+}
+@media(max-height:420px){#languages{top:auto;bottom:94px;right:calc(var(--pad) + 54px)}body:has(aside:not([hidden])) #languages{visibility:hidden}}
 </style>
 </head>
 <body>
 <main id="map"><canvas id="city" aria-label="Трёхмерная карта Хабаровска"></canvas></main>
 <div class="shade"></div>
-<header><small>Living City</small><h1>Хабаровск</h1></header>
+<header><small>Дальний Восток России</small><h1><span>Живой</span> Хабаровск</h1></header>
+<div id="languages" class="glass" role="group" aria-label="Язык">
+<button type="button" data-locale="ru" lang="ru" title="Русский" aria-label="Русский">RU</button>
+<button type="button" data-locale="en" lang="en" title="English" aria-label="English">EN</button>
+</div>
 <div class="toolbar glass" aria-label="Освещение">
 <button data-sun="day" title="День" aria-label="День" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>День</button>
 <button data-sun="sunset" title="Закат" aria-label="Закат"><svg viewBox="0 0 24 24"><path d="M3 16h18M6 20h12M6 16a6 6 0 0 1 12 0M3 7l2 2M19 9l2-2M12 3v3"/></svg>Закат</button>
@@ -153,13 +193,14 @@ body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
 <button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
-<p>Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
+<p id="aboutText">Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
 <p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
 <p>Картографические данные © участники OpenStreetMap и Overture Maps Foundation, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Рельеф предоставлен Terrain Tiles. Данные аэропорта опубликованы OurAirports.</p>
 <details><summary>Лицензии программного кода</summary><pre><!-- licenses --></pre></details>
 </dialog>
-<div id="boot"><!-- skyline --><h1>Хабаровск</h1><p role="status">Загружаем рельеф и городские кварталы…</p></div>
+<div id="boot"><!-- skyline --><h1><span lang="ru">Живой Хабаровск</span><span lang="en">Living Khabarovsk</span></h1>
+<p role="status"><span lang="ru">Загружаем рельеф и городские кварталы…</span><span lang="en">Loading terrain and city blocks…</span></p></div>
 <!-- bundle -->
 </body></html>

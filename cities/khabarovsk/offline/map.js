@@ -1,3 +1,6 @@
+import {bindLanguage,isEnglish,t,place} from '../i18n/ui.js';
+import {indexPlace,lookup} from '../i18n/places.js';
+import {stops,notes} from '../i18n/guide.js';
 import {landmarks,sites} from '../landmarks/index.js';
 import { riverMotion } from '../motion/river.js';
 import { motion } from "../motion/motion.js";
@@ -18,9 +21,10 @@ const home = () => mobile.matches ? CITY.view.openPhone : CITY.view.open;
 const boot = $('#boot'), canvas = $('#city');
 const views = new Map(CITY.places);
 const route = guide.tours[0];
+bindLanguage();
 function error(message) {
   boot.hidden = false;
-  $('#boot p').textContent = message;
+  $('#boot p').textContent = t(message);
 }
 async function start() {
   const en = new Engine(canvas, true);
@@ -62,7 +66,11 @@ async function start() {
     data.push({n,x,z:-y});
     if (n.length < 36) marks.push({n,x,z:-y,cls:'st',lo:0,hi:.68,rank:30});
   }
-  labels.set(marks);
+  const index=data.map(indexPlace);
+  function translateLabels(){
+    labels.set(marks.map(p=>({...p,n:place(p.n)})));
+  }
+  translateLabels();
   // Fixed summer and winter scenes. These are lighting presets, not observations.
   function light(mode) {
     river.season(mode);
@@ -89,32 +97,41 @@ async function start() {
     else en.rig.flyTo(p);
   }
   const panel=$('aside'), input=$('input'), list=$('#results');
-  let at=-1;
+  let at=-1,card;
   let live;
   function close() {
     live?.hide();
     $('#riverPanel').hidden=$('#motion').hidden=true;
     $('#amur').setAttribute('aria-expanded','false');
     $('#move').setAttribute('aria-expanded','false');
-    at=-1; tours.start(null); panel.hidden=true;
+    card=null;at=-1; tours.start(null); panel.hidden=true;
     $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
     $('#story').textContent='';
-    $('#tour').lastChild.textContent='Экскурсия';
+    $('#tour').lastChild.textContent=t('Экскурсия');
   }
-  function show(k,n,t) {
-    $('#kind').textContent=k; $('#name').textContent=n; $('#story').textContent=t;
-    panel.hidden=false; panel.scrollTop=0;
+  function paintCard(){
+    const [kind,name,story]=card();
+    $('#kind').textContent=kind; $('#name').textContent=name; $('#story').textContent=story;
+  }
+  function show(content){
+    card=content;paintCard();
+    panel.hidden=false;panel.scrollTop=0;
+  }
+  function tourButtons(){
+    const active=at>=0;
+    $('#tour').lastChild.textContent=t(active?'Завершить':'Экскурсия');
+    $('#next').textContent=t(at===route.stops.length-1?'Завершить':'Далее →');
   }
   function stop(i) {
     if (i<0 || i>=route.stops.length) {close();return;}
     if(!tours.current) tours.start(route.id);
     at=i; const s=route.stops[i];
-    show('Маршрут  /  '+(i+1)+' из '+route.stops.length,s.n,s.t);
+    show(()=>[isEnglish()?`Tour  /  ${i+1} of ${route.stops.length}`:`Маршрут  /  ${i+1} из ${route.stops.length}`,
+      place(s.n),isEnglish()?stops[s.n]:s.t]);
     $('nav').hidden=$('#source').hidden=false;
     $('#source').href=s.u;
     $('#back').disabled=!i;
-    $('#next').textContent=i===route.stops.length-1?'Завершить':'Далее →';
-    $('#tour').lastChild.textContent='Завершить';
+    tourButtons();
     go(views.get(s.n));
   }
   $('#back').onclick=()=>stop(at-1);
@@ -127,27 +144,23 @@ async function start() {
   $('#north').onclick=()=>go({az:0,tilt:70});
   $('#plus').onclick=()=>go({dist:Math.max(220,en.rig.goal.dist/1.6)});
   $('#minus').onclick=()=>go({dist:Math.min(90000,en.rig.goal.dist*1.6)});
-  const norm = s=>s.toLowerCase().replace(/[ёë]/g,'е').replace(/[«»]/g,'').trim();
   function filter() {
-    const q=norm(input.value), seen=new Set();
-    list.replaceChildren(); list.scrollTop=0;
-    for(const p of data) {
-      const key=norm(p.n);
-      if(!key.includes(q) || seen.has(key))continue;
-      seen.add(key);
-      const b=document.createElement('button'), num=document.createElement('em');
-      num.textContent=String(seen.size).padStart(2,'0');
-      b.append(num,p.n);
+    const rows=lookup(index,input.value,input.value.trim()?30:views.size);
+    list.replaceChildren();list.scrollTop=0;
+    rows.forEach((p,i)=>{
+      const b=document.createElement('button'),num=document.createElement('em');
+      num.textContent=String(i+1).padStart(2,'0');
+      b.append(num,isEnglish()?p.en:p.n);
+      b.title=isEnglish()?p.n:p.en;
       b.onclick=()=>{close();go(views.get(p.n)??{x:p.x,z:p.z,az:25,tilt:43,dist:950});};
       list.append(b);
-      if(seen.size>=(q?30:views.size))break;
-    }
-    if(!seen.size)list.textContent='Совпадений нет. Попробуйте часть названия.';
+    });
+    if(!rows.length)list.textContent=t('Совпадений нет. Попробуйте часть названия.');
   }
   $('#search').onclick=()=>{
     const opened=!$('#lookup').hidden;
     close();if(opened)return;
-    show('Хабаровск','Места','');$('#lookup').hidden=false;
+    show(()=>[t('Хабаровск'),t('Места'),'']);$('#lookup').hidden=false;
     input.value='';filter();if(!mobile.matches)input.focus();
   };
   input.oninput=filter;
@@ -167,10 +180,13 @@ async function start() {
     close();
     const sameSite=b&&landmark&&Math.hypot(b.x-landmark.x,b.z-landmark.z)<12;
     if(landmark&&(!b||sameSite||landmark.distance<=ray.origin.distanceTo(b.point)+1)){
-      show('Архитектура · Стилизованная модель',landmark.name,landmark.note);return;
+      show(()=>[t('Архитектура · Стилизованная модель'),place(landmark.name),isEnglish()?notes[landmark.name]:landmark.note]);return;
     }
     if(!b||sites.some(a=>Math.hypot(b.x-a.x,b.z-a.z)<9))return;
-    show('Здание',b.name||'Здание без названия','Высота в модели около '+Math.round(b.top-b.base)+' м. Координаты '+toLat(b.z).toFixed(5)+', '+toLon(b.x).toFixed(5)+'.');
+    const height=Math.round(b.top-b.base),coords=toLat(b.z).toFixed(5)+', '+toLon(b.x).toFixed(5);
+    show(()=>[t('Здание'),b.name?place(b.name):t('Здание без названия'),isEnglish()?
+      `Estimated model height: ${height} m. Coordinates: ${coords}.`:
+      `Высота в модели около ${height} м. Координаты ${coords}.`]);
   });
   canvas.addEventListener('webglcontextlost',()=>error('Браузер освободил видеопамять. Закройте лишние вкладки и обновите страницу.'));
   const {gx0,gn0,gw,gh,cell} = en.city.meta;
@@ -201,9 +217,9 @@ async function start() {
   $('#amur').onclick=()=>{
     const opened=!$('#riverPanel').hidden;
     close();if(opened)return;
-    show('Симуляция','Амур',river.ice>0?
+    show(()=>[t('Симуляция'),t('Амур'),t(river.ice>0?
       'Лёд показан по календарю. Выберите судно, чтобы перейти в летний день и плыть вместе с ним.':
-      'Выберите судно, чтобы камера следовала за ним. Маршруты условные. Перетащите карту для выхода.');
+      'Выберите судно, чтобы камера следовала за ним. Маршруты условные. Перетащите карту для выхода.')]);
     $('#boats').hidden=river.ice>0;
     $('#riverPanel').hidden=false;
     $('#amur').setAttribute('aria-expanded','true');
@@ -225,17 +241,17 @@ async function start() {
   };
   en.onFrame.push(()=>{
     const name=river.watching;
-    const caption=name==='ferry'?'Речной трамвайчик':name==='barge'?'Буксир с баржей':river.mode==='ice'?'Ледостав':'';
+    const caption=t(name==='ferry'?'Речной трамвайчик':name==='barge'?'Буксир с баржей':river.mode==='ice'?'Ледостав':'');
     if(caption===lastLabel)return;
     lastLabel=caption;
     badge.hidden=!caption;
-    label.textContent=caption+' · Модель';
-    badge.setAttribute('aria-label',caption+' — завершить просмотр');
+    label.textContent=caption+' · '+t('Модель');
+    badge.setAttribute('aria-label',caption+(isEnglish()?' — stop viewing':' — завершить просмотр'));
   });
   $('#move').onclick=()=>{
     const opened=!$('#motion').hidden;
     close();if(opened)return;
-    show('Симуляция','Движение','Плотность потока зависит от времени суток. Машины и поезда движутся по модели без данных о пробках и расписании.');
+    show(()=>[t('Симуляция'),t('Движение'),t('Плотность потока зависит от времени суток. Машины и поезда движутся по модели без данных о пробках и расписании.')]);
     $('#motion').hidden=false;
     $('#move').setAttribute('aria-expanded','true');
   };
@@ -251,6 +267,13 @@ async function start() {
       toggle(name==='street'?'cars':'trains',true);
       close();go(sim.view(name));
     };
+  addEventListener('citylanguage',()=>{
+    translateLabels();
+    if(card)paintCard();
+    if(!$('#lookup').hidden)filter();
+    tourButtons();
+    live?.refresh();
+  });
   en.start();
   setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
 }

@@ -42,7 +42,10 @@ for (const [kind,list] of Object.entries(meta.tiles)) {
 }
 const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const licenses = ['LICENSE','node_modules/three/LICENSE'].map(f=>esc(read(join(root,f)))).join('\n\n');
-const template = read(join(here,'map.html')).replace('<!-- skyline -->',()=>read(join(here,'../boot.svg')))
+const language = await bundle(join(here,'../i18n/boot.js'),{format:'iife'});
+const template = read(join(here,'map.html'))
+  .replace('<!-- language -->',()=>'<script>'+language+'</script>')
+  .replace('<!-- skyline -->',()=>read(join(here,'../boot.svg')))
   .replace('<!-- licenses -->',()=>licenses);
 if (web) {
   const { publish } = await import('../pages/pack.mjs');

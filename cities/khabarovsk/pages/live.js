@@ -1,3 +1,4 @@
+import {t as tr,isEnglish,place} from '../i18n/ui.js';
 import { Matrix4, Color, Vector3, Group } from 'three';
 import { toX, toZ } from '../../../shared/geo.ts';
 import { Weather } from '../../../web/src/engine/weather.ts';
@@ -54,9 +55,12 @@ export function attach({en,close,go,show,light,reduced,river}){
     close();
     const a=v.model==='narrow';
     go({x:toX(v.lon),z:toZ(v.lat),dist:a?Math.max(1450,3800+v.alt*.22):780,tilt:a?81:44});
-    show(a?'Снимок ADS-B':'Снимок AIS',v.name,
-      'Позиция в '+clock(v.t)+' по Хабаровску. '+(a?'Высота по данным рейса около '+v.alt+' м. Источник adsb.lol.':'Источник '+v.source+' · Open Waters AIS.'));
+    show(()=>[tr(a?'Снимок ADS-B':'Снимок AIS'),trackName(v),isEnglish()?
+      'Position at '+clock(v.t)+' local time. '+(a?'Reported altitude about '+v.alt+' m. Source: adsb.lol.':'Source: '+v.source+' · Open Waters AIS.'):
+      'Позиция в '+clock(v.t)+' по Хабаровску. '+(a?'Высота по данным рейса около '+v.alt+' м. Источник adsb.lol.':'Источник '+v.source+' · Open Waters AIS.')]);
   }
+  const trackName=v=>['Буксир','Судно'].includes(v.name)?tr(v.name):place(v.name);
+  const stale=() => isEnglish()?' · update unavailable':' · нет обновления';
   function updateTracks(){
     const active=new Set();
     for(const k of ['air','river']){
@@ -65,20 +69,20 @@ export function attach({en,close,go,show,light,reduced,river}){
       list.replaceChildren();
       const status=$('#'+k+'Status'),stamp=$('#'+k+'Time');
       if(!d){
-        if(failed[k]){status.textContent='Источник временно недоступен'; stamp.textContent='Повторим запрос'}
+        if(failed[k]){status.textContent=tr('Источник временно недоступен'); stamp.textContent=tr('Повторим запрос')}
         continue;
       }
       const rows=d.rows.filter(v=>fresh(v.t,feeds[k].ttl));
-      status.textContent=rows.length?'На карте · '+rows.length:(air?'Нет свежих позиций над городом':'Нет свежих сигналов за 15 минут');
-      stamp.textContent=(air?'Снимок ':'Запрос ')+clock(d.t)+(failed[k]?' · нет обновления':'');
+      status.textContent=rows.length?(isEnglish()?'On map · ':'На карте · ')+rows.length:(air?tr('Нет свежих позиций над городом'):tr('Нет свежих сигналов за 15 минут'));
+      stamp.textContent=(isEnglish()?(air?'Snapshot ':'Checked '):(air?'Снимок ':'Запрос '))+clock(d.t)+(failed[k]?stale():'');
       if(!air)$('#credits').textContent=[...new Set(rows.map(v=>v.source))].join(' · ');
       for(const v of rows){
         active.add(v.id);
         const b=document.createElement('button');b.className='move';
-        b.textContent=v.name+' · '+clock(v.t)+'  ↗';b.onclick=()=>focus(v);list.append(b);
+        b.textContent=trackName(v)+' · '+clock(v.t)+'  ↗';b.onclick=()=>focus(v);list.append(b);
         let tag=marks.get(v.id)?.tag;
         if(!tag){tag=document.createElement('button');tag.className=air?'plane':'ship';$('#tracks').append(tag)}
-        tag.textContent=v.name;tag.onclick=()=>focus(v);tag.title='Позиция в '+clock(v.t);
+        tag.textContent=trackName(v);tag.onclick=()=>focus(v);tag.title=(isEnglish()?'Position at ':'Позиция в ')+clock(v.t);
         marks.set(v.id,{tag,v,x:toX(v.lon),z:toZ(v.lat)});
       }
     }
@@ -89,12 +93,14 @@ export function attach({en,close,go,show,light,reduced,river}){
     for(const [k,d] of Object.entries(reports))if(!fresh(d.t,feeds[k].ttl,t)){delete reports[k];failed[k]=true}
     const w=reports.weather;
     $('#pulse time').textContent=clock(t);
-    $('#pulse span').textContent=w?temp(w.tempC)+(innerWidth>530?' · '+w.text:''):'Погода и транспорт';
+    $('#pulse span').textContent=w?temp(w.tempC)+(innerWidth>530?' · '+tr(w.text):''):tr('Погода и транспорт');
     $('#pulse em').hidden=!w;
     pulse.classList.toggle('online',!!w&&!failed.weather);
-    $('#conditions').textContent=w?temp(w.tempC)+' · '+w.text:'Погода';
-    $('#wind').textContent=w?'Ветер '+w.windMps.toFixed(1).replace('.',',')+' м/с · Облачность '+Math.round(w.cloud*100)+'%':failed.weather?'Нет свежих данных':'';
-    $('#metTime').textContent=w?clock(w.t)+(failed.weather?' · нет обновления':''):failed.weather?'Повторим запрос':'Загрузка…';
+    $('#conditions').textContent=w?temp(w.tempC)+' · '+tr(w.text):tr('Погода');
+    $('#wind').textContent=w?(isEnglish()?
+      'Wind '+w.windMps.toFixed(1)+' m/s · Cloud cover '+Math.round(w.cloud*100)+'%':
+      'Ветер '+w.windMps.toFixed(1).replace('.',',')+' м/с · Облачность '+Math.round(w.cloud*100)+'%'):failed.weather?tr('Нет свежих данных'):'';
+    $('#metTime').textContent=w?clock(w.t)+(failed.weather?stale():''):failed.weather?tr('Повторим запрос'):tr('Загрузка…');
     if(mode==='now')sun();
     updateTracks();
   }
@@ -118,5 +124,5 @@ export function attach({en,close,go,show,light,reduced,river}){
   setInterval(()=>{if(!document.hidden)update()},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
   for(const k of Object.keys(feeds))subscribe(k,d=>{failed[k]=!d;if(d)reports[k]=d;update()});
-  return {hide,select};
+  return {hide,select,refresh:update};
 }
