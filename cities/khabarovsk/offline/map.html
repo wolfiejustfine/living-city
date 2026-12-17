@@ -84,7 +84,11 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 }
 @media(max-height:520px){header small{display:none}aside{bottom:80px;max-height:calc(100dvh - 100px)}#bottom,#controls{bottom:31px}footer{bottom:1px;font-size:10px}#help{display:none}}
 @media(prefers-reduced-motion:reduce){.ink{animation:none}}
-#motion div{display:flex;gap:8px;margin:16px 0 10px}
+#motion div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:12px 0 10px}
+#motion [data-layer]{padding:0 3px;gap:4px;min-height:37px}
+aside:has(#motion:not([hidden])){max-height:calc(100dvh - 262px)}
+@media(max-width:700px){aside:has(#motion:not([hidden])){max-height:calc(100dvh - 244px)}}
+@media(max-height:550px){aside:has(#motion:not([hidden])){max-height:calc(100dvh - 105px)}}
 #motion button{font-size:14px}
 #motion [data-layer]{flex:1;background:#ffffff10}
 #motion [aria-pressed=true]{color:var(--gold);background:#ffdc931a}
@@ -100,6 +104,7 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 #boats:after{content:'Выкл.'}
 #boats[aria-pressed=true]:after{content:'Вкл.';color:var(--gold)}
 #riverBadge{position:fixed;left:var(--pad);bottom:120px;font-size:13px;padding:0 12px;gap:12px;min-height:36px}
+#riverBadge{max-width:calc(100vw - 2 * var(--pad) - 48px);text-align:left}
 #riverBadge b{color:var(--gold);font-size:18px;font-weight:400}
 body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
 #amur svg{color:#8edadd}
@@ -175,7 +180,11 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 <div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
 <p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте ↗︎</a>
 <div id="motion" hidden>
-<div><button data-layer="cars" aria-pressed="true">Машины</button><button data-layer="trains" aria-pressed="true">Поезда</button></div>
+<div><button data-layer="walkers" aria-pressed="true">Пешеходы</button><button data-layer="bikes" aria-pressed="true">Велосипеды</button>
+<button data-layer="cars" aria-pressed="true">Машины</button><button data-layer="trains" aria-pressed="true">Поезда</button></div>
+<button data-view="stroll">У Амурского утёса</button>
+<button data-view="cycle">На велосипеде вдоль Амура</button>
+<button data-view="park">Прогулка в парке «Динамо»</button>
 <button data-view="bridge">Встреча на Амурском мосту</button>
 <button data-view="station">Прибытие на Хабаровск-1</button>
 <button data-view="street">Улица Муравьёва-Амурского</button>
@@ -193,7 +202,7 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
 <button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
-<p id="aboutText">Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
+<p id="aboutText">Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение людей, велосипедов, машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
 <p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>

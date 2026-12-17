@@ -1,3 +1,4 @@
+import {nearestOn,paths} from '../people/paths.js';
 import {axis,west,east,spans} from '../landmarks/bridge.js';
 
 // An illustrative string of lamps on the city side of the baked water boundary.
@@ -16,7 +17,14 @@ export function promenade(){
     for(;next<length;next+=29)points.push([x+dx*next/length,z+dz*next/length]);
     next-=length;
   }
-  return points;
+  // Keep the entire paved width free of poles, including both bicycle lanes.
+  const path=paths.find(p=>p.id==='amur');
+  return points.map(([x,z])=>{
+    const {dist,nx,nz}=nearestOn(path,x,z);
+    if(dist>=2.8)return [x,z];
+    const k=2.8/Math.max(.0001,dist);
+    return [nx+(x-nx)*k,nz+(z-nz)*k];
+  });
 }
 export function bridgeLights(){
   const points=[];

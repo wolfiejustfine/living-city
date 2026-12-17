@@ -1,3 +1,4 @@
+import {people} from '../people/index.js';
 import {grade,railPoint} from "../landmarks/bridge.js";
 import {Color, Group, Matrix4, Sphere} from 'three';
 import {B,Batch,MODELS} from '../../../web/src/live/models.ts';
@@ -40,12 +41,15 @@ const freight=palette('c44e33 3e7381 b55736 486488 b29762 618b75 994230');
 const red=new Color('#de4032');
 
 export function motion(en,river){
+  const state={cars:true,trains:true,walkers:true,bikes:true};
+  const crowd=people(en,state);
   const group=new Group(), roads=new Map(), ready=new Set();
   en.scene.add(group);
   en.city.onGroundTile=(tile,s)=>{
     grade(tile,s);
     roads.set(tile,ribbons(tile,s));
     river?.tile(tile,s);
+    crowd.tile(tile,s);
   };
   const batch=(geo,cap)=>new Batch(geo,false,group,o=>en.casters.push(o),cap);
   const car=batch(vehicle(false),1024),van=batch(vehicle(true),256);
@@ -92,13 +96,13 @@ export function motion(en,river){
     }
   }
 
-  const state={cars:true,trains:true};
   let time=0,last;
   en.onFrame.push((dt,now)=>{
     const step=last===undefined?dt:Math.min(.4,(now-last)/1000);
     last=now;
     time+=step;
     const day=new Date(Date.now()+10*3600000).getUTCDay();
+    crowd.update(Math.min(.1,step),day,river?.ice>0);
     const density=demand(U.uHour.value,day);
     const detail=en.mpp<.72;
     U.uTraffic.value=density;
@@ -129,7 +133,7 @@ export function motion(en,river){
     }
     for(const model of [car,van,engine,coach,box])model.flush();
   });
-  return {state,view(name){
+  return {state,crowd,view(name){
     waiting=name==='street'?null:views[name];
     if(waiting)reset(name);
     return views[name];

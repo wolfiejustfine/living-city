@@ -7,6 +7,8 @@ export const english={
   'Приблизить':'Zoom in','Отдалить':'Zoom out','Места':'Places','Экскурсия':'Tour','Движение':'Traffic',
   'Амур':'Amur','О карте':'About the map','Закрыть':'Close','Поиск':'Search',
   'Улица или место':'Street or place','Об этом месте ↗︎':'More about this stop ↗',
+  'Пешеходы':'Walkers','Велосипеды':'Bicycles','У Амурского утёса':'Walk by Amur Cliff',
+  'На велосипеде вдоль Амура':'Cycle along the Amur','Прогулка в парке «Динамо»':'Walk in Dynamo Park',
   'Машины':'Cars','Поезда':'Trains','Встреча на Амурском мосту':'Watch trains meet on the Amur bridge',
   'Прибытие на Хабаровск-1':'Arrival at Khabarovsk-1',
   'Улица Муравьёва-Амурского':'Muravyova-Amurskogo Street',
@@ -40,13 +42,13 @@ export const english={
   'Совпадений нет. Попробуйте часть названия.':'No matches. Try part of the name.',
   'Лёд показан по календарю. Выберите судно, чтобы перейти в летний день и плыть вместе с ним.':'Ice follows a seasonal calendar. Choose a vessel to switch to a summer day and follow it along the river.',
   'Выберите судно, чтобы камера следовала за ним. Маршруты условные. Перетащите карту для выхода.':'Choose a vessel to follow it. Routes are simulated. Drag the map to stop following.',
-  'Плотность потока зависит от времени суток. Машины и поезда движутся по модели без данных о пробках и расписании.':'Traffic varies by time of day. Cars and trains are simulated without live congestion data or timetables.',
+  'Движение смоделировано с учётом времени суток. Выберите прогулку или поездку. Чтобы выйти, сдвиньте карту.':'Movement is simulated by time of day. Choose a walk or ride. Drag the map to stop following.',
   'Браузер освободил видеопамять. Закройте лишние вкладки и обновите страницу.':'The browser ran out of graphics memory. Close other tabs and reload.',
   'Медленное соединение. Загружаем кварталы…':'Slow connection. Loading city blocks…',
   'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.':'Download the complete file and open it in Chrome or Edge with WebGL 2.',
   'Не удалось открыть карту. Проверьте соединение и поддержку WebGL 2, затем обновите страницу.':'The map could not load. Check your connection and WebGL 2 support, then reload.',
   'Карта не загрузилась. Откройте скачанный файл в современном браузере с поддержкой WebGL 2.':'Open the downloaded file in a browser with WebGL 2 support.'
 };
-export const about='Explore the city in 3D and change the lighting. Cars, trains and unlabelled vessels are simulated. Ice follows a calendar and does not indicate actual conditions. ';
+export const about='Explore the city in 3D and change the lighting. Walkers, cyclists, cars, trains and unlabelled vessels are simulated. Ice follows a calendar and does not indicate actual conditions. ';
 export const online='Now uses local time and Open-Meteo weather. Other lighting modes use preset conditions. Select the clock for sources and update times in Khabarovsk. Aircraft and vessel labels show the latest reported positions where receiver coverage is available. Empty results do not imply that there is no traffic. Flight altitudes are compressed for display. Flights © adsb.lol (ODbL). Weather © Open-Meteo (CC BY 4.0).';
 export const offline='Live weather and transport feeds are disabled in this offline edition.';

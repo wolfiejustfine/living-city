@@ -1,3 +1,4 @@
+import {walks} from '../people/index.js';
 import {illuminate,tuneSky} from '../lighting/index.js';
 import {bindLanguage,isEnglish,t,place} from '../i18n/ui.js';
 import {indexPlace,lookup} from '../i18n/places.js';
@@ -30,6 +31,7 @@ function error(message) {
 async function start() {
   const en = new Engine(canvas, true);
   en.setQuality('auto');
+  en.rig.minDist=42;
   en.rig.snap(home());
   await en.city.init(() => {});
   en.city.sea.visible = false;
@@ -92,7 +94,8 @@ async function start() {
   document.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>light(b.dataset.sun));
 
   function go(p,watch=false) {
-    if(!watch)river.stop();
+    if(watch!=='people')sim.crowd.stop();
+    if(watch!==true)river.stop();
     const name=CITY.places.find(([,pose])=>pose===p)?.[0];
     const width=sites.find(a=>a.name===name)?.width;
     if(width)p={...p,dist:Math.max(p.dist,width/(.35*en.rig.cam.aspect))};
@@ -145,7 +148,7 @@ async function start() {
   $('dialog .close').onclick=()=>$('dialog').close();
   $('#home').onclick=()=>{close();go(home());};
   $('#north').onclick=()=>go({az:0,tilt:70});
-  $('#plus').onclick=()=>go({dist:Math.max(220,en.rig.goal.dist/1.6)});
+  $('#plus').onclick=()=>go({dist:Math.max(en.rig.minDist,en.rig.goal.dist/1.6)});
   $('#minus').onclick=()=>go({dist:Math.min(90000,en.rig.goal.dist*1.6)});
   function filter() {
     const rows=lookup(index,input.value,input.value.trim()?30:views.size);
@@ -239,12 +242,13 @@ async function start() {
     go(river.view(name),true);
   };
   badge.onclick=()=>{
+    if(sim.crowd.watching){sim.crowd.stop();return;}
     river.stop();
     if(river.mode==='ice')selectMode(previous);
   };
   en.onFrame.push(()=>{
     const name=river.watching;
-    const caption=t(name==='ferry'?'Речной трамвайчик':name==='barge'?'Буксир с баржей':river.mode==='ice'?'Ледостав':'');
+    const caption=t(sim.crowd.watching||(name==='ferry'?'Речной трамвайчик':name==='barge'?'Буксир с баржей':river.mode==='ice'?'Ледостав':''));
     if(caption===lastLabel)return;
     lastLabel=caption;
     badge.hidden=!caption;
@@ -254,7 +258,7 @@ async function start() {
   $('#move').onclick=()=>{
     const opened=!$('#motion').hidden;
     close();if(opened)return;
-    show(()=>[t('Симуляция'),t('Движение'),t('Плотность потока зависит от времени суток. Машины и поезда движутся по модели без данных о пробках и расписании.')]);
+    show(()=>[t('Симуляция'),t('Движение'),t('Движение смоделировано с учётом времени суток. Выберите прогулку или поездку. Чтобы выйти, сдвиньте карту.')]);
     $('#motion').hidden=false;
     $('#move').setAttribute('aria-expanded','true');
   };
@@ -267,6 +271,10 @@ async function start() {
   for(const b of document.querySelectorAll('[data-view]'))
     b.onclick=()=>{
       const name=b.dataset.view;
+      if(Object.hasOwn(walks,name)){
+        toggle(walks[name].bike?'bikes':'walkers',true);
+        close();go(sim.crowd.view(name),'people');return;
+      }
       toggle(name==='street'?'cars':'trains',true);
       close();go(sim.view(name));
     };
@@ -277,6 +285,12 @@ async function start() {
     tourButtons();
     live?.refresh();
   });
+  // Share an explicit daytime preview. Ordinary links retain the local-time view.
+  const walk=new URL(location.href).searchParams.get('walk');
+  if(Object.hasOwn(walks,walk)){
+    selectMode('day');
+    en.rig.snap(sim.crowd.view(walk));
+  }
   en.start();
   setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
 }

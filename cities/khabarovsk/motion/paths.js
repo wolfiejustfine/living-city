@@ -1,6 +1,6 @@
 // Read paired left and right vertices of each deck in a decoded Living City tile.
 // The triangle index distinguishes ribbons from rounded caps, land and skirts.
-export function ribbons(tile, sections, railway=false) {
+export function ribbons(tile, sections, railway=false, walking=false) {
   const paths=[];
   for(const layer of ['o','s']){
     const p=sections[layer+'p'], a=sections[layer+'a'], indices=sections[layer+'i'];
@@ -9,7 +9,7 @@ export function ribbons(tile, sections, railway=false) {
     let last=-1, path;
     for(let i=0;i+5<indices.length;i+=3){
       const start=indices[i+2], k=start*4, kind=a[k], info=a[k+3];
-      if(railway ? (kind!==35||info!==0) : (kind<30||kind>32||info>=250))continue;
+      if(walking ? (kind!==17&&kind!==28) : railway ? (kind!==35||info!==0) : (kind<30||kind>32||info>=250))continue;
       if(indices[i]!==start+1||indices[i+1]!==start+3||indices[i+3]!==start||indices[i+5]!==start+2||a[k+1]!==0||a[k+5]!==255)continue;
       if(last!==start){
         path={kind,info,width:a[k+2]/4,points:[point(k)]};

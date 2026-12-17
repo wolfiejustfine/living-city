@@ -14,7 +14,7 @@
 
 **Living Khabarovsk · Russian Far East**
 
-Use **Places** to search in English or Russian, or select **Tour** to fly from the Amur bridge to the City Ponds in six stops. Switch **RU / EN** at any point to keep your current view. The city transit portal is in Russian. Cars, trains and unlabelled vessels are simulated.
+Use **Places** to search in English or Russian, or select **Tour** to fly from the Amur bridge to the City Ponds in six stops. Switch **RU / EN** at any point to keep your current view. The city transit portal is in Russian. Walkers, cyclists, cars, trains and unlabelled vessels are simulated. Choose **Traffic** to follow a walker or cyclist and drag the map to stop following.
 
 ## Собрать город
 
@@ -69,9 +69,21 @@ node cities/khabarovsk/offline/export.mjs --pages
 node cities/khabarovsk/offline/export.mjs
 ```
 
-Откройте `release/Khabarovsk.html` в Chrome или Edge с WebGL 2. Внутри файла находятся геометрия, рельеф, поисковый индекс и русскоязычная экскурсия. Устанавливать Node.js на компьютер зрителя не требуется. Внешние ссылки на источники открываются при наличии интернета.
+Откройте `release/Khabarovsk.html` в Chrome или Edge с WebGL 2. Внутри файла находятся геометрия, рельеф, поисковый индекс и двуязычная экскурсия. Устанавливать Node.js на компьютер зрителя не требуется. Внешние ссылки на источники открываются при наличии интернета.
 
 Слева внизу — **Места**, **Экскурсия**, **Движение** и **Амур**. Поиск понимает «ё» и «е». Верхние кнопки меняют освещение для летнего дня. Домой можно вернуться клавишей **Home**. Карта работает без потоков погоды и транспорта. Чтобы изменить подпись или сцену, правьте `city.json` и `tours.json`. Повторный экспорт встроит изменения. После переноса центра или границ потребуется полная пересборка с чистым кэшем геоданных города.
+
+## Прогулки и велосипеды
+
+В меню **Движение** отдельно включаются пешеходы, велосипеды, машины и поезда. На общем плане фигурки скрыты. Приблизьте карту или выберите один из трёх ракурсов. Камера следует за человеком, пока вы не сдвинете карту, не нажмёте крестик рядом с названием прогулки или не отключите соответствующий слой.
+
+- [У Амурского утёса](https://wolfiejustfine.github.io/living-city/?lang=ru&walk=stroll)
+- [На велосипеде вдоль Амура](https://wolfiejustfine.github.io/living-city/?lang=ru&walk=cycle)
+- [Прогулка в парке «Динамо»](https://wolfiejustfine.github.io/living-city/?lang=ru&walk=park)
+
+Ссылки на прогулки открывают дневную сцену. В самой карте выбор маршрута сохраняет текущее освещение. Число фигур определяется моделью по местному часу, дню недели и зимнему состоянию реки. В режиме «Сейчас» используется время Хабаровска, в других режимах — час выбранной сцены. Велосипедистов зимой меньше. Выбранная фигура видна при любой плотности. Положение людей условно. Пересечения разных дорожек не моделируют приоритет движения.
+
+В файле `people/routes.json` хранятся оси 12 дорожек (около 4,84 км) в метрах относительно центра города, восток и юг. Источник геометрии — подготовленные для карты данные © участники OpenStreetMap (ODbL). После пересборки геометрии задайте `TILES_DIR` и выполните `node --import tsx cities/khabarovsk/people/extract.mjs`, затем `node --import tsx --test cities/khabarovsk/people/*.test.mjs`. При изменении дорожек проверьте конечные точки и обрезку участков у проезжей части.
 
 ## Движение на GitHub Pages и в автономной карте
 
