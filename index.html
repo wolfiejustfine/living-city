@@ -83,6 +83,15 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 }
 @media(max-height:520px){header small{display:none}aside{bottom:80px;max-height:calc(100dvh - 100px)}#bottom,#controls{bottom:31px}footer{bottom:1px;font-size:10px}#help{display:none}}
 @media(prefers-reduced-motion:reduce){.ink{animation:none}}
+#motion div{display:flex;gap:8px;margin:16px 0 10px}
+#motion button{font-size:14px}
+#motion [data-layer]{flex:1;background:#ffffff10}
+#motion [aria-pressed=true]{color:var(--gold);background:#ffdc931a}
+#motion [aria-pressed=true]:before{content:'✓'}
+#motion [data-view]{width:100%;justify-content:space-between;text-align:left;border-top:1px solid #fff2;padding:10px 4px}
+#motion [data-view]:after{content:'→';color:var(--gold)}
+@media(max-width:550px){#bottom button:not(#info) svg{display:none}#bottom button{padding:0 6px;font-size:13px}}
+@media(max-width:365px){#bottom button{font-size:12px;padding:0 4px}#controls{bottom:109px}}
 #pulse{position:fixed;left:var(--pad);top:calc(var(--pad) + clamp(34px,4vw,60px) + 35px);gap:10px;padding:0 13px;font-size:14px;min-height:40px;font-variant-numeric:tabular-nums}
 #pulse time{font-weight:600}#pulse i,.now-icon{width:8px;height:8px;border-radius:100%;background:#a6bbc5}
 #pulse.online i{background:#80e3bb;box-shadow:0 0 0 4px #80e3bb20}
@@ -152,6 +161,7 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 <div id="bottom" class="glass">
 <button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Места</button>
 <button id="tour" class="accent"><svg viewBox="0 0 24 24"><path d="M5 19h11a4 4 0 0 0 0-8H8a3.5 3.5 0 0 1 0-7h9"/><circle cx="5" cy="19" r="2"/><circle cx="18" cy="4" r="2"/></svg>Экскурсия</button>
+<button id="move" aria-expanded="false" aria-controls="motion"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M12 3v8M8 15h1m6 0h1M9 18l-3 4m9-4 3 4"/></svg>Движение</button>
 <button id="info" aria-label="О карте" title="О карте"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg></button>
 </div>
 <aside class="glass" hidden>
@@ -159,13 +169,19 @@ dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 <small id="kind"></small><h2 id="name"></h2>
 <div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
 <p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте ↗︎</a>
+<div id="motion" hidden>
+<div><button data-layer="cars" aria-pressed="true">Машины</button><button data-layer="trains" aria-pressed="true">Поезда</button></div>
+<button data-view="bridge">Встреча на Амурском мосту</button>
+<button data-view="station">Прибытие на Хабаровск-1</button>
+<button data-view="street">Улица Муравьёва-Амурского</button>
+</div>
 <nav hidden><button id="back">← Назад</button><button id="next" class="accent">Далее →</button></nav>
 </aside>
 <footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
 <button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
-<p>Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин условное. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
+<p>Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение машин и поездов смоделировано. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
 <p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
@@ -238,5 +254,5 @@ THE SOFTWARE.
   <path class="sea" d="M4 132h20m15 4h28m5-4h39m-6 10h22m42-10h54m-34 7h74m13-9h22m10 4h74m-23 7h42m18-11h59m-17 8h32m10-6h54"/>
 </svg>
 <h1>Хабаровск</h1><p role="status">Загружаем рельеф и городские кварталы…</p></div>
-<script type="module" src="./map-63e4a51f70b9cc9a.js" onerror="document.querySelector('#boot p').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
+<script type="module" src="./map-8b9e825176e669af.js" onerror="document.querySelector('#boot p').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
 </body></html>
