@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Живой Владивосток · Living City</title>
+<link rel="canonical" href="https://wolfiejustfine.github.io/living-city/vladivostok/">
+<meta name="description" content="Живой Владивосток — интерактивная 3D-карта. От вокзала через два моста на остров Русский. Экскурсия, погода и симуляция движения.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Живой Владивосток · Living Vladivostok">
+<meta property="og:description" content="Explore Vladivostok in 3D. Take an eight-stop tour across Golden Horn Bay and the Eastern Bosphorus to Russky Island. Русский / English.">
+<meta property="og:url" content="https://wolfiejustfine.github.io/living-city/vladivostok/">
+<meta property="og:image" content="https://wolfiejustfine.github.io/living-city/vladivostok/social.jpg">
+<meta property="og:image:alt" content="Golden Bridge across Golden Horn Bay in Living Vladivostok. Map data © OpenStreetMap contributors.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Alan Kodzaev">
+<script>"use strict";(()=>{var c="living-city.language";function g(n,t,r){for(let e of[n,t])if(e==="ru"||e==="en")return e;for(let e of r){let o=e.toLowerCase().split(/[-_]/)[0];if(o==="ru"||o==="en")return o}return"en"}function a(){let n;try{n=localStorage.getItem(c)}catch{}let t=new URL(location.href).searchParams.get("lang");document.documentElement.lang=g(t,n,navigator.languages||[navigator.language])}a();})();
+</script>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--a:#9de9d9;--p:clamp(14px,2.1vw,32px);--bg:rgba(13,33,45,.93);--edge:1px solid #d5faff30;--b:max(var(--p),env(safe-area-inset-bottom))}
+body{height:100dvh;margin:0;background:#112a38;color:#f5fbfb;font:15px/1.45 'Segoe UI',Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit;border:0;background:transparent;border-radius:10px}
+button{cursor:pointer;min-height:42px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:550;transition:background .15s}
+button:hover,select:hover{background:#d9f9ff18}button:disabled{opacity:.35}button[aria-pressed=true],.primary,.primary:hover{color:#102d38;background:var(--a)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffbd86;outline-offset:1px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-underline-offset:3px}
+#map,canvas,.shade,.labels,#boot{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}.shade,.labels{pointer-events:none}
+.shade{background:linear-gradient(#04172685,transparent 22%,transparent 77%,#0315247a)}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .28s;white-space:nowrap;line-height:1;text-shadow:0 1px 3px #101e2c,0 0 7px #081923,0 0 3px #081923;font-size:13px;font-weight:600}
+.lb.in:not(.cut){opacity:1}.water{font:italic 20px Georgia,serif;letter-spacing:.13em;color:#e3f7ff}
+.st{font-size:11px}.hood{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+header,.glass,footer{position:fixed}header{top:var(--p);left:var(--p);pointer-events:none;display:flex;align-items:center;gap:14px;text-shadow:0 1px 6px #08233599}
+header svg{stroke:#94ecdb;width:56px;height:auto;filter:drop-shadow(0 1px 4px #124151)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.1vw,36px);line-height:1.12;letter-spacing:-.043em;font-weight:620}
+small,#kind,.brand{letter-spacing:.17em;font-weight:700;font-size:11px;text-transform:uppercase;color:var(--a)}
+.brand{color:#fff;font-size:10px;display:block;margin-bottom:3px;letter-spacing:.24em}
+.glass,dialog{background:var(--bg);backdrop-filter:blur(15px);border:var(--edge);box-shadow:0 5px 25px #06182630;border-radius:17px}
+#languages,#dock,#controls,nav{display:flex;padding:5px;gap:3px}#languages{right:var(--p);top:var(--p);border-radius:14px}#languages button{min-height:33px;padding:0 11px;font-size:13px}
+#dock{left:50%;bottom:var(--b);transform:translateX(-50%);white-space:nowrap}#dock button{padding:0 16px}
+#controls{right:var(--p);top:50%;transform:translateY(-50%);flex-direction:column}#controls button{width:41px;padding:0}#controls button+button{border-top:1px solid #ffffff0f}#north svg{color:#ffb582}
+footer{bottom:var(--b);left:var(--p);font-size:11px;text-shadow:0 1px 3px #092537,0 0 4px #082135}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+aside{left:var(--p);width:min(346px,100% - var(--p)*2);bottom:calc(var(--b) + 77px);padding:21px;max-height:calc(100dvh - 200px);overflow:auto;overscroll-behavior:contain}
+.close{position:absolute;right:9px;top:9px;padding:0;width:40px}h2{font-size:23px;margin:6px 0 9px;line-height:1.18;letter-spacing:-.025em;padding-right:24px}p{color:#d7e4ea}
+input,select{background:#f2fbff0e;border:var(--edge);width:100%;min-height:43px;padding:8px 11px;outline:none}
+#architecture{border:var(--edge);margin-top:10px;font-size:14px;min-height:38px}input::placeholder{color:#b4c8d0}option{background:#142e3c}#results{margin:10px -8px -5px;overflow:auto;max-height:min(41dvh,385px);scrollbar-width:thin}
+#results button{width:100%;text-align:left;justify-content:flex-start;font-weight:400;padding:10px;line-height:1.2}
+em{font:11px monospace;color:var(--a);margin-right:5px}
+nav{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:9px;padding:0;margin-top:15px}
+#heading{position:relative}#heading:has(select:not([hidden])){margin-right:25px}
+#heading:has(select:not([hidden])) h2{padding:0 27px 0 0}
+#heading:has(select:not([hidden])):after{content:"";position:absolute;top:7px;right:5px;width:8px;height:8px;border:solid var(--a);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#heading:focus-within{outline:2px solid #ffbd86;border-radius:4px}
+#stops{position:absolute;opacity:0;inset:-4px 0;height:calc(100% + 8px);min-height:33px;cursor:pointer}
+#back,#next{border:var(--edge)}#next{font-size:14px}#back:disabled{opacity:.34}
+#routeBar{grid-column:1/-1;background:#e1fffc33;height:4px;border-radius:2px;overflow:hidden;margin-bottom:4px;mask-image:repeating-linear-gradient(to right,#000 0 calc(100% / var(--count) - 3px),transparent calc(100% / var(--count) - 3px) calc(100% / var(--count)))}
+#routeBar i{display:block;width:100%;height:100%;background:var(--a);transform:scaleX(var(--progress));transform-origin:left}
+#autoplay{gap:6px;padding:0 8px}#autoplay svg{width:17px}#autoplay path{display:none}
+#autoplay[data-icon=play] .play{display:block;fill:currentColor}#autoplay[data-icon=pause] .pause-icon{display:block;stroke-width:4}#autoplay[data-icon=replay] .repeat{display:block}
+@media(max-width:365px),(max-height:520px){nav{gap:5px;margin-top:9px}#next,#autoplay{font-size:13px;padding:0 6px}#autoplay svg{width:14px}aside:has(nav:not([hidden])) #kind{font-size:10px;letter-spacing:.08em;padding-right:24px}}
+@media(max-height:520px){aside:has(nav:not([hidden])){font-size:13px}aside:has(nav:not([hidden])) h2{font-size:18px}}
+@media(max-width:610px) and (max-height:750px) and (orientation:portrait){aside:has(nav:not([hidden])){font-size:13px;padding:12px}aside:has(nav:not([hidden])) h2{font-size:18px}body:has(nav:not([hidden])) #conditionsButton{display:none}}
+dialog{max-width:min(465px,95vw);max-height:85dvh;color:white;padding:25px}dialog::backdrop{background:#04121d80}
+dialog p,details{margin-top:13px;font-size:14px}dialog a{color:var(--a)}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:11px}
+#boot{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#194359,#0a2030);z-index:5;padding:24px}
+#boot svg{width:120px;height:auto;margin:0 auto 20px}#boot h2{padding:0;font-size:clamp(26px,4vw,47px)}#boot p{font-size:14px;margin:10px auto 20px;max-width:380px}
+#boot:after{content:'';margin:auto;width:120px;height:2px;background:var(--a);animation:breathe 1.5s ease-in-out infinite alternate}
+#boot:has(button:not([hidden])):after{display:none}@keyframes breathe{from{transform:scaleX(.2);opacity:.2}}
+@media(max-width:850px){footer{bottom:5px;left:12px;font-size:10px}#dock{bottom:max(26px,var(--b))}#dock button{font-size:14px;padding:0 11px}aside{bottom:90px}}
+@media(max-width:610px){
+header svg{display:none}header{max-width:calc(100% - 125px);top:16px}h1{font-size:clamp(17px,5.6vw,24px)}.brand{font-size:9px}#languages button{padding:0 9px}#languages{padding:4px}
+#dock{width:max-content;max-width:calc(100vw - 18px);gap:0}#dock button{padding:0 9px;gap:5px;font-size:13px}#dock svg{width:17px}
+aside{padding:16px;max-height:calc(100dvh - 172px);font-size:14px}aside h2{font-size:20px}#results{max-height:min(36dvh,300px)}#controls{right:10px;top:auto;bottom:calc(95px + env(safe-area-inset-bottom));transform:none}#controls button{width:35px;min-height:38px}
+body:has(aside:not([hidden])) #controls{display:none}.water{font-size:16px}
+}
+@media(max-height:520px){header{display:none}body:has(aside:not([hidden])) #controls{display:none}aside{bottom:auto;top:9px;max-height:calc(100dvh - 18px);width:43vw;padding:15px}#dock{left:auto;right:10px;transform:none;bottom:12px}#dock svg{display:none}#controls{flex-direction:row}footer{bottom:4px}body:has(aside:not([hidden])) footer{display:none}#results{max-height:calc(100dvh - 166px)}}
+@media(max-width:365px){#dock svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#skystrip{position:fixed;right:calc(var(--p) + 115px);top:var(--p);display:flex;flex-direction:column;align-items:end;gap:6px;max-width:calc(100vw - 20px)}
+#skystrip .glass{position:static;display:flex;padding:5px;border-radius:14px}
+#skystrip button{font-size:13px;min-height:33px;padding:0 12px}
+#skystrip #conditionsButton{gap:9px;min-height:29px;font-size:12px;padding:4px 11px;background:#102936eb;box-shadow:none;font-weight:450}
+#when{font-variant-numeric:tabular-nums;color:var(--a);font-weight:680}
+#skystrip[data-mode=sunset] button[aria-pressed=true]{background:#ffbc83}
+#skystrip[data-mode=night] button[aria-pressed=true]{background:#bccfff}
+#skystrip[data-mode=fog] button[aria-pressed=true]{background:#dbe8e9}
+#weatherInfo{color:var(--a)}#conditionsButton:hover{text-decoration:underline}
+@media(min-height:521px) and (max-width:970px){
+ #skystrip{top:calc(var(--p) + 56px);right:auto;left:var(--p);align-items:start}
+ #skystrip button{padding:0 9px}
+ aside{max-height:calc(100dvh - 250px)}
+}
+@media(min-height:521px) and (max-width:610px){
+ #skystrip{left:10px;right:10px;top:69px;align-items:center}
+ #skystrip .glass:first-child{width:min(100%,380px)}
+ #skystrip [data-light]{flex:auto;padding:0 5px;font-size:clamp(11px,3.4vw,14px)}
+ #skystrip #conditionsButton{font-size:11.5px}
+ aside{max-height:calc(100dvh - 251px)}
+}
+@media(max-height:520px){
+ #skystrip{left:10px;right:auto;top:10px;align-items:start}
+ #skystrip [data-light]{font-size:12px;padding:0 8px}
+ body:has(aside:not([hidden])) #skystrip{display:none}
+}
+@media(max-height:520px) and (max-width:560px){
+ #skystrip [data-light]{padding:0 4px;font-size:11px}
+ #skystrip{max-width:calc(100vw - 135px)}
+ #skystrip #conditionsButton{font-size:10px}
+}
+#compactLight{display:none}
+@media(max-height:520px) and (min-width:465px){
+ body:has(aside:not([hidden])) #compactLight{display:block;position:fixed;top:var(--p);right:calc(var(--p) + 115px);width:min(135px,calc(57vw - 155px));min-height:44px;background:var(--bg);font-size:13px;border-radius:14px}
+}
+#layers,#rides,#watch,.simrow{display:flex;gap:6px;flex-wrap:wrap}
+#layers{margin:12px 0}
+#layers button{font-size:13px;border:var(--edge);min-height:34px;padding:0 10px}
+#rides{display:grid;grid-template-columns:1fr;gap:1px;margin-top:8px}
+#rides button{border-top:var(--edge);border-radius:0;justify-content:space-between;font-size:14px;text-align:left;min-height:39px;padding:0 5px}
+#rides button:after{content:'→';color:var(--a)}
+.simrow,#watch{align-items:center;justify-content:space-between}
+#watch{left:50%;bottom:calc(var(--b) + 71px);transform:translateX(-50%);padding:6px 7px 6px 14px;flex-wrap:nowrap;max-width:calc(100vw - 24px)}
+#watch small,.simrow small{letter-spacing:.11em;font-size:10px}
+#trackname{display:block;font-size:14px;line-height:1.28}
+#watch div{margin-right:8px}
+#unfollow{font-size:22px;font-weight:400;padding:0;width:38px;flex-shrink:0}
+.pause{font-size:13px;background:#d6f1ff1c;min-height:37px}
+body:has(#watch:not([hidden])) #motion[aria-pressed=false]{color:var(--a)}
+@media(max-width:850px){#watch{bottom:92px;width:max-content}#dock button{padding:0 9px}}
+@media(max-width:690px){#dock button{font-size:13px;gap:4px;padding:0 8px}#dock svg{display:none}#info span{display:none}#dock #info svg{display:block}#watch{max-width:calc(100vw - 84px);left:11px;transform:none;padding:6px 4px 6px 11px}#watch div{margin:0}#trackname{font-size:13px}#watch .pause{padding:0 8px}}
+@media(max-height:520px){#watch{bottom:12px;left:10px;transform:none;width:42vw;padding:4px 6px 4px 11px}#watch div{margin:0}#dock button{padding:0 8px;font-size:13px}#dock svg,#info span{display:none}#dock #info svg{display:block}#trackname{font-size:12px}#watch .pause{padding:0 6px}#watch small{font-size:9px}}
+@media(max-height:520px) and (max-width:605px){#watch{bottom:77px;max-width:calc(100vw - 24px);width:max-content}body:has(#watch:not([hidden])) #controls{display:none}body:has(aside:not([hidden])) #dock{flex-wrap:wrap;width:45vw}}
+@media(max-width:610px) and (max-height:690px) and (orientation:portrait){
+ body:has(nav:not([hidden])) header,body:has(nav:not([hidden])) #skystrip{display:none}
+ body:has(nav:not([hidden])) #compactLight{display:block;position:fixed;left:12px;top:14px;width:135px;background:var(--bg);font-size:13px;border-radius:14px}
+ aside:has(nav:not([hidden])){max-height:calc(100dvh - 180px)}
+}
+@media(min-height:521px) and (max-height:650px) and (min-width:611px){
+ aside:has(nav:not([hidden])){font-size:13px;padding:14px;max-height:calc(100dvh - 235px)}
+ aside:has(nav:not([hidden])) h2{font-size:19px}
+}
+header a.brand{pointer-events:auto;font:600 12px/1.35 'Segoe UI',Arial,sans-serif;letter-spacing:.02em;width:fit-content;margin:3px 0 0;text-transform:none;text-decoration:none;text-shadow:0 1px 5px #061826}
+header a.brand:hover,header a.brand:focus-visible{text-decoration:underline}
+@media(max-width:610px){header a.brand{font-size:11px}}
+@media(max-height:520px){body:has(aside:not([hidden])) footer{display:block;bottom:2px;left:auto;right:9px;font-size:9px}#dock{bottom:19px}}
+</style><link rel="preload" href="./data/f8ac136b4018b746.bin" as="fetch" crossorigin><link rel="icon" href="./skyline.svg"></head>
+<body>
+<div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
+<header><svg viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#92e7d9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 36h58M15 43V7m34 36V7M3 34l12-24 16 25m2 0 16-25 12 24M8 35l7-15 9 15m16 0 9-15 7 15M4 47q7-4 14 0t14 0 14 0 14 0"/>
+<circle cx="32" cy="12" r="6" fill="#ffb582" stroke="none"/></svg>
+<div><h1 data-i="title"></h1><a class="brand" data-i="world" href="https://world.pja.fyi/" target="_blank" rel="noopener"></a></div></header>
+<div id="languages" class="glass" role="group" data-label="language"><button lang="ru" aria-label="Русский" id="ru">RU</button><button lang="en" aria-label="English" id="en">EN</button></div>
+<div id="skystrip" class="feedbox">
+<div class="glass" role="group" data-label="light"><button data-light="now" data-i="now"></button><button data-light="day" data-i="day"></button><button data-light="sunset" data-i="sunset"></button><button data-light="night" data-i="night"></button><button data-light="fog" data-i="fog"></button></div>
+<button class="glass" id="conditionsButton" data-label="weatherDetails"><time id="when"></time><span id="conditions"></span></button>
+</div>
+<div class="glass drawer" id="controls">
+<button id="north" data-label="north"><svg viewBox="0 0 24 24"><path d="M12 2l6 19-6-4-6 4Z"/><path d="M12 2v15l-6 4Z" fill="currentColor"/></svg></button>
+<button id="plus" data-label="plus"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+<button id="minus" data-label="minus"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+<button id="home" data-label="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+<button id="labels" data-label="labels" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 8V5h14v3M12 5v14m-4 0h8"/></svg></button>
+</div>
+<div class="glass" id="dock">
+<button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span data-i="places"></span></button>
+<button id="tour"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg><span data-i="tour"></span></button>
+<button id="motion"><svg viewBox="0 0 24 24"><path d="M3 16l2 3h14l2-3-9-4-9 4ZM7 14V8h10v6m-7-6V5h4v3M2 22h20"/></svg><span data-i="motion"></span></button>
+<button id="info" data-label="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span data-i="about"></span></button></div>
+<div id="watch" hidden class="glass feedbox"><div><small data-i="sim"></small><strong id="trackname"></strong></div><button class="pause"></button><button id="unfollow" data-label="unfollow">×</button></div>
+<footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm"></a></footer>
+<aside class="glass panel" hidden aria-labelledby="name">
+<button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<div id="kind"></div><div id="heading"><h2 id="name"></h2><select hidden id="stops" data-label="stop"></select></div><p id="story" aria-live="polite"></p>
+<div id="lookup" hidden><input type="search" data-label="find" autocomplete="off"><button id="architecture" data-i="architecture" aria-pressed="false"></button><div id="results"></div></div>
+<div id="simulation" hidden><div id="layers"></div><div class="simrow"><small data-i="follow"></small><button class="pause"></button></div><div id="rides"></div></div>
+<nav hidden data-label="route">
+<div id="routeBar" aria-hidden="true"><i></i></div>
+<button id="back" data-label="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button id="autoplay" class="primary" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 4v16l13-8Z"/><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="repeat" d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span></span></button>
+<button id="next"></button>
+</nav>
+</aside>
+<select id="compactLight" data-label="light"><option value="now" data-i="now"></option><option value="day" data-i="day"></option><option value="sunset" data-i="sunset"></option><option value="night" data-i="night"></option><option value="fog" data-i="fog"></option></select>
+<dialog aria-labelledby="info-title"><button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<small>Living City</small><h2 id="info-title" data-i="about"></h2>
+<p id="weatherInfo"></p><p data-i="forecast"></p>
+<p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+<p data-i="controls"></p><p data-i="scope"></p><p data-i="accuracy"></p>
+<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm"></a> · ODbL · <a href="https://download.geofabrik.de/russia/far-eastern-fed-district.html" target="_blank" rel="noopener">Geofabrik</a><br>
+<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles · Mapzen / AWS</a> · SRTM · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">USGS, NASA</a><br>
+<a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener" data-i="built"></a> · <a href="https://github.com/wolfiejustfine/living-city/tree/main/cities/vladivostok" data-i="source" target="_blank" rel="noopener"></a><br>
+<a href="https://world.pja.fyi/" target="_blank" rel="noopener" data-i="world"></a> · <a href="https://github.com/wolfiejustfine" target="_blank" rel="noopener" data-i="author"></a></p>
+<details><summary data-i="licenses"></summary><pre>MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details>
+</dialog>
+<div id="boot"><svg viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#92e7d9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 36h58M15 43V7m34 36V7M3 34l12-24 16 25m2 0 16-25 12 24M8 35l7-15 9 15m16 0 9-15 7 15M4 47q7-4 14 0t14 0 14 0 14 0"/>
+<circle cx="32" cy="12" r="6" fill="#ffb582" stroke="none"/></svg>
+<h2 data-i="title"></h2><p role="status"></p><button class="primary" id="retry" hidden onclick="location.reload()"></button></div>
+<script>
+window.bootFailure=()=>{const en=document.documentElement.lang==='en';document.querySelector('#boot p').textContent=en?'Unable to load the map. Check your connection and WebGL 2 support.':'Карта не загрузилась. Проверьте соединение и поддержку WebGL 2.';const b=document.querySelector('#retry');b.textContent=en?'Try again':'Повторить';b.hidden=false};
+document.querySelector('#boot h2').textContent=document.documentElement.lang==='en'?'Living Vladivostok':'Живой Владивосток';
+</script>
+<script type="module" src="./map-79d4c16135b82482.js" onerror="window.bootFailure()"></script>
+</body></html>
