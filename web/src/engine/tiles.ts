@@ -29,6 +29,7 @@ function geom(p: Int16Array, a: Uint8Array, i: Uint16Array | Uint32Array, r: num
 /** Streams and level-of-details the baked city. */
 export class City {
   onGroundTile?: (tile: Tile, sections: Decoded["s"]) => void;
+  onBuildingTile?: (tile: Tile, sections: Decoded["s"]) => void;
   group = new THREE.Group();
   heightData!: Float32Array; meta!: CityMeta; version = '';
   private have: Record<string, Set<string>> = {};
@@ -77,6 +78,7 @@ export class City {
   /** Scene objects for a loaded tile, hidden until chosen. */
   private build(t: Tile, d: Decoded) {
     const { head, s } = d; t.bytes = d.bytes;
+    if (t.kind === "b" || t.kind === "m" || t.kind === "l") this.onBuildingTile?.(t, s);
     const add = (o: THREE.Mesh, order: number, cast = false) => {
       o.position.set(t.cx, 0, t.cz); o.scale.setScalar(SC); o.renderOrder = order; o.matrixAutoUpdate = false; o.updateMatrix(); o.visible = false; if (cast) { o.userData.cast = true; o.userData.depth = depthMaterial; }
       this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);

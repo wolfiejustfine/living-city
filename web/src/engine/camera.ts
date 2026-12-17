@@ -11,6 +11,7 @@ export class CameraRig {
   pose: Pose = { x: 900, z: -300, dist: 6400, az: 318, tilt: 42 };
   goal: Pose = { ...this.pose };
   focus = new THREE.Vector3(); private focusY = 10;
+  focusHeight?: (p: Pose) => number | undefined;
   follow: (() => THREE.Vector3 | null) | null = null;
   onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null;
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
@@ -70,7 +71,7 @@ export class CameraRig {
       g.x = clamp(g.x, -26000, 29000); g.z = clamp(g.z, -27000, 25000);
       const k = 1 - Math.exp(-dt * 9), kp = this.follow ? 1 - Math.exp(-dt * (2 + 10 * this.followBlend)) : this.mode === 'pan' ? 1 : 1 - Math.exp(-dt * 6); p.x += (g.x - p.x) * kp; p.z += (g.z - p.z) * kp; p.dist *= Math.exp((Math.log(g.dist) - Math.log(p.dist)) * k); p.az += (g.az - p.az) * k; p.tilt += (g.tilt - p.tilt) * k;
     }
-    const fy = this.follow?.()?.y ?? Math.max(0, this.h(p.x, p.z)); this.focusY += (fy - this.focusY) * (1 - Math.exp(-dt * 4)); this.place();
+    const fy = this.follow?.()?.y ?? this.focusHeight?.(p) ?? Math.max(0, this.h(p.x, p.z)); this.focusY += (fy - this.focusY) * (1 - Math.exp(-dt * 4)); this.place();
   }
   resize(w: number, h: number) { this.cam.aspect = w / h; this.place(); }
 }

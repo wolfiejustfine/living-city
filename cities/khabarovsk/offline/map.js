@@ -1,3 +1,4 @@
+import {landmarks,sites} from '../landmarks/index.js';
 import { riverMotion } from '../motion/river.js';
 import { motion } from "../motion/motion.js";
 import { Engine } from '../../../web/src/engine/engine.ts';
@@ -27,6 +28,7 @@ async function start() {
   en.rig.snap(home());
   await en.city.init(() => {});
   en.city.sea.visible = false;
+  const pickLandmark=landmarks(en);
   const river=riverMotion(en);
   const labels = new Labels(en);
   $('.shade').after(labels.el);
@@ -45,7 +47,10 @@ async function start() {
   const places = await (await localFetch('/city/places.json')).json();
   const data = CITY.places.map(([n,p])=>({n, ...p}));
   const marks = CITY.labels.water.map(([n,x,z,hi]) => ({n,x,z,hi,lo:.65,cls:'water',rank:1}));
-  for (const p of data.slice(1,-1)) marks.push({...p,rank:2,cls:'mark',lo:0,hi:8,pad:18});
+  for (const p of data.slice(1,-1)) {
+    const site=sites.find(a=>a.name===p.n);
+    marks.push({...p,rank:2,cls:'mark',lo:site ? .4 : .33,hi:8,pad:site?site.lift*2+10:18});
+  }
   for (const p of [...places.places,...places.poi]) {
     const {n,x,y,k} = p;
     if (!n || !Number.isFinite(x+y)) continue;
@@ -77,6 +82,9 @@ async function start() {
 
   function go(p,watch=false) {
     if(!watch)river.stop();
+    const name=CITY.places.find(([,pose])=>pose===p)?.[0];
+    const width=sites.find(a=>a.name===name)?.width;
+    if(width)p={...p,dist:Math.max(p.dist,width/(.35*en.rig.cam.aspect))};
     if(reduced.matches) en.rig.snap(p);
     else en.rig.flyTo(p);
   }
@@ -119,7 +127,7 @@ async function start() {
   $('#north').onclick=()=>go({az:0,tilt:70});
   $('#plus').onclick=()=>go({dist:Math.max(220,en.rig.goal.dist/1.6)});
   $('#minus').onclick=()=>go({dist:Math.min(90000,en.rig.goal.dist*1.6)});
-  const norm = s=>s.toLowerCase().replace(/[ёë]/g,'е').trim();
+  const norm = s=>s.toLowerCase().replace(/[ёë]/g,'е').replace(/[«»]/g,'').trim();
   function filter() {
     const q=norm(input.value), seen=new Set();
     list.replaceChildren(); list.scrollTop=0;
@@ -155,8 +163,13 @@ async function start() {
   canvas.addEventListener('pointerdown',e=>{origin=[e.clientX,e.clientY];});
   canvas.addEventListener('click',e=>{
     if(!origin || Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>5 || at>=0)return;
-    const b=en.city.pick(en.rig.ray(e.clientX,e.clientY));
-    close(); if(!b)return;
+    const ray=en.rig.ray(e.clientX,e.clientY),b=en.city.pick(ray),landmark=pickLandmark(ray);
+    close();
+    const sameSite=b&&landmark&&Math.hypot(b.x-landmark.x,b.z-landmark.z)<12;
+    if(landmark&&(!b||sameSite||landmark.distance<=ray.origin.distanceTo(b.point)+1)){
+      show('Архитектура · Стилизованная модель',landmark.name,landmark.note);return;
+    }
+    if(!b||sites.some(a=>Math.hypot(b.x-a.x,b.z-a.z)<9))return;
     show('Здание',b.name||'Здание без названия','Высота в модели около '+Math.round(b.top-b.base)+' м. Координаты '+toLat(b.z).toFixed(5)+', '+toLon(b.x).toFixed(5)+'.');
   });
   canvas.addEventListener('webglcontextlost',()=>error('Браузер освободил видеопамять. Закройте лишние вкладки и обновите страницу.'));

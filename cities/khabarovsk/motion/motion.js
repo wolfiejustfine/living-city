@@ -1,3 +1,4 @@
+import {grade,railPoint} from "../landmarks/bridge.js";
 import {Color, Group, Matrix4, Sphere} from 'three';
 import {B,Batch,MODELS} from '../../../web/src/live/models.ts';
 import {U} from '../../../web/src/engine/env.ts';
@@ -5,7 +6,7 @@ import {demand,measure,nearest,passengerDistance,ribbons,sample,traffic} from '.
 import rails from './rails.json';
 
 const views={
-  bridge:{x:-5108,z:-6266,dist:580,az:46,tilt:21},
+  bridge:{x:-5108,z:-6266,dist:590,az:213,tilt:15},
   station:{x:221,z:-1880,dist:525,az:218,tilt:29},
   street:{x:-495,z:451,dist:340,az:36,tilt:33}
 };
@@ -42,6 +43,7 @@ export function motion(en,river){
   const group=new Group(), roads=new Map(), ready=new Set();
   en.scene.add(group);
   en.city.onGroundTile=(tile,s)=>{
+    grade(tile,s);
     roads.set(tile,ribbons(tile,s));
     river?.tile(tile,s);
   };
@@ -64,7 +66,7 @@ export function motion(en,river){
     place(seed>.915?van:car,paints[Math.floor(seed*paints.length)],seed,x,y,z,dx,dy,dz);
   }
 
-  const [out,back]=rails.map(measure);
+  const [out,back]=rails.map(path=>measure(path.map(railPoint)));
   const station=nearest(out,views.station.x,views.station.z)+86;
   const bridge=p=>nearest(p,views.bridge.x,views.bridge.z);
   // Pick a departure epoch for each demonstration. The viewer can replay it.
