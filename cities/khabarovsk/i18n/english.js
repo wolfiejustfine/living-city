@@ -1,5 +1,6 @@
 // Fixed interface copy. Translations are applied only to the initial, trusted template.
 export const english={
+  'Часть Living World':'Part of Living World','Создано на основе Living Boston':'Built on Living Boston',
   'Живой Хабаровск':'Living Khabarovsk','Живой':'Living','Хабаровск':'Khabarovsk',
   'Дальний Восток России':'Russian Far East','Трёхмерная карта Хабаровска':'3D map of Khabarovsk',
   'Язык':'Language','Освещение':'Lighting','Сейчас':'Now','Текущее время и погода':'Local time and weather',

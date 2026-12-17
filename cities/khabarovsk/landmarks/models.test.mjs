@@ -28,7 +28,7 @@ test('landmark geometry has finite normals, positions and matching vertex attrib
     assert.ok(g.boundingBox.min.y<0&&g.boundingBox.max.y>0);
   }
 });
-test('all four building views target the matching footprint',()=>{
+test('all building views target the matching footprint',()=>{
   const poses=new Map(city.places);
   for(const a of sites){
     const p=poses.get(a.name);
@@ -62,7 +62,7 @@ test('baked bridge meshes and vehicle sampler agree on both levels',{skip:!tiles
   }
 });
 test('generic footprints are removed without dropping the surrounding blocks',{skip:!tiles},()=>{
-  for(const a of sites)for(const kind of ['b','m','l']){
+  for(const a of sites.filter(a=>!a.overlay))for(const kind of ['b','m','l']){
     const size=kind==='l'?4000:1000,tx=Math.floor(a.x/size),ty=Math.floor(-a.z/size);
     const s=read(kind,tx,ty),before=s.i.length;
     const t={kind,cx:(tx+.5)*size,cz:-(ty+.5)*size};
@@ -71,5 +71,45 @@ test('generic footprints are removed without dropping the surrounding blocks',{s
     assert.equal(s.i.length%3,0);
     const after=s.i.length;
     replaceFootprints(t,s);assert.equal(s.i.length,after);
+  }
+});
+
+test('all nine shareable landmarks have distinct IDs and lighter distant meshes',()=>{
+  const models=sites.filter(a=>a.id);
+  assert.equal(new Set(models.map(a=>a.id)).size,9);
+  let detailed=0,silhouettes=0;
+  for(const a of models){
+    const high=a.model(),low=a.model(true);
+    assert.ok(low.attributes.position.count<high.attributes.position.count,a.name);
+    assert.ok(low.attributes.position.array.every(Number.isFinite));
+    detailed+=high.attributes.position.count;
+    silhouettes+=low.attributes.position.count;
+    assert.ok(a.note.length>30);
+    assert.ok(a.lift<=high.boundingBox.max.y);
+  }
+  assert.ok(silhouettes<detailed*.15);
+});
+
+test('the monument and fountains leave nearby buildings untouched',()=>{
+  const layers=sites.filter(a=>a.overlay);
+  assert.deepEqual(layers.map(a=>a.id),['monument','square']);
+  for(const site of layers){
+    const s={p:new Int16Array(12),i:new Uint16Array([0,1,2])};
+    replaceFootprints({cx:site.x,cz:site.z,kind:'b'},s);
+    assert.equal(s.i.length,3);
+  }
+});
+
+test('both side walls of the original cathedral are removed across the tile boundary',{skip:!tiles},()=>{
+  const a=sites.find(m=>m.id==='assumption');
+  for(const tx of [-2,-1]){
+    const s=read('b',tx,-1),cx=tx*1000+500,cz=500;
+    replaceFootprints({kind:'b',cx,cz},s);
+    for(let i=0;i<s.i.length;i+=3){
+      const ids=s.i.subarray(i,i+3);
+      const x=cx+ids.reduce((sum,k)=>sum+s.p[k*4],0)/48;
+      const z=cz+ids.reduce((sum,k)=>sum+s.p[k*4+2],0)/48;
+      assert.ok(Math.hypot(x-a.x,z-a.z)>18);
+    }
   }
 });

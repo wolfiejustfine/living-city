@@ -36,8 +36,8 @@ async function start() {
   await en.city.init(() => {});
   en.city.sea.visible = false;
   illuminate(en);
-  const pickLandmark=landmarks(en);
   const river=riverMotion(en);
+  const pickLandmark=landmarks(en,river);
   const labels = new Labels(en);
   $('.shade').after(labels.el);
   // Hide labels whose text would run past a screen edge.
@@ -70,7 +70,9 @@ async function start() {
     data.push({n,x,z:-y});
     if (n.length < 36) marks.push({n,x,z:-y,cls:'st',lo:0,hi:.68,rank:30});
   }
-  const index=data.map(indexPlace);
+  // Index the short list immediately. Streets and POIs are only needed on search.
+  const featured=data.slice(0,views.size).map(indexPlace);
+  let index;
   function translateLabels(){
     labels.set(marks.map(p=>({...p,n:place(p.n)})));
   }
@@ -93,26 +95,41 @@ async function start() {
   light('day');
   document.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>light(b.dataset.sun));
 
+  function framed(p){
+    const name=CITY.places.find(([,pose])=>pose===p)?.[0];
+    const site=sites.find(a=>a.name===name);
+    if(!site)return p;
+    const aspect=en.rig.cam.aspect;
+    const width=at>=0&&aspect>=1 ? .196 : .32;
+    const dist=Math.max(site.close??p.dist,site.width/(width*aspect));
+    return {...p,dist:at>=0&&site.id==='monument'?Math.max(dist,143):dist};
+  }
   function go(p,watch=false) {
     if(watch!=='people')sim.crowd.stop();
     if(watch!==true)river.stop();
-    const name=CITY.places.find(([,pose])=>pose===p)?.[0];
-    const width=sites.find(a=>a.name===name)?.width;
-    if(width)p={...p,dist:Math.max(p.dist,width/(.35*en.rig.cam.aspect))};
+    p=framed(p);
     if(reduced.matches) en.rig.snap(p);
     else en.rig.flyTo(p);
   }
   const panel=$('aside'), input=$('input'), list=$('#results');
   let at=-1,card;
   let live;
+  // Reserve room for the story panel without moving the geographic target.
+  function frameTour(){
+    const cam=en.rig.cam,w=canvas.clientWidth,h=canvas.clientHeight;
+    if(at<0||!w||!h){cam.clearViewOffset();return;}
+    const portrait=w<=700&&h>w;
+    cam.setViewOffset(w,h,portrait?0:-Math.min(170,w*.17),portrait?h*.145:0,w,h);
+  }
+  addEventListener('resize',()=>{if(at>=0)frameTour();});
   function close() {
     live?.hide();
     $('#riverPanel').hidden=$('#motion').hidden=true;
     $('#amur').setAttribute('aria-expanded','false');
     $('#move').setAttribute('aria-expanded','false');
-    card=null;at=-1; tours.start(null); panel.hidden=true;
+    card=null;at=-1;frameTour();tours.start(null); panel.hidden=true;
     $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
-    $('#story').textContent='';
+    $('#story').textContent='';$('#progress').hidden=true;
     $('#tour').lastChild.textContent=t('Экскурсия');
   }
   function paintCard(){
@@ -131,10 +148,12 @@ async function start() {
   function stop(i) {
     if (i<0 || i>=route.stops.length) {close();return;}
     if(!tours.current) tours.start(route.id);
-    at=i; const s=route.stops[i];
+    at=i; frameTour();const s=route.stops[i];
     show(()=>[isEnglish()?`Tour  /  ${i+1} of ${route.stops.length}`:`Маршрут  /  ${i+1} из ${route.stops.length}`,
       place(s.n),isEnglish()?stops[s.n]:s.t]);
     $('nav').hidden=$('#source').hidden=false;
+    $('#progress').hidden=false;
+    $('#progress').style.setProperty('--done',100*(i+1)/route.stops.length+'%');
     $('#source').href=s.u;
     $('#back').disabled=!i;
     tourButtons();
@@ -151,7 +170,7 @@ async function start() {
   $('#plus').onclick=()=>go({dist:Math.max(en.rig.minDist,en.rig.goal.dist/1.6)});
   $('#minus').onclick=()=>go({dist:Math.min(90000,en.rig.goal.dist*1.6)});
   function filter() {
-    const rows=lookup(index,input.value,input.value.trim()?30:views.size);
+    const rows=input.value.trim()?lookup(index??=data.map(indexPlace),input.value,30):featured;
     list.replaceChildren();list.scrollTop=0;
     rows.forEach((p,i)=>{
       const b=document.createElement('button'),num=document.createElement('em');
@@ -188,7 +207,7 @@ async function start() {
     if(landmark&&(!b||sameSite||landmark.distance<=ray.origin.distanceTo(b.point)+1)){
       show(()=>[t('Архитектура · Стилизованная модель'),place(landmark.name),isEnglish()?notes[landmark.name]:landmark.note]);return;
     }
-    if(!b||sites.some(a=>Math.hypot(b.x-a.x,b.z-a.z)<9))return;
+    if(!b||sites.some(a=>!a.overlay&&Math.hypot(b.x-a.x,b.z-a.z)<9))return;
     const height=Math.round(b.top-b.base),coords=toLat(b.z).toFixed(5)+', '+toLon(b.x).toFixed(5);
     show(()=>[t('Здание'),b.name?place(b.name):t('Здание без названия'),isEnglish()?
       `Estimated model height: ${height} m. Coordinates: ${coords}.`:
@@ -196,14 +215,21 @@ async function start() {
   });
   canvas.addEventListener('webglcontextlost',()=>error('Браузер освободил видеопамять. Закройте лишние вкладки и обновите страницу.'));
   const {gx0,gn0,gw,gh,cell} = en.city.meta;
+  const north=$('#north svg');
+  let northAngle;
   // Keep the focus inside the actual tile grid when dragging or zooming out.
   en.onFrame.push(()=>{
     const p = en.rig.goal;
     p.x = Math.min(gx0+cell*(gw-1)-500,Math.max(gx0+500,p.x));
     p.z = Math.min(-gn0-500,Math.max(-gn0-cell*(gh-1)+500,p.z));
     p.dist = Math.min(90000,p.dist);
-    labels.update();
-    $('#north svg').style.transform='rotate('+(-en.rig.pose.az)+'deg)';
+    const pose=en.rig.pose;
+    const hideLabels=at>=0||(pose.dist<2100&&sites.some(a=>
+      (a.x-pose.x)**2+(a.z-pose.z)**2<Math.max(28,a.width*.42)**2));
+    if(labels.el.hidden!==hideLabels)labels.el.hidden=hideLabels;
+    if(!hideLabels)labels.update();
+    const angle=Math.round(-en.rig.pose.az*10);
+    if(angle!==northAngle){northAngle=angle;north.style.transform='rotate('+angle/10+'deg)';}
     if(!boot.hidden && (en.city.loadedOnce || (en.city.frame>15 && en.city.stats().tiles>30)))boot.hidden=true;
   });
   if (__PAGES__) {
@@ -286,10 +312,17 @@ async function start() {
     live?.refresh();
   });
   // Share an explicit daytime preview. Ordinary links retain the local-time view.
-  const walk=new URL(location.href).searchParams.get('walk');
+  const params=new URL(location.href).searchParams;
+  const walk=params.get('walk');
+  const scene=sites.find(a=>a.id&&a.id===params.get('view'));
   if(Object.hasOwn(walks,walk)){
     selectMode('day');
     en.rig.snap(sim.crowd.view(walk));
+  }else if(scene||params.get('tour')==='amur'){
+    const mode=params.get('light');
+    selectMode(['sunset','night','day'].includes(mode)?mode:'day');
+    if(scene)en.rig.snap(framed(views.get(scene.name)));
+    else {stop(0);en.rig.snap(views.get(route.stops[0].n));}
   }
   en.start();
   setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);

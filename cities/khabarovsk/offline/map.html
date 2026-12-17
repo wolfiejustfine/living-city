@@ -147,12 +147,29 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
  body:has(#feed:not([hidden])) #languages{visibility:hidden}
 }
 @media(max-height:420px){#languages{top:auto;bottom:94px;right:calc(var(--pad) + 54px)}body:has(aside:not([hidden])) #languages{visibility:hidden}}
+header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-ui;color:var(--gold);text-decoration:none;letter-spacing:.04em}
+.world:hover{text-decoration:underline}
+#progress{height:3px;border-radius:4px;margin:0 36px 12px 0;background:linear-gradient(to right,var(--gold) var(--done),var(--line) var(--done))}
+#results button{min-height:44px}
+#results button:hover,#results button:focus-visible{background:#ffda9019}
+#results em{min-width:2ch}
+#name{overflow-wrap:anywhere}
+@media(max-width:700px){
+ header .world{font-size:10px}
+ aside:has(#progress:not([hidden])){max-height:36dvh;padding:13px 15px}
+ #progress{margin-bottom:6px}
+ aside:has(#progress:not([hidden])) h2{font-size:20px;margin:4px 26px 4px 0}
+ aside:has(#progress:not([hidden])) #story{font-size:13px;margin:6px 0}
+ aside:has(#progress:not([hidden])) #source{margin:0}
+ nav{margin-top:8px}
+}
+@media(max-height:520px){header .world{display:none}aside:has(#progress:not([hidden])){max-height:55dvh}}
 </style>
 </head>
 <body>
 <main id="map"><canvas id="city" aria-label="Трёхмерная карта Хабаровска"></canvas></main>
 <div class="shade"></div>
-<header><small>Дальний Восток России</small><h1><span>Живой</span> Хабаровск</h1></header>
+<header><h1><span>Живой</span> Хабаровск</h1><a class="world" href="https://world.pja.fyi/" target="_blank" rel="noopener">Часть Living World</a></header>
 <div id="languages" class="glass" role="group" aria-label="Язык">
 <button type="button" data-locale="ru" lang="ru" title="Русский" aria-label="Русский">RU</button>
 <button type="button" data-locale="en" lang="en" title="English" aria-label="English">EN</button>
@@ -176,7 +193,7 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 </div>
 <aside class="glass" hidden>
 <button class="close" aria-label="Закрыть">×</button>
-<small id="kind"></small><h2 id="name"></h2>
+<div id="progress" hidden></div><small id="kind"></small><h2 id="name"></h2>
 <div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
 <p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте ↗︎</a>
 <div id="motion" hidden>
@@ -205,7 +222,7 @@ html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
 <p id="aboutText">Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение людей, велосипедов, машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
-<p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
+<p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Создано на основе Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
 <p>Картографические данные © участники OpenStreetMap и Overture Maps Foundation, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Рельеф предоставлен Terrain Tiles. Данные аэропорта опубликованы OurAirports.</p>
 <details><summary>Лицензии программного кода</summary><pre><!-- licenses --></pre></details>
 </dialog>

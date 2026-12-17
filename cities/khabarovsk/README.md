@@ -2,7 +2,7 @@
 
 ![Панорама Хабаровска со стороны Амура](static/media/social.jpg)
 
-Карта открывается над Амуром у набережной. Меню **Места** открывает 13 ракурсов, а кнопка **Экскурсия** запускает маршрут «От моста до прудов». В маршруте шесть остановок с текстом и ссылками. Линия отмечает перелёты камеры. На телефоне при открытии выбран более широкий план.
+Карта открывается над Амуром у набережной. Меню **Места** открывает 19 ракурсов, а кнопка **Экскурсия** запускает маршрут «От моста до прудов». В маршруте десять остановок с текстом и ссылками. Линия отмечает перелёты камеры. На телефоне при открытии выбран более широкий план.
 
 ## Русский и английский
 
@@ -14,7 +14,9 @@
 
 **Living Khabarovsk · Russian Far East**
 
-Use **Places** to search in English or Russian, or select **Tour** to fly from the Amur bridge to the City Ponds in six stops. Switch **RU / EN** at any point to keep your current view. The city transit portal is in Russian. Walkers, cyclists, cars, trains and unlabelled vessels are simulated. Choose **Traffic** to follow a walker or cyclist and drag the map to stop following.
+Use **Places** to search in English or Russian, or select **Tour** to fly from the Amur bridge to the City Ponds in ten stops. Switch **RU / EN** at any point to keep your current view. The city transit portal is in Russian. Walkers, cyclists, cars, trains and unlabelled vessels are simulated. Choose **Traffic** to follow a walker or cyclist and drag the map to stop following.
+
+Open the [guided tour](https://wolfiejustfine.github.io/living-city/?lang=en&tour=amur), [Assumption Cathedral at sunset](https://wolfiejustfine.github.io/living-city/?lang=en&view=assumption&light=sunset) or [Platinum Arena at night](https://wolfiejustfine.github.io/living-city/?lang=en&view=platinum&light=night). The static edition includes 19 viewpoints and 14 custom landmarks. Architecture and lighting are illustrative. Weather comes from Open-Meteo. Flight and ship markers depend on receiver coverage. Public transit is provided by the separate Transport27 viewer.
 
 ## Собрать город
 
@@ -95,9 +97,25 @@ node cities/khabarovsk/offline/export.mjs
 
 ## Архитектура Хабаровска
 
-В сборках GitHub Pages и автономной карты откройте «Места» и выберите Хабаровский мост, Амурский утёс, вокзал Хабаровск-1, Спасо-Преображенский собор или арену «Ерофей». Короткое нажатие по модели открывает её описание. Для проезда поездов выберите «Движение» → «Встреча на Амурском мосту».
+В сборках GitHub Pages и автономной карты 14 архитектурных объектов. Откройте «Места», выберите ракурс и поверните карту вокруг здания. Короткое нажатие по модели открывает её описание. Для проезда поездов выберите «Движение» → «Встреча на Амурском мосту».
+
+[Экскурсия по десяти остановкам](https://wolfiejustfine.github.io/living-city/?lang=ru&tour=amur) открывает дневную сцену. У новых моделей есть прямые ссылки вида `?lang=ru&view=stadium&light=sunset`. Параметр `light` принимает `day`, `sunset` или `night`. Через обычную ссылку сохраняется режим «Сейчас».
+
+| view | Объект |
+|---|---|
+| stadium | Стадион имени Ленина |
+| monument | Памятник Муравьёву-Амурскому |
+| museum | Гродековский музей |
+| assumption | Успенский собор |
+| quay | Речной вокзал до обновления фасада |
+| square | Площадь Ленина с фонтанами |
+| government | Дом правительства края |
+| platinum | Платинум Арена |
+| terminal | Терминал аэропорта Хабаровск |
 
 Модели в `landmarks/` построены программно по контурам карты и визуальным ориентирам. Детали фасадов, размеры, высоты и число пролётов схематичны. Фотографии в сборку не входят. Для сверки использовались виды [утёса](https://proehal.ru/habarovsk/habarovskij-utyos/), [вокзала](https://telegra.ph/file/3b9d360f3dd9ce7fc7187.jpg), [собора](https://loveopium.ru/content/2016/12/habarovsk/05.jpg), [арены](https://sdelanounas.ru/i/d/3/d/f_d3d3LnNkZWxhbm91bmFzLnJ1L3VwbG9hZHMvOS82Lzk2OTEzODIyODcwMTRfb3JpZy5qcGVnP19faWQ9NDIyOTk%3D.jpeg) и [моста](https://cdn.tripster.ru/thumbs2/cf001a94-fc33-11eb-8f1a-c24c3844307a.800x600.jpg).
+
+У девяти новых объектов на дальнем плане упрощённые силуэты. Детальная геометрия строится один раз при приближении. У памятника и фонтанов нет заменяемого здания. Струи воды показаны в тёплых сценах, их высота и работа условны. Виды и описания для сверки — [музей](https://hkm.ru/istoriya-muzeya/), [собор](https://m.pravostok.ru/blog/momenty-istorii-kak-na-uspenskijj-sobor-kupola-stavili/), [стадион](https://fcska.ru/club/stadium/), [речной вокзал](https://www.dvnovosti.ru/khab/2026/05/23/193762/), [площадь Ленина](https://ru.wikipedia.org/wiki/Площадь_Ленина_(Хабаровск)), [терминал](https://khv.aero/upload/iblock/ae2/ae21f340d2d70d53daca0abfd50dadee.pdf).
 
 При смене источника геометрии проверьте границы замены зданий, положение пролётов и привязку путей. Из корня проекта после сборки участков запустите `node --import tsx --test cities/khabarovsk/landmarks/*.test.mjs` с переменной `TILES_DIR`.
 

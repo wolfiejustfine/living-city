@@ -65,7 +65,7 @@ describe('Хабаровск', () => {
 
   it('flies to the same point from the tour and from saved views', () => {
     const stops = tours.find(t => t.id === 'amur')!.stops;
-    expect(new Set(stops.map(s => s.n)).size).toBe(6);
+    expect(new Set(stops.map(s => s.n)).size).toBe(10);
     for (const s of stops) {
       expect(views.get(s.n)).toMatchObject({ x: s.x, z: s.z });
       expect(new URL(s.u!).protocol).toBe('https:');

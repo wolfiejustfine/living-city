@@ -1,5 +1,10 @@
 // Display names are separate from the keys used by saved camera poses and tours.
 export const names={
+  'Памятник Муравьёву-Амурскому':'Muravyov-Amursky Monument',
+  'Речной вокзал':'River Terminal',
+  'Дом правительства края':'Khabarovsk Krai Government Building',
+  'Платинум Арена':'Platinum Arena',
+  'Терминал аэропорта Хабаровск':'Khabarovsk Airport Terminal',
   'Хабаровск':'Khabarovsk','Амур':'Amur River','Панорама с Амура':'Skyline from the Amur',
   'Хабаровский мост':'Khabarovsk Bridge','Амурский утёс':'Amur Cliff',
   'Гродековский музей':'Grodekov Regional Museum','Успенский собор':'Assumption Cathedral',
