@@ -28,6 +28,7 @@ function geom(p: Int16Array, a: Uint8Array, i: Uint16Array | Uint32Array, r: num
 
 /** Streams and level-of-details the baked city. */
 export class City {
+  onGroundTile?: (tile: Tile, sections: Decoded["s"]) => void;
   group = new THREE.Group();
   heightData!: Float32Array; meta!: CityMeta; version = '';
   private have: Record<string, Set<string>> = {};
@@ -83,6 +84,7 @@ export class City {
     const masked = (o: THREE.Mesh, which: 'gmask' | 'bmask') => { o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (!mat.uniforms?.uMaskLo) return; mat.uniforms.uMaskLo.value = (t as any)[which] ?? 0; mat.uniformsNeedUpdate = true; }; };
     const R = t.kind === 'f' || t.kind === 'l' ? 2900 : 740;
     if (t.kind === 'g') {
+      this.onGroundTile?.(t, s);
       if (s.bp) add(new THREE.Mesh(geom(s.bp, s.ba, s.bi, R), this.mats.base), 0);
       if (s.wp) { add(new THREE.Mesh(geom(s.wp, s.wa, s.wi, R), this.mats.water), 4); (t as any).wet = Math.abs(this.height(t.cx, t.cz) - 2) < 6; }
       if (s.op) add(new THREE.Mesh(geom(s.op, s.oa, s.oi, R), this.mats.overlay), 1);

@@ -1,3 +1,4 @@
+import { motion } from "../motion/motion.js";
 import { Engine } from '../../../web/src/engine/engine.ts';
 import { U } from '../../../web/src/engine/env.ts';
 import { applySky, phenology } from '../../../web/src/engine/sky.ts';
@@ -79,6 +80,8 @@ async function start() {
   let live;
   function close() {
     live?.hide();
+    $('#motion').hidden=true;
+    $('#move').setAttribute('aria-expanded','false');
     at=-1; tours.start(null); panel.hidden=true;
     $('#lookup').hidden=$('nav').hidden=$('#source').hidden=true;
     $('#story').textContent='';
@@ -166,6 +169,26 @@ async function start() {
     const { attach } = await import('../pages/live.js');
     live=attach({en,close,go,show,light,reduced});
   }
+  const sim=motion(en);
+  $('#move').onclick=()=>{
+    const opened=!$('#motion').hidden;
+    close();if(opened)return;
+    show('Симуляция','Движение','Плотность потока зависит от времени суток. Машины и поезда движутся по модели без данных о пробках и расписании.');
+    $('#motion').hidden=false;
+    $('#move').setAttribute('aria-expanded','true');
+  };
+  function toggle(key,on){
+    sim.state[key]=on;
+    document.querySelector('[data-layer="'+key+'"]').setAttribute('aria-pressed',String(on));
+  }
+  for(const b of document.querySelectorAll('[data-layer]'))
+    b.onclick=()=>toggle(b.dataset.layer,!sim.state[b.dataset.layer]);
+  for(const b of document.querySelectorAll('[data-view]'))
+    b.onclick=()=>{
+      const name=b.dataset.view;
+      toggle(name==='street'?'cars':'trains',true);
+      close();go(sim.view(name));
+    };
   en.start();
   setTimeout(()=>{if(!boot.hidden && en.city.stats().tiles===0)error(web ? 'Медленное соединение. Загружаем кварталы…' : 'Не удалось открыть карту. Скачайте файл целиком и запустите в Chrome или Edge с WebGL 2.');},25000);
 }
