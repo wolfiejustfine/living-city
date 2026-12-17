@@ -1,0 +1,138 @@
+[
+  {
+    "id": "kant",
+    "n": "Остров Канта",
+    "name": "Kant Island",
+    "alias": "кнайпхоф kneiphof immanuel kant island",
+    "t": "Два рукава Преголи огибают Кнайпхоф. На востоке острова среди деревьев виден собор, а над западной частью проходит Ленинский проспект.",
+    "en": "The Pregolya splits around Kneiphof. The cathedral rises above the trees to the east, while Leninsky Avenue crosses the western end of the island."
+  },
+  {
+    "id": "cathedral",
+    "n": "Кафедральный собор",
+    "name": "Königsberg Cathedral",
+    "alias": "собор канта орган домский koenigsberg konigsberg dom cathedral",
+    "t": "Посмотри на западный фасад с высокой башней и на длинную двускатную крышу. Могила Иммануила Канта находится у противоположного конца собора.",
+    "en": "Look for the tall tower at the west end and the long pitched roof. Immanuel Kant’s tomb lies at the opposite end of the cathedral."
+  },
+  {
+    "id": "honey",
+    "n": "Медовый мост",
+    "name": "Honey Bridge",
+    "alias": "медовый мост medovy medovyy honigbrücke",
+    "t": "Короткий мост соединяет улицу Канта с Октябрьской улицей. Отсюда хорошо видно, как русло огибает восточную оконечность острова.",
+    "en": "This short crossing connects Kanta Street with Oktyabrskaya Street. The channel bends around the eastern tip of Kant Island here."
+  },
+  {
+    "id": "river",
+    "n": "Преголя",
+    "name": "Pregolya River",
+    "alias": "прегель прегола старая новая река pregel pregola pregolia",
+    "t": "Западнее острова Канта рукава Преголи сходятся. Вверх по реке видны мосты и собор, вниз по течению начинаются портовые причалы.",
+    "en": "The two branches of the Pregolya meet west of Kant Island. Look upstream for the bridges and cathedral, or downstream for the port quays."
+  },
+  {
+    "id": "port",
+    "n": "Морской торговый порт",
+    "name": "Commercial Sea Port",
+    "alias": "порт краны причалы вольная индустриальная гавани гавань port cranes harbour harbor docks free industrial volnaya",
+    "t": "По обеим сторонам Вольной гавани тянутся причалы. Между складами и водой проходят железнодорожные пути. Точки установки кранов взяты из OpenStreetMap. Контейнеры расставлены условно.",
+    "en": "Quays line both sides of Volnaya Harbour. Rail tracks run between the warehouses and the water. Crane positions come from OpenStreetMap. Container stacks are illustrative."
+  },
+  {
+    "id": "fish",
+    "n": "Рыбная деревня",
+    "name": "Fishing Village",
+    "alias": "рыбацкая рыбная деревня rybnaya fish village",
+    "t": "От Медового моста к Юбилейному тянется набережная Рыбной деревни. Белая башня отмечает северную часть ансамбля. Южнее виден купол гостиницы «Кайзерхоф».",
+    "en": "The waterfront runs from Honey Bridge to Jubilee Bridge. The white lookout marks its northern section. The dome of the Kaiserhof hotel is visible to the south."
+  },
+  {
+    "id": "jubilee",
+    "n": "Юбилейный мост",
+    "name": "Jubilee Bridge",
+    "alias": "мост юбилейный пешеходный yubileyny",
+    "t": "Пешеходный мост пересекает Старую Преголю южнее Рыбной деревни. Река здесь поворачивает почти под прямым углом.",
+    "en": "A pedestrian bridge crosses the Old Pregolya at the southern end of the Fishing Village. The river turns almost at a right angle here."
+  },
+  {
+    "id": "wooden",
+    "n": "Деревянный мост",
+    "name": "Wooden Bridge",
+    "alias": "дровяной деревянный derevyanny holzbrücke",
+    "t": "Октябрьская улица пересекает Новую Преголю у восточного края Кнайпхофа. Чуть выше по течению виден Второй эстакадный мост.",
+    "en": "Oktyabrskaya Street crosses the New Pregolya just east of Kneiphof. The second elevated road bridge stands farther upstream."
+  },
+  {
+    "id": "exchange",
+    "n": "Кёнигсбергская биржа",
+    "name": "Königsberg Exchange",
+    "alias": "биржа музей изобразительных искусств exchange fine arts museum konigsberg koenigsberg",
+    "t": "К реке выходит длинная галерея с арочными окнами. Над ней поднимается центральный зал бывшей биржи. Сегодня здесь работает Музей изобразительных искусств.",
+    "en": "A long arcade faces the river, with the central hall rising above it. The former exchange now houses the Museum of Fine Arts."
+  },
+  {
+    "id": "ocean",
+    "n": "Музей Мирового океана",
+    "name": "Museum of the World Ocean",
+    "alias": "музей набережная флота world ocean museum",
+    "t": "Музейные корпуса вытянулись вдоль набережной Петра Великого. Отсюда можно проследить изгиб Преголи до Двухъярусного моста.",
+    "en": "The museum buildings line Peter the Great Embankment. Follow the bend of the Pregolya downstream to the double-deck bridge."
+  },
+  {
+    "id": "double",
+    "n": "Двухъярусный мост",
+    "name": "Double-deck Bridge",
+    "alias": "двухярусный железнодорожный two tier railway",
+    "t": "У старого моста два яруса. Нижний построили для автомобилей, верхний для поездов. Между башнями виден подъёмный пролёт. Механизм в модели неподвижен.",
+    "en": "The old crossing was built with road traffic below and trains above. The lift span between the towers stays in its lowered position in this model."
+  },
+  {
+    "id": "gate",
+    "n": "Королевские ворота",
+    "name": "King’s Gate",
+    "alias": "ворота королевские royal gate kings gate königstor",
+    "t": "Королевские ворота стоят на пересечении улицы Фрунзе и Литовского вала. Зелёная полоса вдоль вала отмечает линию старых укреплений.",
+    "en": "The gate stands where Frunze Street meets Litovsky Val. A green belt traces the line of the old fortifications."
+  },
+  {
+    "id": "church",
+    "n": "Кирха Святого Семейства",
+    "name": "Church of the Holy Family",
+    "alias": "филармония кирха святого семейства philharmonic",
+    "t": "Бывшая католическая кирха находится к югу от реки. В здании обустроен концертный зал Калининградской филармонии.",
+    "en": "This former Catholic church stands south of the river. Its nave now serves as the concert hall of the Kaliningrad Philharmonic."
+  },
+  {
+    "id": "station",
+    "n": "Южный вокзал",
+    "name": "South Railway Station",
+    "alias": "калининград пассажирский главный вокзал южный railway train station yuzhny",
+    "t": "Вокзальное здание выходит на Привокзальную площадь. За ним расходятся пути в сторону портового района и восточных кварталов.",
+    "en": "The station faces Railway Square. Beyond it, the tracks fan out towards the port district and the eastern neighbourhoods."
+  },
+  {
+    "id": "overview",
+    "n": "Панорама города",
+    "name": "City panorama",
+    "alias": "калининград общий вид kaliningrad overview",
+    "t": "Проследи путь воды с востока на запад. За островами и мостами центра русло расширяется, а вдоль него открываются портовые гавани.",
+    "en": "Trace the river from east to west. Beyond the islands and bridges of the centre, the channel widens and opens into the port basins."
+  },
+  {
+    "id": "lighthouse",
+    "n": "Смотровая башня «Маяк»",
+    "name": "Lighthouse Viewpoint",
+    "alias": "маяк башня mayak lighthouse tower fishing village",
+    "t": "Белая башня с круговой галереей стоит между Медовым мостом и Речным вокзалом. В миниатюре высота и детали фонаря переданы приблизительно.",
+    "en": "This white lookout with a circular gallery stands between Honey Bridge and the river terminal. The model approximates its height and lantern."
+  },
+  {
+    "id": "hotel",
+    "n": "Кайзерхоф",
+    "name": "Kaiserhof Hotel",
+    "alias": "гостиница отель кайзер хоф kaiserhof hotel",
+    "t": "Со стороны реки видны ступенчатые фасады гостиницы у Юбилейного моста. Круглая башня с тёмным куполом отмечает поворот набережной. Декор фасадов в модели упрощён.",
+    "en": "The hotel façades step along the bank near Jubilee Bridge. A round tower with a dark dome marks the bend in the quay. The model simplifies the façade details."
+  }
+]

@@ -1,0 +1,17 @@
+Cathedral 54.70644 20.512039 0
+Kneiphof 54.707096 20.508859 0
+Exchange 54.705129 20.507261 0
+Fishing Village 54.704922 20.515065 0
+Old Pregolya 54.705362 20.508859 1
+New Pregolya 54.708246 20.508859 1
+Honey Bridge 54.705775 20.513777 1
+Jubilee 54.702425 20.514599 1
+Wooden Bridge 54.70724 20.514599 1
+Museum quay channel 54.706045 20.498 1
+Port channel 54.704509 20.477833 2
+Basin 54.70194 20.47473 2
+Quay 54.70353 20.47473 0
+Crane 54.703853 20.475832 0
+Kant island 108204 m²
+Медовый мост 36.96 m, above water 36.96
+Юбилейный мост 76.74 m, above water 60.86

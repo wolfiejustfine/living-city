@@ -1,0 +1,10 @@
+13 clear storage pads
+exchange max offset from footprint 0.0 m, nearest path 70.91 m
+lighthouse max offset from footprint 0.11 m, nearest path 8.96 m
+cold max offset from footprint 0.0 m, nearest path 1914.04 m
+shed max offset from footprint 0.95 m, nearest path 1957.33 m
+north max offset from footprint 0.0 m, nearest path 1.81 m
+gable max offset from footprint 0.02 m, nearest path 4.26 m
+terminal max offset from footprint 0.0 m, nearest path 4.07 m
+skipper max offset from footprint 0.08 m, nearest path 4.69 m
+hotel max offset from footprint 0.26 m, nearest path 2.11 m

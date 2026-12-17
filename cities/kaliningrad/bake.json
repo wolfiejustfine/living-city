@@ -1,0 +1,24 @@
+{
+  "osm": "https://download.geofabrik.de/russia/kaliningrad/kaliningrad-261216.osm.pbf",
+  "gtfs": [],
+  "fresh": [
+    "Преголя",
+    "озеро",
+    "пруд",
+    "ручей",
+    "канал",
+    "гавань"
+  ],
+  "landmarks": [
+    [
+      "[Вв]орота|[Сс]обор|[Кк]ирха",
+      "stone",
+      2
+    ],
+    [
+      "[Мм]узей|[Вв]окзал",
+      "civic",
+      0
+    ]
+  ]
+}

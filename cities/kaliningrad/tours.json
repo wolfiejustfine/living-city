@@ -1,0 +1,101 @@
+{
+  "tours": [
+    {
+      "id": "pregolya",
+      "n": "Вдоль Преголи",
+      "name": "Along the Pregolya",
+      "stops": [
+        {
+          "id": "fish",
+          "n": "Рыбная деревня",
+          "x": 1092,
+          "z": 214,
+          "t": "Начнём у Рыбной деревни. Найди на берегу два ориентира нашей прогулки — тёмный купол у Юбилейного моста и белую башню ближе к острову.",
+          "en": "Start at the Fishing Village. Look for a dark dome near Jubilee Bridge and a white tower farther along the bank, towards the island.",
+          "seconds": 10
+        },
+        {
+          "id": "hotel",
+          "n": "Кайзерхоф",
+          "x": 1131,
+          "z": 308,
+          "t": "Купол венчает угловую башню «Кайзерхофа». Проследи, как фасады отступают от воды ступенями, повторяя изгиб набережной.",
+          "en": "The dome crowns the corner tower of the Kaiserhof. Follow the stepped façades as they trace the curve of the waterfront.",
+          "seconds": 10
+        },
+        {
+          "id": "lighthouse",
+          "n": "Смотровая башня «Маяк»",
+          "x": 1072.93,
+          "z": 100.52,
+          "t": "Между остроконечными крышами стоит «Маяк». Обрати внимание на круговую галерею под фонарём. Отсюда направимся к острову Канта.",
+          "en": "The white lookout rises between steep gables. Notice the circular gallery just below the lantern. From here we head to Kant Island.",
+          "seconds": 10
+        },
+        {
+          "id": "honey",
+          "n": "Медовый мост",
+          "x": 1017.27,
+          "z": 24.72,
+          "t": "Медовый мост ведёт с Октябрьской улицы прямо на остров. Посмотри вдоль перил — за ними расходятся два рукава Преголи.",
+          "en": "Honey Bridge leads from Oktyabrskaya Street onto the island. Look past the railings to see the two arms of the Pregolya.",
+          "seconds": 10
+        },
+        {
+          "id": "cathedral",
+          "n": "Кафедральный собор",
+          "x": 907,
+          "z": -49,
+          "t": "На западном фасаде собора две разные башни. Найди часы под высоким шпилем и сравни его с короткой крышей соседней башни.",
+          "en": "The cathedral has two different towers at its west end. Find the clock beneath the tall spire and compare it with the lower roof next to it.",
+          "seconds": 10
+        },
+        {
+          "id": "kant",
+          "n": "Остров Канта",
+          "x": 789,
+          "z": -71,
+          "t": "Теперь виден весь остров. Эстакадный мост пересекает оба рукава реки. На южном берегу у самой воды стоит бывшая биржа.",
+          "en": "Now the whole island comes into view. Trestle Bridge crosses both river channels. Look to the south bank for the former exchange at the water’s edge.",
+          "seconds": 10
+        },
+        {
+          "id": "exchange",
+          "n": "Кёнигсбергская биржа",
+          "x": 596.59,
+          "z": 97.4,
+          "t": "У галереи со стороны реки длинный ряд арочных окон. Выше виден центральный зал. Сегодня в здании работает Музей изобразительных искусств.",
+          "en": "Follow the row of arched windows facing the river. The central hall rises above the gallery. Today the building houses the Museum of Fine Arts.",
+          "seconds": 10
+        },
+        {
+          "id": "ocean",
+          "n": "Музей Мирового океана",
+          "x": 181,
+          "z": -67,
+          "t": "Мы у набережной Петра Великого. Вдоль неё расположены корпуса музея. Дальше по течению видны две высокие башни моста.",
+          "en": "We are above Peter the Great Embankment. The museum buildings follow the riverbank. Look downstream for the two tall bridge towers.",
+          "seconds": 10
+        },
+        {
+          "id": "double",
+          "n": "Двухъярусный мост",
+          "x": -547,
+          "z": 32,
+          "t": "У старого моста дорога проходит под железнодорожным ярусом. Между башнями расположен подъёмный пролёт. В модели он опущен.",
+          "en": "The road runs below the old railway deck. The towers frame a lift span, shown here in its lowered position.",
+          "seconds": 10
+        },
+        {
+          "id": "port",
+          "n": "Морской торговый порт",
+          "x": -1487,
+          "z": 340,
+          "t": "За мостом река расширяется. Вдоль Вольной гавани выстроились краны, склады и железнодорожные пути. Здесь наша прогулка заканчивается.",
+          "en": "Beyond the bridge the river widens. Rows of cranes, warehouses and rail tracks line Volnaya Harbour, the final stop on our journey.",
+          "seconds": 10
+        }
+      ]
+    }
+  ]
+}
