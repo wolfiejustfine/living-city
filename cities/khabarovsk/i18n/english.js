@@ -19,7 +19,7 @@ export const english={
   'Ледостав':'Frozen river','Зимний вид':'Winter view','Суда в модели':'Simulated vessels',
   '← Назад':'← Back','Далее →':'Next →','Завершить':'End tour',
   'Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.':'Drag to pan, right-drag to rotate and scroll to zoom.',
-  'Living City · Алан Кодзаев':'Living City · Alan Kodzaev',
+  'Алан Кодзаев':'Alan Kodzaev',
   'Исходный код':'Source code','Лицензии программного кода':'Software licenses',
   'Картографические данные © участники OpenStreetMap и Overture Maps Foundation,':'Map data © OpenStreetMap contributors and Overture Maps Foundation,',
   '. Рельеф предоставлен Terrain Tiles. Данные аэропорта опубликованы OurAirports.':'. Terrain by Terrain Tiles. Airport data by OurAirports.',

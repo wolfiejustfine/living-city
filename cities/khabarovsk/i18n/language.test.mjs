@@ -47,3 +47,12 @@ test('transport template strings stay in sync with the English dictionary',()=>{
     if(/[а-яё]/i.test(part))assert.ok(english[part.trim()],part);
   }
 });
+test('the About dialog links only the localized author name to the configured profile',()=>{
+  const credit=read('offline/map.html').match(/<small>Living City · <a ([^>]+)>([^<]+)<\/a><\/small>/);
+  assert.ok(credit);
+  assert.equal(credit[2],city.by.name);
+  assert.equal(english[credit[2]],'Alan Kodzaev');
+  assert.equal(credit[1].match(/href="([^"]+)"/)[1],city.by.url);
+  assert.match(credit[1],/target="_blank"/);
+  assert.match(credit[1],/rel="noopener/);
+});

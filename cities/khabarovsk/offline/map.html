@@ -58,6 +58,8 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:5px;margin
 nav button{padding:0 10px}
 dialog{max-width:min(500px,92vw);max-height:80vh;padding:24px}
 dialog::backdrop{background:#06152394}dialog p{margin:12px 0}
+dialog .author{white-space:nowrap;display:inline-block;padding-block:5px;margin-block:-5px;text-underline-offset:3px}
+dialog .author:hover,dialog .author:focus-visible{color:#fff}
 dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
 #boot{background:radial-gradient(ellipse at 50% 70%,#273947,#111c24);display:grid;place-content:center;text-align:center;z-index:5;pointer-events:none}
 #boot svg{width:min(540px,80vw);height:auto;color:var(--gold);margin-bottom:20px}
@@ -281,7 +283,7 @@ nav button{min-height:44px;white-space:nowrap}
 <footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
 <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
 <dialog>
-<button class="close" aria-label="Закрыть">×</button><small>Living City · Алан Кодзаев</small><h2>О карте</h2>
+<button class="close" aria-label="Закрыть">×</button><small>Living City · <a class="author" href="https://github.com/wolfiejustfine" target="_blank" rel="noopener noreferrer" title="GitHub · @wolfiejustfine">Алан Кодзаев</a></small><h2>О карте</h2>
 <p id="aboutText">Автономная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение людей, велосипедов, машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. Внешние источники погоды и транспорта в этом файле отключены.</p>
 <p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
 <p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
