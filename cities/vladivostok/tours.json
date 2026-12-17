@@ -1,0 +1,103 @@
+{
+  "tours": [
+    {
+      "id": "bridges",
+      "title": "От вокзала к острову",
+      "about": "Восемь остановок от последних путей Транссиба до берега острова Русский.",
+      "credit": "Алан Кодзаев · Living City",
+      "stops": [
+        {
+          "id": "station",
+          "n": "Железнодорожный вокзал",
+          "x": -2727.3,
+          "z": -1246.58,
+          "t": "Найди часы над тремя арками. Здесь заканчивается Транссиб. За крышей вокзала уже видна бухта, а у причала стоит второй вокзал.",
+          "en": "Find the clock above the three arches. The Trans-Siberian Railway ends here. Beyond the roof you can see the bay and a second terminal by the pier.",
+          "seconds": 10
+        },
+        {
+          "id": "terminal",
+          "n": "Морской вокзал",
+          "x": -2612.25,
+          "z": -1265.1,
+          "t": "Теперь мы со стороны моря. За стеклянной стеной и наклонными опорами остались пути. Проследи, как они тянутся вдоль берега к площади.",
+          "en": "Now look back from the water. The tracks lie beyond the glass wall and sloping columns. Follow them along the shore to the square.",
+          "seconds": 10
+        },
+        {
+          "id": "square",
+          "n": "Центральная площадь",
+          "x": -2395,
+          "z": -1685,
+          "t": "Между площадью и водой проходят рельсы. С другой стороны тянется Светланская. Поднимемся над ней, чтобы увидеть всю бухту.",
+          "en": "The railway separates the square from the water. Svetlanskaya Street runs along its other side. Let’s climb above the street to see the bay.",
+          "seconds": 9
+        },
+        {
+          "id": "hill",
+          "n": "Орлиное Гнездо",
+          "x": -1298,
+          "z": -2486,
+          "t": "С высоты видно, как улицы огибают сопку. Найди дорогу, которая уходит в тоннель. Она ведёт к Золотому мосту.",
+          "en": "From up here the streets curve around the hill. Look for the road that disappears into a tunnel. It leads to Golden Bridge.",
+          "seconds": 9
+        },
+        {
+          "id": "golden",
+          "n": "Золотой мост",
+          "x": -1520,
+          "z": -1019,
+          "t": "Между пилонами Золотого моста 737 метров. Внизу суда идут вдоль бухты, а мы пересечём её и спустимся к театру на Чуркине.",
+          "en": "The towers of Golden Bridge stand 737 metres apart. Ships travel along the bay below. We’ll cross it and descend to the theatre on Cape Churkin.",
+          "seconds": 11
+        },
+        {
+          "id": "stage",
+          "n": "Приморская сцена Мариинского театра",
+          "x": -1358.63,
+          "z": -78.27,
+          "t": "Стеклянные фасады ступенями поднимаются по склону. Городской центр остался за бухтой. Дальше летим на юг, к проливу Босфор Восточный.",
+          "en": "The glass façades step up the slope. The city centre is now across the bay. We’ll head south towards the Eastern Bosphorus.",
+          "seconds": 10
+        },
+        {
+          "id": "russky",
+          "n": "Русский мост",
+          "x": -581,
+          "z": 4078,
+          "t": "Здесь между пилонами уже 1 104 метра. По мосту дорога уходит на остров Русский. Последний перелёт пройдёт над островом к берегу моря.",
+          "en": "Here the towers are 1,104 metres apart. The road crosses to Russky Island. Our last flight takes us over the island to the shore.",
+          "seconds": 10
+        },
+        {
+          "id": "aquarium",
+          "n": "Приморский океанариум",
+          "x": 1246,
+          "z": 9532,
+          "t": "На полуострове Житкова у самой воды стоит океанариум. Мы добрались до края карты. Заверши экскурсию, чтобы осмотреть остров самостоятельно.",
+          "en": "The aquarium stands by the water on Zhitkov Peninsula. We’ve reached the edge of the map. Finish the tour to explore the island on your own.",
+          "seconds": 11
+        }
+      ],
+      "aboutEn": "Eight stops from the end of the Trans-Siberian Railway to the shores of Russky Island."
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "s56",
+      "n": "Подводная лодка С-56",
+      "x": -1936.12,
+      "z": -1485.65,
+      "t": "На Корабельной набережной подводная лодка стоит на опорах. Приблизь карту, чтобы рассмотреть рубку с номером С-56 и перископы.",
+      "en": "The submarine rests on supports along Korabelnaya Embankment. Zoom in to see the S-56 marking on the conning tower and the periscopes above it."
+    },
+    {
+      "id": "arch",
+      "n": "Арка Цесаревича",
+      "x": -1837.45,
+      "z": -1546.1,
+      "t": "Четыре прохода сходятся под синим шатром Николаевских триумфальных ворот. Поверни карту, чтобы увидеть, как арка стоит на склоне над набережной.",
+      "en": "Four passages meet under the blue roof of the Nicholas Triumphal Arch. Rotate the map to see how the arch sits on the slope above the waterfront."
+    }
+  ]
+}

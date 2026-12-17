@@ -1,0 +1,5 @@
+{
+ "osm":"https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
+ "fresh":["озеро","пруд","водохранилище","водохранилища","оз. "],
+ "landmarks":[["Мариинск|океанариум","modern",9],["[Вв]окзал|театр","civic",0],["[Сс]обор","stone",3]]
+}
