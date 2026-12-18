@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Живой Краснодар · Living City</title>
+<link rel="canonical" href="https://wolfiejustfine.github.io/living-city/krasnodar/">
+<meta name="description" content="Живой Краснодар — интерактивная 3D-карта. Кубань, Красная улица и парк «Краснодар».">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Живой Краснодар · Living Krasnodar">
+<meta property="og:description" content="Explore the Kuban riverfront and Krasnodar Park in 3D. Русский / English.">
+<meta property="og:url" content="https://wolfiejustfine.github.io/living-city/krasnodar/">
+<meta property="og:image" content="https://wolfiejustfine.github.io/living-city/krasnodar/social.jpg">
+<meta property="og:image:alt" content="Krasnodar and the Kuban River. Map data © OpenStreetMap contributors.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Alan Kodzaev">
+<script>"use strict";(()=>{var c="living-city.language";function g(n,t,r){for(let e of[n,t])if(e==="ru"||e==="en")return e;for(let e of r){let o=e.toLowerCase().split(/[-_]/)[0];if(o==="ru"||o==="en")return o}return"en"}function a(){let n;try{n=localStorage.getItem(c)}catch{}let t=new URL(location.href).searchParams.get("lang");document.documentElement.lang=g(t,n,navigator.languages||[navigator.language])}a();})();
+</script>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--a:#9de9d9;--p:clamp(14px,2.1vw,32px);--bg:rgba(13,33,45,.93);--edge:1px solid #d5faff30;--b:max(var(--p),env(safe-area-inset-bottom))}
+body{height:100dvh;margin:0;background:#112a38;color:#f5fbfb;font:15px/1.45 'Segoe UI',Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit;border:0;background:transparent;border-radius:10px}
+button{cursor:pointer;min-height:42px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:550;transition:background .15s}
+button:hover,select:hover{background:#d9f9ff18}button:disabled{opacity:.35}button[aria-pressed=true],.primary,.primary:hover{color:#102d38;background:var(--a)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffbd86;outline-offset:1px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-underline-offset:3px}
+#map,canvas,.shade,.labels,#boot{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}.shade,.labels{pointer-events:none}
+.shade{background:linear-gradient(#04172685,transparent 22%,transparent 77%,#0315247a)}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .28s;white-space:nowrap;line-height:1;text-shadow:0 1px 3px #101e2c,0 0 7px #081923,0 0 3px #081923;font-size:13px;font-weight:600}
+.lb.in:not(.cut){opacity:1}.water{font:italic 20px Georgia,serif;letter-spacing:.13em;color:#e3f7ff}
+.st{font-size:11px}.hood{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+header,.glass,footer{position:fixed}header{top:var(--p);left:var(--p);pointer-events:none;display:flex;align-items:center;gap:14px;text-shadow:0 1px 6px #08233599}
+header svg{stroke:#94ecdb;width:56px;height:auto;filter:drop-shadow(0 1px 4px #124151)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.1vw,36px);line-height:1.12;letter-spacing:-.043em;font-weight:620}
+small,#kind,.brand{letter-spacing:.17em;font-weight:700;font-size:11px;text-transform:uppercase;color:var(--a)}
+.brand{color:#fff;font-size:10px;display:block;margin-bottom:3px;letter-spacing:.24em}
+.glass,dialog{background:var(--bg);backdrop-filter:blur(15px);border:var(--edge);box-shadow:0 5px 25px #06182630;border-radius:17px}
+#languages,#dock,#controls,nav{display:flex;padding:5px;gap:3px}#languages{right:var(--p);top:var(--p);border-radius:14px}#languages button{min-height:33px;padding:0 11px;font-size:13px}
+#dock{left:50%;bottom:var(--b);transform:translateX(-50%);white-space:nowrap}#dock button{padding:0 16px}
+#controls{right:var(--p);top:50%;transform:translateY(-50%);flex-direction:column}#controls button{width:41px;padding:0}#controls button+button{border-top:1px solid #ffffff0f}#north svg{color:#ffb582}
+footer{bottom:var(--b);left:var(--p);font-size:11px;text-shadow:0 1px 3px #092537,0 0 4px #082135}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+aside{left:var(--p);width:min(346px,100% - var(--p)*2);bottom:calc(var(--b) + 77px);padding:21px;max-height:calc(100dvh - 200px);overflow:auto;overscroll-behavior:contain}
+.close{position:absolute;right:9px;top:9px;padding:0;width:40px}h2{font-size:23px;margin:6px 0 9px;line-height:1.18;letter-spacing:-.025em;padding-right:24px}p{color:#d7e4ea}
+input,select{background:#f2fbff0e;border:var(--edge);width:100%;min-height:43px;padding:8px 11px;outline:none}
+input::placeholder{color:#b4c8d0}option{background:#142e3c}#results{margin:10px -8px -5px;overflow:auto;max-height:min(41dvh,385px);scrollbar-width:thin}
+#results button{width:100%;text-align:left;justify-content:flex-start;font-weight:400;padding:10px;line-height:1.2}
+em{font:11px monospace;color:var(--a);margin-right:5px}
+dialog{max-width:min(465px,95vw);max-height:85dvh;color:white;padding:25px}dialog::backdrop{background:#04121d80}
+dialog p,details{margin-top:13px;font-size:14px}dialog a{color:var(--a)}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:11px}
+#boot{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#194359,#0a2030);z-index:5;padding:24px}
+#boot svg{width:120px;height:auto;margin:0 auto 20px}#boot h2{padding:0;font-size:clamp(26px,4vw,47px)}#boot p{font-size:14px;margin:10px auto 20px;max-width:380px}
+#boot:after{content:'';margin:auto;width:120px;height:2px;background:var(--a);animation:breathe 1.5s ease-in-out infinite alternate}
+#boot:has(button:not([hidden])):after{display:none}@keyframes breathe{from{transform:scaleX(.2);opacity:.2}}
+@media(max-width:850px){footer{bottom:5px;left:12px;font-size:10px}#dock{bottom:max(26px,var(--b))}#dock button{font-size:14px;padding:0 11px}aside{bottom:90px}}
+@media(max-width:610px){
+header svg{display:none}header{max-width:calc(100% - 125px);top:16px}h1{font-size:clamp(17px,5.6vw,24px)}.brand{font-size:9px}#languages button{padding:0 9px}#languages{padding:4px}
+#dock{width:max-content;max-width:calc(100vw - 18px);gap:0}#dock button{padding:0 9px;gap:5px;font-size:13px}#dock svg{width:17px}
+aside{padding:16px;max-height:calc(100dvh - 172px);font-size:14px}aside h2{font-size:20px}#results{max-height:min(36dvh,300px)}#controls{right:10px;top:auto;bottom:calc(95px + env(safe-area-inset-bottom));transform:none}#controls button{width:35px;min-height:38px}
+body:has(aside:not([hidden])) #controls{display:none}.water{font-size:16px}
+}
+@media(max-height:520px){header{display:none}body:has(aside:not([hidden])) #controls{display:none}aside{bottom:auto;top:9px;max-height:calc(100dvh - 18px);width:43vw;padding:15px}#dock{left:auto;right:10px;transform:none;bottom:12px}#dock #search svg{display:none}#controls{flex-direction:row}footer{bottom:4px}body:has(aside:not([hidden])) footer{display:none}#results{max-height:calc(100dvh - 166px)}}
+@media(max-width:365px){#dock #search svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header a.brand{pointer-events:auto;font:600 12px/1.35 'Segoe UI',Arial,sans-serif;letter-spacing:.02em;width:fit-content;margin:3px 0 0;text-transform:none;text-decoration:none;text-shadow:0 1px 5px #061826}
+header a.brand:hover,header a.brand:focus-visible{text-decoration:underline}
+@media(max-width:610px){header a.brand{font-size:11px}}
+@media(max-height:520px){body:has(aside:not([hidden])) footer{display:block;bottom:2px;left:auto;right:9px;font-size:9px}#dock{bottom:19px}}
+
+#dock{border-radius:18px}#dock button{font-size:14px;padding:0 12px}
+#dock .jump{font-weight:500;color:#e3f6f7}
+#dock #search{background:var(--a);color:#082e38}
+#dock #info{border-left:1px solid #ffffff25;border-radius:0 12px 12px 0}
+#dock #info span{display:none}
+#story:empty{display:none}#kind{padding-right:26px}
+#return{margin:14px 0 0;padding:0 12px;background:#a0ddff13;color:var(--a);font-size:14px}
+#name{overflow-wrap:anywhere}
+header{filter:drop-shadow(0 1px 5px #082335b0)}
+header a.brand{letter-spacing:.035em;text-transform:none;font-size:11px}
+.lb.mark{font-weight:600;letter-spacing:.015em}
+.lb.mark:before{content:"";display:block;width:6px;height:6px;border:1.5px solid white;margin:0 auto 5px;background:#0b6d79;border-radius:50%;box-shadow:0 1px 4px #102e37}
+
+#dock #search[aria-pressed=true]{color:white;background:#ffffff20}
+#dock .jump[aria-pressed=true]{color:#102d38}
+#dock{border-radius:18px}
+#dock .jump{padding-inline:13px}
+#controls{top:48%}
+#story{line-height:1.55}
+#results button:hover{background:#a4f6e81f}
+#results button{overflow-wrap:anywhere}
+#results button::after{content:'›';font-size:20px;margin-left:auto;color:var(--a)}
+#results button em{font:12px monospace}
+#info{min-width:40px}
+#name{font-size:22px}
+header h1{font-weight:650}
+.lb.water{letter-spacing:.065em;font-size:clamp(16px,1.56vw,22px)}
+.lb.mark{font-size:14px}
+.lb.crossing{translate:0 -17px}.lb.crossing:before{display:none}.lb.crossing:after{content:"";display:block;width:6px;height:6px;border:1.5px solid white;margin:5px auto 0;background:#0b6d79;border-radius:50%;box-shadow:0 1px 4px #102e37}
+.lb.hood{font-size:11px;font-weight:550}
+@media(max-width:950px){footer{bottom:4px}#dock{bottom:25px}aside{bottom:90px}}
+@media(max-width:610px){#controls{top:auto}#dock .jump{font-size:13px;padding:0 9px}#dock [data-go="island"]{display:none}#dock #search{font-size:13px}#name{font-size:19px}#story{font-size:14px}}
+@media(max-width:460px){#dock [data-go="red"]{display:none}}
+@media(max-height:520px){#dock{bottom:19px;right:9px}#controls{top:50%;bottom:auto;transform:translateY(-50%);flex-direction:row}#controls button{min-height:36px;width:37px}body:has(aside:not([hidden])) .jump{display:none}#dock [data-go="island"]{display:none}#results{max-height:calc(100dvh - 163px)}}
+@media(max-height:520px) and (max-width:570px){#dock .jump{display:none}}
+@media(max-width:350px){header{left:10px}#languages{right:9px}#dock button{padding-inline:8px}}
+#skystrip{position:fixed;top:var(--p);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px)}
+#lightModes{display:flex;align-items:center;padding:4px;gap:2px;background:var(--bg);border:var(--edge);border-radius:15px;box-shadow:0 4px 16px #091c2a22}
+#lightModes button{font-size:13px;min-height:34px;padding:0 14px;gap:6px}
+#lightModes svg{width:16px;height:16px}
+#conditionsButton{margin:4px auto 0;min-height:27px;font-size:12px;padding:2px 11px;gap:9px;color:#f2fafb;border-radius:12px;background:#0e202fe6;white-space:nowrap;box-shadow:0 2px 8px #16253818}
+#when{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
+#conditions{font-weight:500}#conditionsButton svg{width:13px;height:13px;opacity:.76}
+#conditionsButton:hover{background:#152c37}
+#weatherInfo{color:var(--a);font-weight:600}
+#skystrip[data-mode=sunset] #lightModes [aria-pressed=true]{background:#ffd096}
+#skystrip[data-mode=night] #lightModes [aria-pressed=true]{background:#b4cdfb}
+#skystrip[data-weather=model] #when:before{content:'';display:inline-block;width:6px;height:6px;background:var(--a);margin:0 6px 2px 0;border-radius:50%}
+@media(min-width:861px) and (max-width:1080px){#skystrip{left:58%}#lightModes button{padding-inline:10px}}
+@media(max-width:860px) and (min-height:521px){
+ #skystrip{top:73px}#lightModes button{min-height:36px;padding:0 12px}
+ aside{max-height:calc(100dvh - 255px)}
+ #results{max-height:calc(100dvh - 415px)}
+}
+@media(max-width:480px){#lightModes svg{display:none}#lightModes button{padding-inline:clamp(8px,3vw,13px)}#conditionsButton{font-size:11px}}
+@media(max-height:520px){
+ #skystrip{top:10px;left:10px;transform:none}
+ #lightModes button{padding:0 10px;min-height:32px;font-size:12px}
+ #lightModes svg{display:none}#conditionsButton{margin-left:0;font-size:11px}
+ body:has(aside:not([hidden])) #skystrip{left:auto;right:9px;top:61px}
+ body:has(aside:not([hidden])) #conditionsButton{margin-right:0;margin-left:auto}
+}
+@media(max-height:520px) and (max-width:530px){body:has(aside:not([hidden])) #skystrip{display:none}#lightModes button{padding:0 7px}}
+@media(max-width:370px) and (max-height:520px){#skystrip{top:64px}#controls{flex-direction:column;right:8px}#controls button{min-height:30px}}
+
+#motion{gap:6px}#motion svg{width:18px;color:var(--a)}#motion[aria-pressed=true] svg{color:inherit}
+#rides{display:grid;gap:3px;margin:6px 0 15px}
+#rides button{justify-content:space-between;text-align:left;background:#ffffff0b;min-height:39px;font-size:14px;padding:7px 10px}
+#rides button:hover{background:#ffffff20}
+#rides button:after{content:'›';font-size:20px;line-height:1;color:var(--a)}
+#layers{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+#layers button{min-height:34px;padding:3px 9px;border:1px solid #ffffff37;font-size:13px}
+#motionBox small,#watch small{font-size:11px;letter-spacing:.1em;color:var(--a);text-transform:uppercase}
+#motionBox .pause{margin-top:12px;width:100%;background:#ffffff16}
+#motionBox p{font-size:13px;color:#c3d6df;margin:0 0 14px}
+#watch{position:absolute;bottom:max(28px,var(--b));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;max-width:calc(100vw - 24px);width:max-content;font-size:14px}
+#watch button{background:#ffffff12;min-width:42px}
+#watch .pause{background:var(--a);color:#082e38;margin-left:10px}
+#trackname{display:block;font-weight:600;line-height:1.28}
+body:has(#watch:not([hidden])) #dock{display:none}
+@media(max-width:1100px){footer{bottom:4px}#dock{bottom:25px}aside{bottom:90px}}
+@media(max-width:715px){#dock [data-go="island"]{display:none}}
+@media(max-width:610px){#dock [data-go="red"]{display:none}#motion svg{display:none}#watch{font-size:13px;padding-left:11px}#watch .pause{margin-left:2px}body:has(#watch:not([hidden])) #controls{bottom:115px}}
+@media(max-width:490px){#dock [data-go="park"]{display:none}}
+@media(max-width:385px){#dock [data-go="kuban"]{display:none}}
+@media(max-height:520px){aside{bottom:auto}#dock{bottom:19px}#dock .jump{display:none}#watch{bottom:19px}body:has(aside:not([hidden])) #motion svg{display:none}}
+@media(max-height:520px){body:has(#watch:not([hidden])) #controls{display:none}}
+@media(min-height:521px) and (max-height:620px) and (max-width:610px){body:has(#watch:not([hidden])) #controls{display:none}}
+
+#placeTabs,#modelTools{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px}
+#placeTabs button{flex:1;min-height:36px;padding:0 6px;border:1px solid #ffffff26}
+#modelTools{justify-content:space-between}
+#modelTools a{color:var(--a);text-decoration:none;padding:8px 0}
+#modelTools button{color:var(--a);min-height:35px;background:#a0ddff13}
+aside:has(#modelTools:not([hidden])) #return{display:none}
+@media(max-height:520px){#placeTabs button{font-size:12px;padding:0 2px}#modelTools{flex-wrap:wrap}}
+@media(max-width:610px){aside:has(#modelTools:not([hidden])){max-height:min(34dvh,230px)}#modelTools{margin-top:5px}}
+#modelTools a::after{content:'';display:inline-block;width:11px;height:11px;margin-left:6px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14L14 2M4 2h10v10' stroke='%239de9d9' stroke-width='2' fill='none'/%3E%3C/svg%3E")}
+@media(max-height:520px){body:has(#modelTools:not([hidden])) #skystrip{display:none}aside:has(#modelTools:not([hidden])){max-height:calc(100dvh - 18px)}}
+@media(min-height:521px) and (max-width:610px){aside:has(#modelTools:not([hidden])){padding:12px 15px}#modelTools{margin-top:4px}aside:has(#modelTools:not([hidden])) #story{font-size:13px;line-height:1.4}}
+
+#tour svg{width:19px;color:var(--a)}
+body.touring #dock{display:none}body.touring footer{bottom:4px}
+#trip{--pad:18px;left:var(--p);bottom:max(31px,var(--b));width:368px;display:flex;flex-direction:column;isolation:isolate;touch-action:pan-y;overflow:hidden;padding:0 var(--pad) 14px;max-height:calc(100dvh - 151px)}
+#tourHead,#tourKeys{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-shrink:0}
+#tourTitle{color:var(--a);font-size:13px;font-weight:600;letter-spacing:.02em}
+#tourClose{margin-right:0;width:40px;padding:0}
+#tourBar{background:#ffffff24;height:3px;flex:none;border-radius:4px;overflow:hidden}
+#tourFill{background:var(--a);height:100%;transform-origin:left center}
+#tripTitle{padding:0;margin:13px 0 6px;font-size:23px}
+#tripText{line-height:1.47;font-size:15px}
+#tripBody{touch-action:pan-y;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;padding-bottom:3px}
+#tourKeys{margin-top:11px}
+#tourKeys button{background:#ffffff10;min-width:40px;padding:0 6px;font-size:14px}
+#tourKeys button:hover{background:#ffffff24}
+#tourKeys #tourMenu{font-size:12px;padding:0 9px;margin-right:auto;font-variant-numeric:tabular-nums;gap:6px}
+#tourMenu svg{width:17px}
+#tourKeys #tourPlay{background:var(--a);color:#082e38;gap:5px;width:126px}
+#tourPlay svg{width:15px;fill:currentColor;stroke:none}
+#tourPlay[data-playing=true] .playIcon,#tourPlay[data-playing=false] .pauseIcon{display:none}
+#tripList{position:absolute;inset:43px 0 63px;background:#102633;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px 10px 9px}
+#tripList button{width:100%;text-align:left;justify-content:flex-start;font-size:14px;font-weight:500;gap:12px;min-height:38px;line-height:1.23;padding-block:6px}
+#tripList span{font-size:11px;font-variant-numeric:tabular-nums;color:var(--a)}
+#tripList [aria-current=true]{background:#9de9d920;color:var(--a)}
+@media(max-width:850px){#dock [data-go="island"]{display:none}}
+@media(max-width:706px){#dock [data-go="red"]{display:none}}
+@media(max-width:610px){#dock [data-go="park"],#tour svg{display:none}#dock #tour,#dock #motion{font-size:13px;padding:0 8px}#dock #search{padding:0 8px}}
+@media(max-width:480px){#dock [data-go="kuban"],#dock #search svg{display:none}}
+@media(max-width:365px){#dock #tour,#dock #motion,#dock #search{padding:0 6px;font-size:12px}#dock #info{padding-inline:6px}}
+@media(max-width:860px) and (min-height:521px) and (max-aspect-ratio:28/25){
+ body.touring #controls{display:none}
+ #trip{bottom:max(24px,env(safe-area-inset-bottom));width:min(440px,100% - 20px);left:50%;transform:translateX(-50%);--pad:14px;max-height:min(41dvh,278px);padding-bottom:10px}
+ #tripTitle{font-size:20px;margin-top:8px}#tripText{font-size:14px;line-height:1.35}
+ #tourKeys{margin-top:6px}#tripList{bottom:57px}
+}
+@media(min-height:521px) and (max-width:860px) and (min-aspect-ratio:28/25){#trip{width:43vw;--pad:12px}body.touring #controls{display:none}}
+@media(max-height:520px){
+ body.touring #skystrip,body.touring #controls{display:none}
+ body.touring footer{left:auto;right:9px;bottom:4px;font-size:10px}
+ #trip{left:10px;bottom:10px;width:min(350px,48vw);max-height:calc(100dvh - 20px);--pad:11px;padding-bottom:10px}
+ #tripTitle{font-size:18px;margin:9px 0 6px}#tripText{font-size:13px;line-height:1.34}
+ #tourKeys{margin-top:6px}#tripList{bottom:57px}#tourTitle{font-size:12px}
+ body:has(aside:not([hidden])) #dock #tour{display:none}
+}
+@media(max-width:366px),(max-height:520px) and (max-width:710px),(min-height:521px) and (max-width:810px) and (min-aspect-ratio:28/25){
+ #tourKeys button{min-width:36px;font-size:13px;padding:0}
+ #tourKeys #tourPlay{width:108px}#tourKeys #tourMenu{padding-inline:6px;font-size:11px;gap:3px}
+ #tourPlay svg{display:none}
+}
+@media(max-height:520px) and (max-width:540px){#tourPlay span,#counter{display:none}#tourKeys #tourPlay{width:25%}#tourPlay svg{display:block}}
+</style><link rel="preload" href="./data/d6f8c38fcd938e52.bin" as="fetch" crossorigin><link rel="icon" href="./skyline.svg"></head>
+<body>
+<div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 39H79M10 39L7 24Q7 19 29 19T51 24L48 39M7 24C7 30 51 30 51 24M15 28L17 39M24 29L25 39M34 29L33 39M43 28L41 39M56 39L60 15H69L74 39M57 15H72V10H57ZM60 10V6H69V10M64.5 6V2M59 19L72 34M70 19L57 34M6 48Q15 43 23 48T40 48T57 48T75 48"/></svg>
+<div><h1 data-i="title"></h1><a class="brand" data-i="world" href="https://world.pja.fyi/" target="_blank" rel="noopener"></a></div></header>
+<section id="skystrip" data-label="illumination">
+<div id="lightModes" role="group" data-label="illumination">
+<button data-light="now" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span data-i="now"></span></button>
+<button data-light="day" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><span data-i="day"></span></button>
+<button data-light="sunset" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 21h12M6 15a6 6 0 0 1 12 0M12 3v3M4 8l2 2m12 0 2-2"/></svg><span data-i="sunset"></span></button>
+<button data-light="night" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z"/></svg><span data-i="night"></span></button>
+</div>
+<button id="conditionsButton" aria-haspopup="dialog"><time id="when"></time><span id="conditions"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>
+<div id="languages" class="glass" role="group" data-label="language"><button lang="ru" aria-label="Русский" id="ru">RU</button><button lang="en" aria-label="English" id="en">EN</button></div>
+
+<div class="glass drawer" id="controls">
+<button id="north" data-label="north"><svg viewBox="0 0 24 24"><path d="M12 2l6 19-6-4-6 4Z"/><path d="M12 2v15l-6 4Z" fill="currentColor"/></svg></button>
+<button id="plus" data-label="plus"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+<button id="minus" data-label="minus"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+<button id="home" data-label="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+<button id="labels" data-label="labels" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 8V5h14v3M12 5v14m-4 0h8"/></svg></button>
+</div>
+<div class="glass feedbox" id="dock">
+<button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span data-i="places"></span></button>
+
+<button id="tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm14 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h9"/></svg><span data-i="tour"></span></button>
+<button id="motion"><svg viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg><span data-i="motion"></span></button>
+<button class="jump" data-go="kuban"  data-i="kuban"></button>
+<button class="jump" data-go="red" data-i="red"></button>
+<button class="jump" data-go="park" data-i="park"></button>
+<button class="jump" data-go="island" data-i="island"></button>
+<button id="info" data-label="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span data-i="about"></span></button></div>
+
+<div class="glass feedbox" id="watch" hidden><div><small data-i="sim"></small><span id="trackname"></span></div><button class="pause"></button><button id="unfollow" data-label="unfollow"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<section class="glass" id="trip" aria-labelledby="tripTitle" hidden>
+ <div id="tourHead"><div id="tourTitle"></div><button id="tourClose" data-label="exitTour"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+ <div id="tourBar"><div id="tourFill"></div></div>
+ <div id="tripBody" aria-live="polite" aria-atomic="true"><h2 id="tripTitle"></h2><p id="tripText"></p></div>
+ <div id="tourKeys">
+  <button id="tourMenu" data-label="stopList" aria-expanded="false" aria-controls="tripList"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="counter"></span></button>
+  <button id="tourPrev" data-label="prevStop"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="tourPlay"><svg viewBox="0 0 24 24"><path class="pauseIcon" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="playIcon" d="M6 3v18l15-9Z"/></svg><span></span></button>
+  <button id="tourNext" data-label="nextStop"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+ <div id="tripList" data-label="stopList" hidden></div>
+</section>
+<footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm"></a></footer>
+<aside class="glass panel" hidden aria-labelledby="name">
+<button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<div id="kind"></div><h2 id="name"></h2><p id="story" aria-live="polite"></p>
+<div id="modelTools" hidden><a data-i="photo" target="_blank" rel="noopener noreferrer"></a><button id="nextSite" data-i="nextSite"></button></div>
+<div id="lookup"  hidden><input type="search" data-label="find" autocomplete="off"><div id="placeTabs"><button id="anyPlace" data-i="anyPlace"></button><button id="arch" data-i="arch"></button></div><div id="results"></div></div>
+<section id="motionBox" hidden><p data-i="fiction"></p><small data-i="follow"></small><div id="rides"></div><small data-i="layers"></small><div id="layers"></div><button class="pause"></button></section>
+<button id="return"  data-i="all"></button></aside>
+<dialog aria-labelledby="info-title"><button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<small>Living City</small><h2 id="info-title" data-i="about"></h2>
+<p id="weatherInfo"></p><p id="forecast"></p>
+<p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+<p data-i="controls"></p><p data-i="guideInfo"></p><p data-i="fiction"></p><p data-i="motionInfo"></p><p data-i="scope"></p><p data-i="accuracy"></p>
+<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm"></a> · ODbL · <a href="https://download.geofabrik.de/russia/south-fed-district.html" target="_blank" rel="noopener">Geofabrik</a><br>
+<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles · Mapzen / AWS</a> · SRTM · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">USGS, NASA</a><br>
+<a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener" data-i="built"></a> · <a href="https://github.com/wolfiejustfine/living-city" data-i="source" target="_blank" rel="noopener"></a><br>
+<a href="https://world.pja.fyi/" target="_blank" rel="noopener" data-i="world"></a> · <a href="https://github.com/wolfiejustfine" target="_blank" rel="noopener" data-i="author"></a></p>
+<details><summary data-i="licenses"></summary><pre>MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details>
+</dialog>
+<div id="boot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 39H79M10 39L7 24Q7 19 29 19T51 24L48 39M7 24C7 30 51 30 51 24M15 28L17 39M24 29L25 39M34 29L33 39M43 28L41 39M56 39L60 15H69L74 39M57 15H72V10H57ZM60 10V6H69V10M64.5 6V2M59 19L72 34M70 19L57 34M6 48Q15 43 23 48T40 48T57 48T75 48"/></svg>
+<h2 data-i="title"></h2><p role="status"></p><button class="primary" id="retry" hidden onclick="location.reload()"></button></div>
+<script>
+window.bootFailure=()=>{const en=document.documentElement.lang==='en';document.querySelector('#boot p').textContent=en?'Unable to load the map. Check your connection and WebGL 2 support.':'Карта не загрузилась. Проверьте соединение и поддержку WebGL 2.';const b=document.querySelector('#retry');b.textContent=en?'Try again':'Повторить';b.hidden=false};
+document.querySelector('#boot h2').textContent=document.documentElement.lang==='en'?'Living Krasnodar':'Живой Краснодар';
+</script>
+<script type="module" src="./map-0b4bafcb193999ec.js" onerror="window.bootFailure()"></script>
+</body></html>
+
