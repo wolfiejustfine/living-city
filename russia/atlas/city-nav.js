@@ -324,6 +324,14 @@ function windowList(box,pitch,create,bind){
 // Isolated UI so page-wide button/dialog selectors cannot bind to our controls.
 const loader=document.currentScript, id=loader.dataset.city;
 const atlasBase=new URL('./',loader.src), siteBase=new URL('../',atlasBase);
+// Only retire the city canvas on definitive disposal. History snapshots keep their context.
+addEventListener('pagehide',e=>{
+ if(e.persisted)return;
+ for(const c of document.querySelectorAll('canvas')){
+  if(c.id==='city'&&document.querySelector('#boot[hidden]'))c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+  c.width=c.height=1
+ }
+});
 let transit=takeView();
 try{
  if(!transit)transit=window.navigation?.currentEntry?.getState()?.lc7||history.state?.lc7||'';
@@ -488,6 +496,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(city)translate();
  // A saved registry keeps the menu usable during network failures.
  fetch(new URL('cities.json',atlasBase),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(raw=>{
+  if(raw&&JSON.stringify(raw)===JSON.stringify(catalog))return;
   const updated=register(raw,center);
   const current=updated.find(c=>c.id===id);
   if(current){cities=updated;city=current;host.hidden=false;document.body.classList.add('lc-ready');translate()}
