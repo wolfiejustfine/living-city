@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta name="lc-static" content="14.2"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="lc-static" content="15"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070f1c"><title>Живые города · 3D-атлас России</title>
 <meta name="description" content="Интерактивная карта России с рельефом, поиском по городам и трёхмерными экскурсиями.">
 <style>
@@ -429,6 +429,7 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
 <div class="flex"><button id="sunbutton" class="glass" aria-controls="sunpanel" aria-expanded="false" data-tip="lighting"><svg viewBox="0 0 24 24"><use href="#s-day"/></svg><span id="moment"></span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><button id="layers" class="glass round" data-tip="layers" aria-controls="layerpanel" aria-expanded="false"><svg viewBox="0 0 24 24"><use href="#layers-icon"/></svg></button><div class="glass pill flex"><button lang="ru">RU</button><button lang="en">EN</button></div><button id="info" class="glass round" data-tip="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.5"/></svg></button></div></header>
 <nav class="flex glass"><label id="pickerBox"><svg viewBox="0 0 24 24"><use href="#border-icon"/></svg><span></span><select id="regionPick"></select></label><i></i><button id="browse" aria-controls="list" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3" stroke-width="2.2"/></svg><span data-t="places"></span><span id="count"></span></button><i></i><button id="play" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#tri"/></svg><span></span></button></nav>
 <div class="tools"><button id="home" class="round glass" data-tip="home"><svg id="north" viewBox="0 0 32 32"><path fill="#ffce81" d="M16 1 23 19 16 16 9 19Z"/><path fill="#91a9bc" d="M16 30 10 21 16 18 22 21Z"/></svg></button><div class="zoom glass"><button id="plus" data-tip="plus"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><i></i><button id="minus" data-tip="minus"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button></div></div>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="position:fixed;left:5px;bottom:max(2px,env(safe-area-inset-bottom));font-size:10px;line-height:13px;border-radius:4px;padding:0 4px;color:#e3f3ff;background:#061b29de;z-index:3">© OpenStreetMap</a>
 <footer><button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg><span data-t="controls"></span></button><p><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a></p></footer>
 <div id="meteoCredit"><button id="wxStatus" data-tip="weatherTip"><svg viewBox="0 0 24 24"><use href="#cloud-icon"/></svg><span></span></button><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
 <section id="layerpanel" class="drawer" hidden>
@@ -485,7 +486,7 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
 <dialog id="about"><button class="close" data-tip="close"><svg viewBox="0 0 24 24"><use href="#cross"/></svg></button><h2 data-t="about"></h2><p data-t="intro"></p>
 <h3 data-t="controls"></h3><p data-t="guide"></p>
 <h3 data-t="lighting"></h3><p data-t="explanation"></p>
-<small><a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA Earth Observatory · Black Marble 2016</a> · <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA GML</a></small>
+<small><a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA Earth Observatory · Black Marble 2016 · Joshua Stevens · Suomi NPP VIIRS · Miguel Román, NASA GSFC</a> · <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA GML</a></small>
 <h3 data-t="layers"></h3><p data-t="weatherInfo"></p>
 <small><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · NOAA GFS · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br><span class="credit-ru">Статическая версия без сетевых обновлений. </span><span class="credit-en">Static build without live updates. </span><span id="aboutWeather"></span></small>
 <p data-t="regionalInfo"></p>
@@ -1390,11 +1391,10 @@ function makeLayer(W,H){
  // Limit temporary RGBA readback to a band. The source and final resolutions are unchanged.
  for(let y=0;y<H;y+=128){
   const raw=ctx.getImageData(0,y,W,Math.min(128,H-y)).data;
-  for(let i=0,j=y*W;i<raw.length;i+=4)lights[j++]=raw[i]
+  for(let i=0,j=y*W;i<raw.length;i+=4)lights[j++]=raw[i];
+  if(raw.buffer.transfer)raw.buffer.transfer(0)
  }
- ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);
- const source=ctx.getImageData(0,0,W,H),out=ctx.createImageData(W,Math.min(96,H));
- return {W,H,canvas,ctx,source:source.data,lights,out}
+ return {W,H,canvas,ctx,lights}
 }
 let mainLayer,lowLayer,activeLayer;
 const sky=document.createElement('canvas'),skyCtx=sky.getContext('2d'),glow=document.createElement('canvas'),glowCtx=glow.getContext('2d');
@@ -1431,9 +1431,14 @@ function atmosphere(s,cb){
 function relight(ms,fast){
  lastPaint=Math.floor(ms/60000);coarse=fast;
  const layer=activeLayer=fast?(lowLayer??=makeLayer(820,460)):mainLayer;
- const {W,H,lights,source,out,ctx,canvas}=layer,bytes=out.data,step=W/205;
+ const {W,H,lights,ctx,canvas}=layer,step=W/205;
+ // Repaint from the decoded image once per light change. No retained full RGBA copy.
+ ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);
  updateField(sunAt(ms));
+ const rows=96;
+ let out,bytes;
  for(let y=0;y<H;y++){
+  if(y%rows===0){out=ctx.getImageData(0,y,W,Math.min(rows,H-y));bytes=out.data}
   const yy=(y+.5)/step,iy=yy|0,f=yy-iy;
   for(let block=0;block<205;block++){
    const k=iy*206+block;
@@ -1441,18 +1446,18 @@ function relight(ms,fast){
    const b=bump[k]*(1-f)+bump[k+206]*f,db=(bump[k+1]*(1-f)+bump[k+207]*f-b)/step;
    let index=y*W+block*step;
    for(let j=0;j<step;j++,index++){
-    const p=index*4,o=((y%out.height)*W+block*step+j)*4;
-    if(!source[p+3]){bytes[o]=bytes[o+1]=bytes[o+2]=bytes[o+3]=0;continue}
+    const o=((y%rows)*W+block*step+j)*4,p=o;
+    if(!bytes[p+3]){bytes[o]=bytes[o+1]=bytes[o+2]=bytes[o+3]=0;continue}
     const i=Math.max(0,Math.min(4096,Math.round((a+(j+.5)*da)*2048+2048)))*8;
     const m=1+(b+(j+.5)*db)*lut[i+7],L=lights[index]*lut[i+6]*.85;
-    bytes[o]=source[p]*lut[i]*m+lut[i+3]+L*1.76;
-    bytes[o+1]=source[p+1]*lut[i+1]*m+lut[i+4]+L*(.84+L*.001);
-    bytes[o+2]=source[p+2]*lut[i+2]*m+lut[i+5]+L*(.19+L*.002);
-    bytes[o+3]=source[p+3]
+    bytes[o]=bytes[p]*lut[i]*m+lut[i+3]+L*1.76;
+    bytes[o+1]=bytes[p+1]*lut[i+1]*m+lut[i+4]+L*(.84+L*.001);
+    bytes[o+2]=bytes[p+2]*lut[i+2]*m+lut[i+5]+L*(.19+L*.002);
+
    }
   }
-  if((y+1)%out.height===0||y===H-1){
-   const first=y-y%out.height;
+  if((y+1)%rows===0||y===H-1){
+   const first=y-y%rows;
    ctx.putImageData(out,0,first);
    if(flat){
     const map=maps.find(m=>m.W===W);
@@ -1461,6 +1466,8 @@ function relight(ms,fast){
      for(let j=0,k=first*W;j<(y-first+1)*W;j++,k++)if(map.colors[k])map.colors[k]=pixels[j]|0xff000000
     }
    }
+   // Retire only after the CPU renderer has copied the fully lit band.
+   if(bytes.buffer.transfer)bytes.buffer.transfer(0);
   }
  }
  lightEpoch++;
@@ -1741,7 +1748,7 @@ addEventListener('pagehide',e=>{
  // Release private backing stores even if the old document survives navigation until GC.
  function detach(a){try{a?.buffer?.transfer?.(0)}catch{}}
  for(const layer of [lowLayer,mainLayer]){
-  detach(layer?.source);detach(layer?.lights);detach(layer?.out.data)
+  detach(layer?.lights)
  }
  for(const v of Object.values(cloudSheet||{}))detach(v.data||v);
  for(const m of maps||[]){detach(m.colors);detach(m.z)}
@@ -1750,17 +1757,18 @@ addEventListener('pagehide',e=>{
  request?.abort();wxController?.abort();
  for(const c of pendingPacks.values())c.abort();
  pendingPacks.clear();
- for(const obj of packCache.values()){obj.job=null;obj.image?.close();if(obj.lit)obj.lit.width=1}
+ for(const obj of packCache.values()){obj.job=null;detach(obj.z);obj.image?.close();if(obj.lit)obj.lit.width=1}
  packCache.clear();
  if(renderer){
   for(const item of rot.children){item.geometry.dispose();item.material.map?.dispose();item.material.dispose()}
   fullMesh?.dispose();travelMesh?.dispose();
-  renderer.dispose();renderer.forceContextLoss()
+  renderer.dispose();renderer.forceContextLoss();
+  rot.clear();scene.clear();plane=fullMesh=travelMesh=rot=scene=tilt=surfaceMesh=renderer=null
  }
  for(const c of [mainLayer?.canvas,lowLayer?.canvas,sheet?.canvas,transit,...document.querySelectorAll('canvas')])if(c)c.width=c.height=1;
  mainLayer=lowLayer=activeLayer=maps=buffer=sheet=localSheet=cloudSheet=null;
 });
-function interrupt(){cancelAnimationFrame(prepFrame);if(flight)draw();cancelAnimationFrame(flight);flight=0;delete view.dataset.flying}
+function interrupt(){cancelAnimationFrame(prepFrame);if(flight){for(const c of pendingPacks.values())c.abort();pendingPacks.clear();for(const o of packCache.values())o.job=null}if(flight)draw();cancelAnimationFrame(flight);flight=0;delete view.dataset.flying}
 function move(goal,instant=false){clearTimeout(settleTimer);settling=0;
  interrupt();resetPicking();
  if(reduce.matches||instant){v=goal;draw();if(playing)resumeAuto();else if(active)remember();return}
@@ -2234,6 +2242,8 @@ function stageDestination(goal){
    return
   }
   sheet=buildSheet(keys,bounds,level);regionView=null;hl.hidden=true;
+  // Compute the unchanged target geometry during the flight, before upload.
+  setSheetHeight(goal.k);
   const tex=surfaceMesh.material.map;
   prepFrame=requestAnimationFrame(()=>{
    if(flight&&renderer&&!retired&&epoch===lightEpoch&&surfaceMesh?.material.map===tex)renderer.initTexture(tex)
@@ -2244,6 +2254,12 @@ function stageDestination(goal){
 function matchesSheet(keys,bounds,level){
  return sheet&&sheet.keys===keys.join()&&sheet.epoch===lightEpoch&&sheet.level===level&&
   bounds.every((x,i)=>i<2?x>=sheet.box[i]:x<=sheet.box[i])
+}
+function setSheetHeight(zoom){
+ if(geometryKey===zoom)return;
+ const p=sheet.mesh.attributes.position;
+ for(let i=0;i<p.count;i++)p.setZ(i,topography(p.getX(i),p.getY(i),zoom));
+ p.needsUpdate=true;geometryKey=zoom
 }
 function updateSurface(s){
  if(settling&&!flight)return localSheet;const use=!flight&&!coarse;
@@ -2260,11 +2276,7 @@ function updateSurface(s){
  if(!matchesSheet(keys,bounds,level)){
   sheet=buildSheet(keys,bounds,level);regionView=null;hl.hidden=true
  }
- if(geometryKey!==v.k){
-  const p=sheet.mesh.attributes.position;
-  for(let i=0;i<p.count;i++)p.setZ(i,height(p.getX(i),p.getY(i)));
-  p.needsUpdate=true;geometryKey=v.k
- }
+ setSheetHeight(v.k);
  view.dataset.lod=level===3?'close':'region';return localSheet=sheet
 }
 // Both engines sample the same sheet. CPU rays traverse the height field front to back.
