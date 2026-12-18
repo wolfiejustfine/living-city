@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="lc-static" content="14.1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Живой Хабаровск · Living City</title>
+<script>"use strict";(()=>{var c="living-city.language";function g(n,t,r){for(let e of[n,t])if(e==="ru"||e==="en")return e;for(let e of r){let o=e.toLowerCase().split(/[-_]/)[0];if(o==="ru"||o==="en")return o}return"en"}function a(){let n;try{n=localStorage.getItem(c)}catch{}let t=new URL(location.href).searchParams.get("lang");document.documentElement.lang=g(t,n,navigator.languages||[navigator.language])}a();})();
+</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--glass:#14222bea;--gold:#ffda90;--line:#ffffff2e;--pad:clamp(16px,3vw,44px)}
+body{margin:0;color:#fffbf0;background:#14222b;font:15px/1.45 'Segoe UI',system-ui,sans-serif;overflow:hidden}
+button,input{color:inherit;font:inherit;background:none;border:0}
+button,a{cursor:pointer;touch-action:manipulation}
+button{border-radius:8px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;gap:8px;transition:background .16s}
+button:hover{background:#ffffff1a}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+button:disabled{opacity:.42;cursor:default}
+a{color:inherit;text-underline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.06}
+h1{font-size:clamp(34px,4vw,60px);letter-spacing:-.03em}
+h2{font-size:28px;margin:6px 0 14px}
+[hidden]{display:none!important}
+#map,canvas,.shade,.labels,#boot{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+.shade,.labels{pointer-events:none}
+.shade{background:linear-gradient(#0b172a80,transparent 23%,transparent 71%,#07132187)}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s;white-space:nowrap;line-height:1;color:#fff;text-shadow:0 1px 3px #101e2c,0 0 8px #081923,0 0 2px #081923;font-size:13px;font-weight:500}
+.lb.in:not(.cut){opacity:1}.water{font:italic 24px Georgia,serif;letter-spacing:.24em;color:#e3f7ff}
+.st{font-size:11px}.hood{font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+header,.toolbar,#controls,#bottom,aside,footer{position:fixed}
+header{left:var(--pad);top:var(--pad);pointer-events:none;text-shadow:0 2px 10px #0e1e2b9e}
+small{font-size:11px;letter-spacing:.16em;font-weight:650;text-transform:uppercase;color:var(--gold)}
+header small{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header small:after{content:'';height:1px;width:62px;background:var(--gold)}
+.glass,dialog{background:var(--glass);color:inherit;box-shadow:0 6px 24px #0a16232b;border:1px solid #fff2;border-radius:14px;backdrop-filter:blur(16px)}
+.toolbar{top:var(--pad);right:var(--pad);padding:4px;display:flex;align-items:center;gap:2px}
+.toolbar button{padding:0 13px;font-size:14px}
+.toolbar button[aria-pressed=true],.accent{color:#1b2832;background:var(--gold);font-weight:600}
+.accent:hover{background:#ffe5b6}
+#controls{right:var(--pad);bottom:54px;padding:3px;display:grid}
+#controls button{padding:0;width:42px;font-size:24px}
+#controls button+button{border-top:1px solid var(--line);border-radius:0}
+#bottom{left:var(--pad);bottom:54px;display:flex;padding:5px;gap:5px}
+#bottom button{font-weight:550}
+footer{bottom:14px;left:var(--pad);right:var(--pad);text-shadow:0 1px 5px #0c202a;display:flex;align-items:center;justify-content:space-between;font-size:12px}
+footer span{padding:3px 7px;background:#14222bb3;border-radius:5px}
+footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+aside{left:var(--pad);bottom:122px;padding:20px;width:min(380px,calc(100% - 2 * var(--pad)));max-height:calc(100dvh - 230px);overflow:auto;scrollbar-width:thin}
+.close{float:right;min-height:34px;width:34px;padding:0;margin:-6px -6px 2px 6px;font-size:22px}
+#results{display:grid;max-height:35vh;overflow:auto;scrollbar-width:thin}
+#results button{justify-content:flex-start;text-align:left;font-size:14px;padding:8px;border-bottom:1px solid #fff1}
+#results em{font-size:11px;font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums;margin-right:5px}
+input{width:100%;border:1px solid var(--line);padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:16px}
+#story{color:#eef2f4;line-height:1.5}#source{color:var(--gold);font-size:13px;display:inline-block;margin-top:12px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+nav button{padding:0 10px}
+dialog{max-width:min(500px,92vw);max-height:80vh;padding:24px}
+dialog::backdrop{background:#06152394}dialog p{margin:12px 0}
+dialog .author{white-space:nowrap;display:inline-block;padding-block:5px;margin-block:-5px;text-underline-offset:3px}
+dialog .author:hover,dialog .author:focus-visible{color:#fff}
+dialog pre{font:12px/1.5 monospace;white-space:pre-wrap}
+#boot{background:radial-gradient(ellipse at 50% 70%,#273947,#111c24);display:grid;place-content:center;text-align:center;z-index:5;pointer-events:none}
+#boot svg{width:min(540px,80vw);height:auto;color:var(--gold);margin-bottom:20px}
+.ghost{stroke:#fff2}.ink{stroke-dasharray:1;animation:draw 3s ease both}.sea{stroke:#81b8ca}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#boot p{margin:12px 0;font-size:14px;color:#dfebec}
+@media(max-width:700px){
+ header{top:20px}.toolbar{top:20px}.toolbar button{font-size:0;gap:0;padding:0 10px}
+ header small{font-size:10px}header small:after{width:28px}
+ #bottom{bottom:49px;gap:1px}#bottom button{padding:0 10px;font-size:14px}
+ #controls{bottom:49px}#controls button{width:36px}
+ footer{bottom:10px;font-size:10px}#help{display:none}
+ aside{bottom:116px;max-height:calc(100dvh - 215px);width:calc(100vw - 2 * var(--pad) - 52px);padding:16px;font-size:14px}
+ h2{font-size:24px}
+}
+@media(max-width:390px){.toolbar button{padding:0 7px}h1{font-size:29px}#bottom button{padding:0 7px}#bottom button:not(#info) svg{display:none}aside{width:calc(100vw - 2 * var(--pad))}body:has(aside:not([hidden])) #controls{display:none}}
+@media(max-width:700px){
+ #bottom button{padding:0 10px}
+ #bottom button:not(#info) svg{display:none}
+ aside{width:calc(100vw - 2 * var(--pad));max-height:45dvh}
+ body:has(aside:not([hidden])) #controls{display:none}
+ #story{max-height:18dvh;overflow:auto}
+ #results{max-height:22dvh}
+}
+@media(max-height:520px){header small{display:none}aside{bottom:80px;max-height:calc(100dvh - 100px)}#bottom,#controls{bottom:31px}footer{bottom:1px;font-size:10px}#help{display:none}}
+@media(prefers-reduced-motion:reduce){.ink{animation:none}}
+#motion div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:12px 0 10px}
+#motion [data-layer]{padding:0 3px;gap:4px;min-height:37px}
+aside:has(#motion:not([hidden])){max-height:calc(100dvh - 262px)}
+@media(max-width:700px){aside:has(#motion:not([hidden])){max-height:calc(100dvh - 244px)}}
+@media(max-height:550px){aside:has(#motion:not([hidden])){max-height:calc(100dvh - 105px)}}
+#motion button{font-size:14px}
+#motion [data-layer]{flex:1;background:#ffffff10}
+#motion [aria-pressed=true]{color:var(--gold);background:#ffdc931a}
+#motion [aria-pressed=true]:before{content:'✓'}
+#motion [data-view]{width:100%;justify-content:space-between;text-align:left;border-top:1px solid #fff2;padding:10px 4px}
+#motion [data-view]:after{content:'→';color:var(--gold)}
+@media(max-width:550px){#bottom button:not(#info) svg{display:none}#bottom button{padding:0 6px;font-size:13px}}
+@media(max-width:365px){#bottom button{font-size:12px;padding:0 4px}#controls{bottom:109px}}
+#riverPanel{margin-top:12px}
+#riverPanel button{display:flex;width:100%;text-align:left;justify-content:space-between;font-size:15px;padding:12px 3px;border-top:1px solid var(--line);border-radius:0}
+#riverPanel small{font-size:10px;letter-spacing:.08em;text-align:right}
+#riverPanel #boats{font-size:14px;justify-content:center;padding:9px 5px;background:#ffffff0d;border-radius:8px;margin-top:8px}
+#boats:after{content:'Выкл.'}
+#boats[aria-pressed=true]:after{content:'Вкл.';color:var(--gold)}
+#riverBadge{position:fixed;left:var(--pad);bottom:120px;font-size:13px;padding:0 12px;gap:12px;min-height:36px}
+#riverBadge{max-width:calc(100vw - 2 * var(--pad) - 48px);text-align:left}
+#riverBadge b{color:var(--gold);font-size:18px;font-weight:400}
+body:has(aside:not([hidden]),#feed:not([hidden])) #riverBadge{display:none}
+#amur svg{color:#8edadd}
+@media(max-width:700px){#bottom button{padding:0 7px;font-size:13px}#controls{bottom:111px}#riverBadge{bottom:110px}}
+@media(max-width:420px){#bottom button{padding:0 5px;font-size:12px}#riverPanel button{font-size:14px}}
+@media(max-width:355px){#bottom button{padding:0 3px;font-size:11px}#bottom #info svg{width:17px}#riverBadge{font-size:12px;gap:6px;padding:0 8px}}
+@media(max-height:520px){#riverBadge{bottom:94px}}
+html[lang=ru] #boot [lang=en],html[lang=en] #boot [lang=ru]{display:none}
+#boot{text-align:center;padding:16px}
+#boot svg{margin-inline:auto}
+#languages{position:fixed;right:var(--pad);top:calc(var(--pad) + 60px);padding:3px;display:flex;gap:2px;border-radius:11px}
+#languages button{min-height:32px;min-width:36px;font:600 12px system-ui;letter-spacing:.04em;padding:0 6px;border-radius:8px}
+#languages button[aria-pressed=true]{background:var(--gold);color:#152635}
+html[lang=en] #boats:after{content:'Off'}
+html[lang=en] #boats[aria-pressed=true]:after{content:'On'}
+@media(min-width:701px) and (max-width:970px){
+ header h1{font-size:clamp(29px,3.8vw,36px)}header small{font-size:10px}
+ .toolbar button{padding-inline:9px}
+}
+@media(max-width:700px){
+ #languages{top:86px}
+ header small{font-size:9px;letter-spacing:.1em;margin-bottom:4px}
+ header small:after{display:none}
+ header h1 span{display:none}
+ header h1{font-size:clamp(23px,6.65vw,32px)}
+}
+@media(max-width:440px){
+ #languages{top:78px}
+ #languages button{min-width:32px}
+ header small{font-size:8px}
+}
+@media(max-width:365px){
+ header small{letter-spacing:.04em}
+ #languages{right:12px}
+ #languages button{min-width:29px}
+ #riverPanel button small{font-size:9px}
+}
+@media(max-height:550px){
+ #languages{top:max(80px,calc(var(--pad) + 60px))}
+ body:has(#feed:not([hidden])) #languages{visibility:hidden}
+}
+@media(max-height:420px){#languages{top:auto;bottom:94px;right:calc(var(--pad) + 54px)}body:has(aside:not([hidden])) #languages{visibility:hidden}}
+header .world{display:inline-block;pointer-events:auto;font:600 11px/1.5 system-ui;color:var(--gold);text-decoration:none;letter-spacing:.04em}
+.world:hover{text-decoration:underline}
+#progress{height:3px;border-radius:4px;margin:0 36px 12px 0;background:linear-gradient(to right,var(--gold) var(--done),var(--line) var(--done))}
+#results button{min-height:44px}
+#results button:hover,#results button:focus-visible{background:#ffda9019}
+#results em{min-width:2ch}
+#name{overflow-wrap:anywhere}
+@media(max-width:700px){
+ header .world{font-size:10px}
+ aside:has(#progress:not([hidden])){max-height:36dvh;padding:13px 15px}
+ #progress{margin-bottom:6px}
+ aside:has(#progress:not([hidden])) h2{font-size:20px;margin:4px 26px 4px 0}
+ aside:has(#progress:not([hidden])) #story{font-size:13px;margin:6px 0}
+ aside:has(#progress:not([hidden])) #source{margin:0}
+ nav{margin-top:8px}
+}
+@media(max-height:520px){header .world{display:none}aside:has(#progress:not([hidden])){max-height:55dvh}}
+.stages{display:flex;width:min(195px,60vw);margin:25px auto 0;gap:6px}
+.stages i{height:3px;flex:1;background:#ffffff20;border-radius:4px;transition:background .3s}
+.stages i:first-child,#boot[data-phase] i:nth-child(2),#boot[data-phase=blocks] i:last-child{background:var(--gold)}
+#boot{pointer-events:auto}
+#retry{justify-self:center}
+#boot:has(#retry:not([hidden])) .stages{display:none}
+.jump{display:flex;align-items:center;justify-content:center;position:relative;gap:6px;color:var(--gold);font-size:14px;min-height:44px;padding:0 6px;border-radius:8px}
+.jump:hover{background:#ffffff12}
+.jump:focus-within{outline:2px solid var(--gold)}
+.jump svg{width:17px}
+.jump select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#progress{margin-right:41px}
+aside:has(#progress:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
+aside:has(#progress:not([hidden]))>*{flex:none}
+aside:has(#progress:not([hidden])) .close{position:absolute;top:10px;right:10px;min-height:40px;width:40px;margin:0}
+aside:has(#progress:not([hidden])) h2{margin-right:26px}
+aside:has(#progress:not([hidden])) #story{flex:0 1 auto;min-height:32px;overflow:auto;overscroll-behavior:contain}
+#source{align-self:flex-start;line-height:1.75}
+nav button{min-height:44px;white-space:nowrap}
+@media(min-width:701px) and (max-width:950px){#help{display:none}}
+@media(max-width:700px){
+ :root{--pad:clamp(10px,3.8vw,20px)}
+ #bottom{right:var(--pad);display:grid;grid-template-columns:1fr 1.28fr 1.22fr .8fr .58fr;gap:2px;padding:4px}
+ #bottom button{min-width:0;padding:0;min-height:45px;font-size:clamp(11px,3.22vw,14px)}
+ #bottom #info svg{width:20px;height:20px}
+ #controls button{width:39px}
+ aside:has(#progress:not([hidden])){max-height:min(calc(100dvh - 240px),max(252px,36dvh))}
+ aside:has(#progress:not([hidden])) h2{font-size:clamp(17px,5vw,22px);margin-bottom:2px}
+ aside:has(#progress:not([hidden])) nav{margin-top:5px;padding-top:6px}
+ nav button{padding:0 8px}
+ #story{scrollbar-width:thin}
+ #bottom,footer,#controls,aside,#riverBadge{translate:0 calc(-1 * env(safe-area-inset-bottom,0px))}
+ header,.toolbar,#languages,#pulse,#feed{translate:0 max(0px,calc(env(safe-area-inset-top,0px) - 12px))}
+}
+@media(max-width:385px){
+ .jump,.jump span{font-size:12px}
+ .jump{gap:4px;padding:0 4px}
+ nav button{padding:0 6px;font-size:13px}
+}
+@media(max-width:345px){
+ .jump svg{display:none}
+ #bottom{gap:0;grid-template-columns:.94fr 1.27fr 1.2fr .72fr .5fr}
+}
+@media(max-height:650px) and (orientation:portrait){
+ aside:has(#progress:not([hidden])){padding:10px 12px;max-height:40dvh}
+ aside:has(#progress:not([hidden])) #story{margin:2px 0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body:has(#progress:not([hidden])) #pulse,body:has(#progress:not([hidden])) #languages{display:none}
+ aside:has(#progress:not([hidden])){width:min(360px,55vw);bottom:94px;max-height:calc(100dvh - 114px);padding:11px 14px}
+ body:has(#progress:not([hidden])) header{visibility:hidden}
+ aside:has(#progress:not([hidden])) #story{max-height:none;font-size:13px;line-height:1.35;margin:5px 0}
+ aside:has(#progress:not([hidden])) h2{font-size:19px;margin:3px 20px 2px 0}
+ aside:has(#progress:not([hidden])) nav{margin-top:4px;padding-top:4px}
+ #progress{margin-bottom:5px}
+ nav button,.jump{padding:0 6px;font-size:13px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ aside:has(#progress:not([hidden])){bottom:93px;max-height:calc(100dvh - 99px)}
+ #progress{display:none}
+}
+#pulse{position:fixed;left:var(--pad);top:calc(var(--pad) + clamp(34px,4vw,60px) + 35px);gap:10px;padding:0 13px;font-size:14px;min-height:40px;font-variant-numeric:tabular-nums}
+#pulse time{font-weight:600}#pulse i,.now-icon{width:8px;height:8px;border-radius:100%;background:#a6bbc5}
+#pulse.online i{background:#80e3bb;box-shadow:0 0 0 4px #80e3bb20}
+#pulse span{border-left:1px solid #fff3;padding-left:10px}
+#pulse b{color:var(--gold);font-size:18px}
+#pulse[aria-expanded=true] b{transform:rotate(180deg)}
+#feed{position:fixed;left:var(--pad);top:calc(var(--pad) + clamp(34px,4vw,60px) + 82px);padding:16px 18px;width:min(357px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - 2 * var(--pad) - 242px);overflow:auto;scrollbar-width:thin;font-size:14px}
+#feed h2{font-size:24px;margin:0 0 10px}
+#feed article{border-top:1px solid var(--line);padding:11px 0}
+#feed strong{font-size:15px;display:block;font-weight:600}
+#feed p,#feed .stamp{color:#d7e3ed;margin:3px 0}
+#feed .stamp{font-size:13px;font-variant-numeric:tabular-nums}
+#feed a,#transit a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+#feed .move{font-size:14px;padding:7px 10px;justify-content:space-between;margin-top:5px;width:100%;min-height:38px;background:#ffffff10;text-align:left}
+#feed .move:hover{background:#fff2}
+#feed .airlink{display:inline-block;margin-top:5px}
+#feed article:last-of-type{padding-bottom:0}
+#feed #bus{padding:8px;width:100%;margin-top:7px}
+#transit{width:min(1150px,96vw);height:90dvh;max-width:none;max-height:none;padding:14px;overflow:hidden}
+#transit[open]{display:flex;flex-direction:column;gap:8px}
+#transit iframe{flex:1;min-height:0;width:100%;border:0;background:#f8f6f1;border-radius:8px}
+#transit p{margin:0;font-size:14px}#transit .close{margin:0}
+#transit h2{margin:3px 0;font-size:22px}
+.toolbar .now-icon{background:currentColor}
+#tracks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#tracks button{position:absolute;pointer-events:auto;font:600 13px system-ui;min-height:27px;background:#10293af2;border:1px solid #ffdc93;color:#ffdc93;padding:4px 9px;border-radius:20px;white-space:nowrap;transform:translate(-50%,calc(-100% - 13px))}
+#tracks button.ship{color:#94edeb;border-color:#94edeb}
+@media(max-width:700px){#pulse{top:86px}#feed{top:134px;max-height:calc(100dvh - 248px)}body:has(#feed:not([hidden])) #controls{display:none}.toolbar button[data-sun=now]{font-size:12px;padding:0 8px}.now-icon{display:none}#pulse span{max-width:49vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:440px){header h1{font-size:27px}.toolbar{top:22px}.toolbar button{min-height:36px;padding:0 6px}.toolbar button[data-sun=now]{padding:0 5px}#pulse{top:78px}#feed{top:124px}}
+@media(max-width:365px){header h1{font-size:23px}.toolbar button{padding:0 5px}.toolbar svg{width:16px}}
+@media(max-height:550px){#pulse{top:64px}#feed{top:12px;max-height:calc(100dvh - 24px);z-index:3}}
+
+#pulse em{font-size:14px;color:var(--gold);font-style:normal}
+#feed{max-height:calc(100dvh - var(--pad) - clamp(34px,4vw,60px) - 203px)}
+#feed article{padding:9px 0}
+#feed p{margin:2px 0}
+@media(max-width:700px){#feed{max-height:calc(100dvh - 244px)}#pulse span{max-width:40vw}#pulse{gap:7px;padding:0 10px}}
+@media(max-width:370px){#pulse span{max-width:32vw}}
+@media(max-height:550px){#feed{max-height:calc(100dvh - 24px)}}
+
+@media(max-width:700px){
+ #pulse{max-width:calc(100vw - 2 * var(--pad) - 92px);gap:7px;padding:0 9px}
+ #pulse span{min-width:0;max-width:none}
+ #pulse time,#pulse em,#pulse b,#pulse i{flex:none}
+}
+@media(max-width:440px){header h1{font-size:clamp(22px,6.45vw,27px)}}
+@media(max-width:370px){#pulse{gap:5px;font-size:12px}#pulse em{font-size:12px}#pulse span{padding-left:6px}}
+@media(max-width:340px){.toolbar button{padding:0 4px}header h1{font-size:21px}}
+</style>
+<link rel="icon" type="image/svg+xml" href="./skyline.svg">
+
+<link rel="preload" href="./data/22eb4f7ffcdeac11.bin" as="fetch" crossorigin>
+<meta name="description" content="Хабаровск с высоты. Перелетите от моста через Амур к утёсу и пройдите через центр города до прудов на Уссурийском бульваре.">
+<meta property="og:title" content="Живой Хабаровск · Living Khabarovsk">
+<meta property="og:type" content="website">
+
+
+<meta property="og:image:alt" content="Панорама набережной Хабаровска с Амура">
+<meta property="og:description" content="Хабаровск с высоты. Перелетите от моста через Амур к утёсу и пройдите через центр города до прудов на Уссурийском бульваре.">
+<meta name="theme-color" content="#14222b">
+<link rel="modulepreload" href="./map-02067781399a290e.js"><script src="../atlas/city-nav.js" data-city="khabarovsk"></script>
+</head>
+<body>
+<main id="map"><canvas id="city" aria-label="Трёхмерная карта Хабаровска"></canvas></main>
+<div class="shade"></div>
+<div id="tracks"></div><header><h1><span>Живой</span> Хабаровск</h1><a class="world" href="https://world.pja.fyi/" target="_blank" rel="noopener">Часть Living World</a></header>
+<div id="languages" class="glass" role="group" aria-label="Язык">
+<button type="button" data-locale="ru" lang="ru" title="Русский" aria-label="Русский">RU</button>
+<button type="button" data-locale="en" lang="en" title="English" aria-label="English">EN</button>
+</div>
+<div class="toolbar glass" aria-label="Освещение">
+<button data-sun="now" aria-label="Сейчас" title="Текущее время и погода" aria-pressed="false"><i class="now-icon"></i>Сейчас</button><button data-sun="day" title="День" aria-label="День" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>День</button>
+<button data-sun="sunset" title="Закат" aria-label="Закат"><svg viewBox="0 0 24 24"><path d="M3 16h18M6 20h12M6 16a6 6 0 0 1 12 0M3 7l2 2M19 9l2-2M12 3v3"/></svg>Закат</button>
+<button data-sun="night" title="Ночь" aria-label="Ночь"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z"/></svg>Ночь</button>
+</div>
+<div class="glass" id="controls">
+<button id="home" aria-label="Начальный вид" title="Начальный вид"><svg viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button>
+<button id="north" title="Север сверху" aria-label="Север сверху"><svg viewBox="0 0 24 24"><path d="M12 2 5 21l7-4 7 4Z" fill="#ffda90" stroke="none"/><path d="M12 2v15l7 4Z" fill="#be9154" stroke="none"/></svg></button>
+</div>
+<div id="bottom" class="glass">
+<button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Места</button>
+<button id="tour" class="accent"><svg viewBox="0 0 24 24"><path d="M5 19h11a4 4 0 0 0 0-8H8a3.5 3.5 0 0 1 0-7h9"/><circle cx="5" cy="19" r="2"/><circle cx="18" cy="4" r="2"/></svg>Экскурсия</button>
+<button id="move" aria-expanded="false" aria-controls="motion"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M12 3v8M8 15h1m6 0h1M9 18l-3 4m9-4 3 4"/></svg>Движение</button>
+<button id="amur" aria-expanded="false" aria-controls="riverPanel"><svg viewBox="0 0 24 24"><path d="M2 9q2.5 3 5 0t5 0t5 0t5 0M2 15q2.5 3 5 0t5 0t5 0t5 0"/></svg>Амур</button>
+<button id="info" aria-label="О карте" title="О карте"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg></button>
+</div>
+<aside class="glass" hidden>
+<button class="close" aria-label="Закрыть">×</button>
+<div id="progress" hidden></div><small id="kind"></small><h2 id="name" aria-live="polite"></h2>
+<div id="lookup" hidden><input type="search" aria-label="Поиск" placeholder="Улица или место"><div id="results"></div></div>
+<p id="story"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>Об этом месте</a>
+<div id="motion" hidden>
+<div><button data-layer="walkers" aria-pressed="true">Пешеходы</button><button data-layer="bikes" aria-pressed="true">Велосипеды</button>
+<button data-layer="cars" aria-pressed="true">Машины</button><button data-layer="trains" aria-pressed="true">Поезда</button></div>
+<button data-view="stroll">У Амурского утёса</button>
+<button data-view="cycle">На велосипеде вдоль Амура</button>
+<button data-view="park">Прогулка в парке «Динамо»</button>
+<button data-view="bridge">Встреча на Амурском мосту</button>
+<button data-view="station">Прибытие на Хабаровск-1</button>
+<button data-view="street">Улица Муравьёва-Амурского</button>
+</div>
+<div id="riverPanel" hidden>
+<button data-river="ferry">Речной трамвайчик<small>У утёса</small></button>
+<button data-river="barge">Буксир с баржей<small>С грузом</small></button>
+<button data-river="ice">Ледостав<small>Зимний вид</small></button>
+<button id="boats" aria-pressed="true">Суда в модели</button>
+</div>
+<nav hidden><button id="back">← Назад</button>
+<label class="jump"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>Остановки</span><select id="jump" aria-label="Выбрать остановку"></select></label>
+<button id="next" class="accent">Далее →</button></nav>
+</aside>
+<button id="riverBadge" class="glass" hidden><span></span><b aria-hidden="true">×</b></button>
+<footer><span id="help">Перетаскивайте карту левой кнопкой, вращайте правой. Колесо меняет масштаб.</span>
+<span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
+<dialog>
+<button class="close" aria-label="Закрыть">×</button><small>Living City · <a class="author" href="https://github.com/wolfiejustfine" target="_blank" rel="noopener noreferrer" title="GitHub · @wolfiejustfine">Алан Кодзаев</a></small><h2>О карте</h2>
+<p id="aboutText">Интерактивная 3D-карта Хабаровска. Здесь можно менять освещение и рассматривать здания. Движение людей, велосипедов, машин, поездов и судов без подписей смоделировано. Ледостав показан условно по календарю. Карта не отражает фактическое состояние льда. «Сейчас» показывает освещение по времени Хабаровска и модель погоды Open-Meteo. Остальные режимы меняют освещение и погоду вручную. Нажмите на часы, чтобы увидеть источники и время обновления по Хабаровску. Метки транспорта показывают последние полученные позиции. Снимки зависят от покрытия приёмниками. Отсутствие меток не означает, что движения нет. Для самолётов высота на карте сжата. Данные рейсов © adsb.lol (ODbL), погода © Open-Meteo (CC BY 4.0).</p>
+<p>Проведите одним пальцем по карте, чтобы сдвинуть её. Двумя пальцами можно менять масштаб, поворот и наклон. На компьютере вращайте карту правой кнопкой мыши. Нажмите на здание, чтобы увидеть его высоту в модели.</p>
+<p>Некоторые высоты рассчитаны по этажности или типу здания. Цвета, крыши, деревья и освещение условны. Маршрут экскурсии соединяет точки по воздуху. Карта не предназначена для навигации.</p>
+<p><a href="https://github.com/wolfiejustfine/living-city" target="_blank" rel="noopener">Исходный код</a> · <a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener">Создано на основе Living Boston</a> · <a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World</a></p>
+<p>Картографические данные © участники OpenStreetMap и Overture Maps Foundation, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Рельеф предоставлен Terrain Tiles. Данные аэропорта опубликованы OurAirports.</p>
+<details><summary>Лицензии программного кода</summary><pre>MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details>
+</dialog>
+<button class="glass" id="pulse" aria-expanded="false" aria-controls="feed" title="Погода и транспорт"><i></i><time></time><span>Погода и транспорт</span><em hidden>Транспорт</em><b>⌄</b></button>
+<section class="glass" hidden id="feed" aria-label="Сейчас в Хабаровске">
+<button class="close" aria-label="Закрыть панель">×</button><h2>Погода и транспорт</h2>
+<article><strong id="conditions">Погода</strong><p id="wind"></p>
+<div class="stamp">Модель <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <span id="metTime">Загрузка…</span></div></article>
+<article><strong>Городской транспорт</strong><p>Автобусы, трамваи и троллейбусы на карте городского портала.</p><button class="accent" id="bus">Открыть Транспорт27</button></article>
+<article><strong>Гражданские рейсы</strong><p id="airStatus">Получаем позиции…</p>
+<div class="stamp"><a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> · <span id="airTime">Снимок каждые 3 мин</span></div>
+<div id="airList"></div><a class="airlink" href="https://khv.aero/online/" target="_blank" rel="noopener">Табло аэропорта ↗</a></article>
+<article><strong>Суда на Амуре</strong><p id="riverStatus">Получаем позиции…</p>
+<div class="stamp"><a href="https://openwaters.io/ais/faq/license/" target="_blank" rel="noopener">Open Waters AIS</a> · <span id="riverTime">Запрос раз в минуту</span></div>
+<div id="riverList"></div><p class="stamp">Подписи AIS отмечают полученные позиции. Суда без подписей и лёд показаны по модели.</p><div class="stamp" id="credits"></div></article>
+</section>
+<dialog id="transit" class="glass"><div><button class="close" aria-label="Закрыть транспорт">×</button><h2>Городской транспорт</h2>
+<p>Выберите «Хабаровск» и нажмите «Подтвердить». <a href="https://xn--27-6kc6cffeeggh.xn--p1ai/" target="_blank" rel="noopener">Открыть отдельно ↗</a></p></div>
+<iframe title="Транспорт27 · Go2Bus" referrerpolicy="no-referrer"></iframe></dialog>
+<div id="boot"><svg viewBox="0 0 560 150" aria-hidden="true">
+  <path class="ghost" pathLength="1" d="M0 113H227L244 110 256 99H278V88H288V80H293V75H310V80H314V88H327V99H336V92H349V83H360V96H368V69H382V91H394V76H402V66H408M0 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M54 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M108 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M162 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M51 113l-1 14h8l-1-14M105 113l-1 14h8l-1-14M159 113l-1 14h8l-1-14M213 113l-1 14h8l-1-14M227 113l13 6 25-2 23-8h24l20 7 78 1 36 6 56-3 58 5M255 99h72M264 99v-7h10v7m21-11h12M298 79v-7h7v7M302 72v-5M372 78h5m-5 5h5M411 117V79h18V117M409 79h22M413 79v-6h14v6M420 80v7M413 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM420 55.0v-10m-3 4h6M443 117V54h18V117M441 54h22M445 54v-6h14v6M452 55v7M445 48q-6-5 0-12l7-11.5 7 11.5q6 7 0 12ZM452 24.5v-10m-3 4h6M475 117V79h18V117M473 79h22M477 79v-6h14v6M484 80v7M477 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM484 55.0v-10m-3 4h6M406 115V89h5m18 0h8V76h6m18 0h7v13h7m18 0h8v28M446 117V98q6-10 12 0v19M501 112h9V93h17v18h9v-9h13v13h11"/>
+  <path class="ink" pathLength="1" d="M0 113H227L244 110 256 99H278V88H288V80H293V75H310V80H314V88H327V99H336V92H349V83H360V96H368V69H382V91H394V76H402V66H408M0 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M54 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M108 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M162 111v-9l7-9h40l7 9v9m-54-9h54m-50 9l8-18 8 18 7-18 7 18 8-18 8 18M51 113l-1 14h8l-1-14M105 113l-1 14h8l-1-14M159 113l-1 14h8l-1-14M213 113l-1 14h8l-1-14M227 113l13 6 25-2 23-8h24l20 7 78 1 36 6 56-3 58 5M255 99h72M264 99v-7h10v7m21-11h12M298 79v-7h7v7M302 72v-5M372 78h5m-5 5h5M411 117V79h18V117M409 79h22M413 79v-6h14v6M420 80v7M413 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM420 55.0v-10m-3 4h6M443 117V54h18V117M441 54h22M445 54v-6h14v6M452 55v7M445 48q-6-5 0-12l7-11.5 7 11.5q6 7 0 12ZM452 24.5v-10m-3 4h6M475 117V79h18V117M473 79h22M477 79v-6h14v6M484 80v7M477 73q-6-5 0-12l7-6.0 7 6.0q6 7 0 12ZM484 55.0v-10m-3 4h6M406 115V89h5m18 0h8V76h6m18 0h7v13h7m18 0h8v28M446 117V98q6-10 12 0v19M501 112h9V93h17v18h9v-9h13v13h11"/>
+  <path class="sea" d="M4 132h20m15 4h28m5-4h39m-6 10h22m42-10h54m-34 7h74m13-9h22m10 4h74m-23 7h42m18-11h59m-17 8h32m10-6h54"/>
+</svg>
+<h1><span lang="ru">Живой Хабаровск</span><span lang="en">Living Khabarovsk</span></h1>
+<div class="stages" aria-hidden="true"><i></i><i></i><i></i></div>
+<p role="status"><span lang="ru">Открываем карту…</span><span lang="en">Opening the map…</span></p>
+<button class="accent" type="button" id="retry" hidden onclick="location.reload()"><span lang="ru">Повторить</span><span lang="en">Try again</span></button></div>
+<script type="module" src="./map-02067781399a290e.js" onerror="document.querySelector('#retry').hidden=false;document.querySelector('#boot p').textContent=document.documentElement.lang==='en'?'The map could not load. Check your connection and reload.':'Не удалось загрузить карту. Проверьте соединение и обновите страницу.'"></script>
+</body></html>

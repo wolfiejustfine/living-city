@@ -1,0 +1,497 @@
+// Only the fixed Open-Meteo endpoint is eligible for sharing. No location or credentials.
+;(()=>{
+ const original=window.fetch.bind(window), pending=new Map(),memory=new Map();
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const get=k=>{try{return JSON.parse(localStorage.getItem(k))||memory.get(k)}catch{return memory.get(k)}};
+ const save=(k,v)=>{memory.set(k,v);try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+ const packet=x=>new Response(x,{headers:{'Content-Type':'application/json'}});
+ function valid(raw,url){
+  const d=JSON.parse(raw),q=url.searchParams;
+  if(q.has('hourly')){
+   const lats=q.get('latitude').split(','),lons=q.get('longitude').split(',');
+   if(!Array.isArray(d)||d.length!==lats.length||!d.every((r,i)=>{
+    const h=r.hourly,ts=h.time[0]*1000;
+    return (r.location_id??0)===i && Math.abs(r.latitude-lats[i])<=.6 && Math.abs(r.longitude-lons[i])<=1 &&
+      Number.isFinite(ts)&&ts>Date.now()-4200000&&ts<=Date.now()+60000&&ts===d[0].hourly.time[0]*1000&&
+      ['cloud_cover','wind_speed_850hPa','wind_direction_850hPa'].every((k,j)=>Number.isFinite(h[k][0])&&h[k][0]>=0&&h[k][0]<=[100,200,360][j])
+   }))throw Error('Invalid GFS');
+  }else{
+   const c=d.current,t=c.time*1000;
+   if(!Number.isFinite(c.time)||t>Date.now()+30000||t<=Date.now()-2700000||
+    !(Math.abs(d.latitude-q.get('latitude'))<=.1&&Math.abs(d.longitude-q.get('longitude'))<=.14)||
+    !q.get('current').split(',').every(k=>Number.isFinite(c[k]))||Math.abs(c.temperature_2m)>80||
+    c.cloud_cover<0||c.cloud_cover>100||c.wind_speed_10m<0||c.wind_direction_10m<0||c.wind_direction_10m>360||
+    c.precipitation<0||c.snow_depth<0||c.visibility<0||d.current_units?.wind_speed_10m!=='m/s')throw Error('Invalid model');
+  }
+  return raw
+ }
+ async function request(url){
+  const key='lc14.wx.'+url.href, hourly=url.searchParams.has('hourly'),ttl=hourly?3600000:600000;
+  const old=get(key);
+  if(old?.until>Date.now())throw Error('Weather cooldown');
+  if(old?.at<=Date.now()&&Date.now()-old.at<ttl)try{return valid(old.raw,url)}catch{}
+  for(let n=0;n<2;n++){
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),hourly?9500:3100);
+   try{
+    const r=await original(url.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,cache:'no-store',redirect:'error'});
+    if(!r.ok){
+     const retry=r.headers.get('Retry-After');
+     if(r.status===429||retry){
+      const seconds=retry&&(/^\d+$/.test(retry)?+retry:(Date.parse(retry)-Date.now())/1000);
+      save(key,{until:Date.now()+Math.max(60,seconds||600)*1000});
+     }
+     throw Object.assign(Error('Weather '+r.status),{stop:r.status<500||!!retry})
+    }
+    const raw=valid(await r.text(),url);
+    save(key,{at:Date.now(),raw});return raw
+   }catch(e){
+    if(n||e.stop){if(!(get(key)?.until>Date.now()))save(key,{until:Date.now()+60000});throw e}
+   }finally{clearTimeout(timer)}
+   await sleep(550+Math.random()*180)
+  }
+ }
+ window.fetch=async (input,opts={})=>{
+  const u=new URL(input instanceof Request?input.url:input,location.href);
+  if(document.querySelector('meta[name=lc-static]')&&u.origin!==location.origin)throw Error('Static preview');
+  if(u.origin!=='https://api.open-meteo.com'||u.pathname!=='/v1/forecast')return original(input,opts);
+  const signal=opts.signal;
+  if(signal?.aborted)throw signal.reason;
+  const k=u.href;
+  if(!pending.has(k))pending.set(k,request(u).finally(()=>pending.delete(k)));
+  const body=await pending.get(k);
+  if(signal?.aborted)throw signal.reason;
+  return packet(body)
+ };
+})();
+
+(()=>{
+// WGS84 Albers parameters follow geo.py. Antimeridian wraps around 100° E.
+const albers=(function(){
+ const rad=Math.PI/180,e=Math.sqrt(0.0066943799901413165),a=6378.137;
+ const q=s=>(1-e*e)*(s/(1-e*e*s*s)-Math.log((1-e*s)/(1+e*s))/(2*e));
+ const m2=s=>(1-s*s)/(1-e*e*s*s);
+ const u=Math.sin(52*rad),v=Math.sin(66*rad),n=(m2(u)-m2(v))/(q(v)-q(u)),C=m2(u)+n*q(u);
+ const rho=lat=>a*Math.sqrt(C-n*q(Math.sin(lat*rad)))/n,y0=rho(60);
+ return (lon,lat,center)=>{
+  const theta=n*((lon-100+540)%360-180)*rad,r=rho(lat);
+  return [r*Math.sin(theta)-center[0],y0-r*Math.cos(theta)-center[1]]
+ }
+})();
+function normalized(s){
+ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zа-я0-9]/g,'')
+}
+function register(raw,center){
+ if(raw.version!==1||!Array.isArray(raw.cities)||!raw.cities.length)throw Error('Invalid catalog');
+ const seen=new Set(),zones=new Set();
+ const valid=x=>typeof x==='string'&&x.trim().length>0;
+ const localized=x=>x&&valid(x.ru)&&valid(x.en);
+ return raw.cities.map((c,i)=>{
+  const bad=k=>{throw Error('cities.json ['+i+'] '+c.id+' – '+k)};
+  if(!valid(c.id)||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.id)||c.id==='tour'||seen.has(c.id))bad('id');
+  seen.add(c.id);
+  if(!localized(c.name)||!localized(c.region)||c.description&&!localized(c.description)||c.area&&!localized(c.area))bad('ru/en');
+  if(!Number.isFinite(c.lon)||Math.abs(c.lon)>180||!Number.isFinite(c.lat)||c.lat<40||c.lat>83)bad('lon/lat');
+  if(!valid(c.tz))bad('tz');
+  if(!zones.has(c.tz)){new Intl.DateTimeFormat('ru',{timeZone:c.tz});zones.add(c.tz)}
+  if(!['live','building'].includes(c.status))bad('status');
+  if(c.localOnly){
+   if(c.localOnly!==true||c.remoteOnly||c.status==='live'&&c.url!=='/living-city/'+c.id+'/'||c.status==='building'&&c.url)bad('local preview')
+  }else if(c.status==='live'&&(!valid(c.url)||new URL(c.url).protocol!=='https:'))bad('https URL');
+  if(c.tour&&!/^[a-zA-Z0-9_-]+$/.test(c.tour))bad('tour');
+  if(c.cover&&!/^data\/[a-z0-9_-]+\.(jpg|webp|png)$/.test(c.cover))bad('cover');
+  if(c.viewBox&&(!Array.isArray(c.viewBox)||c.viewBox.length!==4||!c.viewBox.every(Number.isFinite)||c.viewBox[2]<=0||c.viewBox[3]<=0))bad('viewBox');
+  if(c.aliases&&(!Array.isArray(c.aliases)||!c.aliases.every(valid)))bad('aliases');
+  const xy=albers(c.lon,c.lat,center);
+  if(Math.abs(xy[0])>4100||Math.abs(xy[1])>2300)bad('outside atlas');
+  const keys=[c.name.ru,c.name.en,c.id,...(c.aliases||[]),c.region.ru,c.region.en,c.area?.ru||'',c.area?.en||''].map(normalized);
+  return {...c,keys,xy}
+ })
+}
+// Stable locale order is independent of the current query or viewport.
+const orders=new WeakMap();
+function ranked(ids,cities,query,lang,status='all'){
+ let langs=orders.get(cities);
+ if(!langs){langs=new Map();orders.set(cities,langs)}
+ let order=langs.get(lang);
+ if(!order){
+  const collator=new Intl.Collator(lang);
+  order=cities.map((_,i)=>i).sort((a,b)=>collator.compare(cities[a].name[lang],cities[b].name[lang]));
+  langs.set(lang,order)
+ }
+ const term=normalized(query),scope=ids.length===cities.length?null:new Set(ids);
+ const exact=[],prefix=[],rest=[];
+ for(const i of order){
+  const c=cities[i];
+  if(scope&&!scope.has(i)||status!=='all'&&status!==c.status)continue;
+  const k=c.keys;
+  if(!term||k[0]===term||k[1]===term||k[2]===term)exact.push(i);
+  else if(k[0].startsWith(term)||k[1].startsWith(term)||k[2].startsWith(term))prefix.push(i);
+  else if(k.some(key=>key.includes(term)))rest.push(i)
+ }
+ return exact.concat(prefix,rest)
+}
+function groups(points,radius,w,h,chosen){
+ // Place the selected point first. A screen-space spatial hash limits comparisons.
+ const grid=new Map(),sets=[],key=(x,y)=>x*100000+y;
+ function insert(i){
+  const [x,y]=points[i];if(x<0||y<0||x>w||y>h)return;
+  const gx=Math.floor(x/radius),gy=Math.floor(y/radius);
+  let nearest=null,best=radius**2;
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+   const cell=grid.get(key(gx+dx,gy+dy));if(!cell)continue;
+   for(const g of cell){
+   const d=(g.anchorX-x)**2+(g.anchorY-y)**2;
+   if(d<best){nearest=g;best=d}}
+  }
+  if(nearest){
+   nearest.ids.push(i);
+   if(nearest.ids[0]!==chosen){nearest.x+=(x-nearest.x)/nearest.ids.length;nearest.y+=(y-nearest.y)/nearest.ids.length}
+  }else{
+   const group={x,y,anchorX:x,anchorY:y,ids:[i]};sets.push(group);const hash=key(gx,gy);if(!grid.has(hash))grid.set(hash,[]);grid.get(hash).push(group)
+  }
+ }
+ if(chosen>=0)insert(chosen);
+ for(let i=0;i<points.length;i++)if(i!==chosen)insert(i);
+ return sets
+}
+// Great-circle distances use the geographic coordinates, never the projected pin offsets.
+function distanceKm(a,b){
+ const rad=Math.PI/180;
+ const dLat=(b.lat-a.lat)*rad;
+ let lon=b.lon-a.lon;
+ if(lon>180)lon-=360;
+ if(lon< -180)lon+=360;
+ const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(lon*rad/2)**2;
+ return 2*6371.0088*Math.asin(Math.sqrt(Math.min(1,h)))
+}
+function nearbyCities(cities,origin,radius){
+ const seen=new Set([origin.id]),matches=[];
+ let nearest=null;
+ cities.forEach((city,i)=>{
+  if(city.status!=='live'||!city.url||seen.has(city.id))return;
+  seen.add(city.id);
+  const km=distanceKm(origin,city);
+  if(km<=radius)matches.push({i,km});
+  else if(!nearest||km<nearest.km)nearest={i,km}
+ });
+ matches.sort((a,b)=>a.km-b.km);
+ return {matches,nearest:matches.length?null:nearest}
+}
+function destination(c,lang,tour=false){
+ if(c.localOnly||c.status!=='live'||(tour&&!c.tour))return null;
+ const u=new URL(c.url);u.searchParams.set('lang',lang);
+ if(tour){u.searchParams.set('tour',c.tour);u.searchParams.set('stop','1')}
+ return u.href
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={register,ranked,groups,destination,albers,distanceKm,nearbyCities};
+
+// Mode is chosen at build time. Public URLs in the catalog stay canonical.
+function cityLink(city,lang,tour,localRoot){
+ if(city.localOnly){
+  if(!localRoot||city.status!=='live'||city.url!=='/living-city/'+city.id+'/'||tour&&!city.tour)return null;
+  const url=new URL('.'+city.url,localRoot);
+  url.searchParams.set('lang',lang);
+  if(tour){url.searchParams.set('tour',city.tour);url.searchParams.set('stop','1')}
+  return url.href
+ }
+ const href=destination(city,lang,tour);
+ if(!href||!localRoot||city.remoteOnly)return href;
+ const url=new URL(href);
+ if(url.origin!=='https://wolfiejustfine.github.io'||!url.pathname.startsWith('/living-city/'))return href;
+ return new URL('.'+url.pathname+url.search+url.hash,localRoot).href
+}
+function atlasLink(base,id,lang){
+ const url=new URL('./',base);
+ url.searchParams.set('lang',lang);
+ url.hash=id;
+ return url.href
+}
+function backLanguage(){
+ try{
+  const lang=sessionStorage.getItem('lc.choice');
+  if(['ru','en'].includes(lang))return lang
+ }catch{}
+}
+function saveLanguage(lang){
+ try{sessionStorage.setItem('lc.choice',lang)}catch{}
+ try{localStorage.setItem('living-city.language',lang);localStorage.setItem('atlas.lang',lang)}catch{}
+}
+
+// Carry an opaque key only on a same-origin transition. Keep public hrefs clean.
+// A bounded fragment fallback works when Web Storage throws (never sent to HTTP).
+function packView(state){
+ const json=JSON.stringify(state);
+ if(json.length>64000)return '';
+ try{
+  const key='lc7.'+crypto.getRandomValues(new Uint32Array(4)).join('-');
+  const ids=JSON.parse(sessionStorage.getItem('lc7.keys')||'[]').filter(k=>/^lc7\.[\d-]+$/.test(k));
+  while(ids.length>=16)sessionStorage.removeItem(ids.shift());
+  sessionStorage.setItem(key,json);sessionStorage.setItem('lc7.keys',JSON.stringify([...ids,key]));
+  return key
+ }catch{
+  const blob=encodeURIComponent(json);
+  return blob.length<16000?'v7.'+blob:''
+ }
+}
+function unpackView(token){
+ try{
+  if(!token||token.length>16004)return;
+  const json=/^lc7\.[\d-]{1,48}$/.test(token)?sessionStorage.getItem(token):token.startsWith('v7.')?decodeURIComponent(token.slice(3)):null;
+  if(json&&json.length<=64000)return JSON.parse(json)
+ }catch{}
+}
+function carryView(event,link,token){
+ if(!link||!token||event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ const target=new URL(link.href);
+ if(target.origin!==location.origin||!/^https?:$/.test(target.protocol))return;
+ target.hash=target.hash+'~'+token;
+ event.preventDefault();location.assign(target.href)
+}
+function takeView(){
+ const u=new URL(location.href),at=u.hash.indexOf('~');
+ if(at<0)return '';
+ const token=u.hash.slice(at+1);u.hash=u.hash.slice(1,at);
+ try{history.replaceState(history.state,'',u)}catch{}
+ return token
+}
+
+// Fixed-pitch scrolling. Only visible rows, three neighbours either side and
+// (when needed) the active keyboard row exist. Recycling never rebinds focus.
+function windowList(box,pitch,create,bind){
+ const pool=[],root=box.getRootNode();
+ let items=[],revision='',first=-1,last=-1,spare=-1;
+ function paint(force=false){
+  if(!box.getClientRects().length)return;
+  const top=box.scrollTop,begin=Math.max(0,Math.floor(top/pitch)-3);
+  const end=Math.min(items.length,begin+39,Math.max(6,Math.ceil((top+box.clientHeight)/pitch)+3));
+  const active=root.activeElement,focused=box.contains(active)?items.indexOf(active.record):-1;
+  const extra=focused>=0&&(focused<begin||focused>=end)?focused:-1;
+  if(!force&&first===begin&&last===end&&extra===spare)return;
+  first=begin;last=end;spare=extra;
+  const slots=[];
+  if(extra>=0&&extra<begin)slots.push(extra);
+  for(let i=begin;i<end;i++)slots.push(i);
+  if(extra>=end)slots.push(extra);
+  const wanted=new Set(slots.map(i=>items[i])),keep=new Map(),free=[];
+  for(const node of Array.from(box.children)){
+   if(wanted.has(node.record))keep.set(node.record,node);
+   else{node.remove();free.push(node)}
+  }
+  let cursor=box.firstElementChild;
+  for(const index of slots){
+   const item=items[index],node=keep.get(item)||free.pop()||pool.pop()||create();
+   if(node.record!==item||node.revision!==revision){
+    node.record=item;node.revision=revision;bind(node,item)
+   }
+   if(node.rowIndex7!==index){
+    node.rowIndex7=index;node.style.top=index*pitch+'px';node.setAttribute('aria-posinset',index+1)
+   }
+   node.setAttribute('aria-setsize',items.length);
+   if(cursor===node)cursor=cursor.nextElementSibling;
+   else box.insertBefore(node,cursor)
+  }
+  pool.push(...free);
+  if(focused>=0&&root.activeElement!==active)active.focus({preventScroll:true})
+ }
+ function set(next,rev,top=0){
+  items=next;revision=rev;
+  box.style.setProperty('--extent',pitch*items.length+'px');
+  if(box.scrollTop!==top)box.scrollTop=top;
+  paint(true)
+ }
+ function focus(index){
+  if(index<0||index>=items.length)return;
+  const y=index*pitch;
+  if(y<box.scrollTop)box.scrollTop=y;
+  else if(y+pitch>box.scrollTop+box.clientHeight)box.scrollTop=y+pitch-box.clientHeight;
+  paint(true);
+  Array.from(box.children).find(row=>row.rowIndex7===index)?.focus({preventScroll:true})
+ }
+ function step(e,previous){
+  const node=root.activeElement,index=box.contains(node)?node.rowIndex7:-1;
+  if(index<0&&!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const page=Math.max(1,Math.floor(box.clientHeight/pitch));
+  const next={ArrowDown:index+1,ArrowUp:index-1,PageUp:Math.max(0,index-page),PageDown:index+page,Home:0,End:items.length-1}[e.key];
+  if(!Number.isInteger(next))return;
+  e.preventDefault();e.stopPropagation();
+  if(next<0)previous.focus();else focus(Math.min(next,items.length-1))
+ }
+ box.addEventListener('scroll',()=>paint(),{passive:true});
+ new ResizeObserver(()=>paint()).observe(box);
+ return {set,focus,step}
+}
+
+// Isolated UI so page-wide button/dialog selectors cannot bind to our controls.
+const loader=document.currentScript, id=loader.dataset.city;
+const atlasBase=new URL('./',loader.src), siteBase=new URL('../',atlasBase);
+let transit=takeView();
+try{
+ if(!transit)transit=window.navigation?.currentEntry?.getState()?.lc7||history.state?.lc7||'';
+ if(transit&&unpackView(transit)?.version===7){
+  history.replaceState({...history.state,lc7:transit},'');
+  window.navigation?.updateCurrentEntry({state:{lc7:transit}})
+ }else transit=''
+}catch{}
+const catalog={"version":1,"cities":[{"id":"kaliningrad","name":{"ru":"Калининград","en":"Kaliningrad"},"region":{"ru":"Калининградская область","en":"Kaliningrad Oblast"},"area":{"ru":"Балтика","en":"Baltic"},"lon":20.5101,"lat":54.7104,"tz":"Europe/Kaliningrad","status":"live","url":"https://wolfiejustfine.github.io/living-city/kaliningrad/","tour":"pregolya","description":{"ru":"10 остановок вдоль Преголи от Рыбной деревни до порта.","en":"10 stops along the Pregolya, from the Fishing Village to the port."},"cover":"data/kaliningrad.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KGD","stops":10},{"id":"anapa","name":{"ru":"Анапа","en":"Anapa"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":37.3167,"lat":44.895,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/anapa/","tour":"coast","description":{"ru":"8 остановок от маяка на высоком берегу до песчаных пляжей Анапской бухты.","en":"8 stops from the clifftop lighthouse to the sandy beaches of Anapa Bay."},"cover":"data/anapa.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KDA","stops":8},{"id":"gelendzhik","name":{"ru":"Геленджик","en":"Gelendzhik"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":38.047,"lat":44.575,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/gelendzhik/","tour":"bay","description":{"ru":"10 остановок от Геленджикской бухты до Маркотхского хребта.","en":"10 stops from Gelendzhik Bay to the Markotkh Ridge."},"cover":"data/gelendzhik.jpg","viewBox":[64,102,1010,207],"aliases":["gelendjik","gelendzhyk","gelendzhick"],"regionId":"KDA","stops":10,"scene":{"id":"sail","stop":1,"name":{"ru":"Яхта в бухте","en":"Yacht in the bay"}}},{"id":"tuapse","name":{"ru":"Туапсе","en":"Tuapse"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":39.076,"lat":44.108,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/tuapse/","tour":"coast","description":{"ru":"8 остановок от железнодорожного вокзала до скалы Киселёва.","en":"8 stops from the railway station to Kiselyov Rock."},"cover":"data/tuapse.jpg","viewBox":[46,105,1020,390],"aliases":["tuapsé"],"regionId":"KDA","stops":8,"scene":{"id":"train","stop":1,"name":{"ru":"Поезд у вокзала","en":"Train at the station"}}},{"id":"khabarovsk","name":{"ru":"Хабаровск","en":"Khabarovsk"},"region":{"ru":"Хабаровский край","en":"Khabarovsk Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":135.0719,"lat":48.4802,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/","tour":"amur","description":{"ru":"10 остановок от моста через Амур до городских прудов.","en":"10 stops from the Amur Bridge to the city ponds."},"cover":"data/khabarovsk.jpg","viewBox":[0,0,1200,424],"aliases":["habarovsk"],"regionId":"KHA","stops":10,"scene":{"id":"ferry","stop":7,"name":{"ru":"Речной трамвай","en":"River tram"}}},{"id":"vladivostok","name":{"ru":"Владивосток","en":"Vladivostok"},"region":{"ru":"Приморский край","en":"Primorsky Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":131.8855,"lat":43.1155,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/vladivostok/","tour":"bridges","description":{"ru":"8 остановок от железнодорожного вокзала через бухту Золотой Рог до острова Русский.","en":"8 stops from the railway station across Golden Horn Bay to Russky Island."},"cover":"data/vladivostok.jpg","viewBox":[0,0,1200,630],"aliases":["владик"],"regionId":"PRI","stops":8},{"id":"krasnodar","name":{"ru":"Краснодар","en":"Krasnodar"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Кубань","en":"Kuban"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/krasnodar/","tour":"kuban","lon":39.002,"lat":45.036,"aliases":["Екатеринодар","Yekaterinodar","Ekaterinodar"],"description":{"ru":"10 остановок от вокзала Краснодар-1 через центр города до стадиона.","en":"10 stops from Krasnodar-1 station through the city centre to the stadium."},"cover":"data/krasnodar.jpg","regionId":"KDA","stops":10},{"id":"novorossiysk","name":{"ru":"Новороссийск","en":"Novorossiysk"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/novorossiysk/","lon":37.816,"lat":44.708,"aliases":["Новоросс","Новорос","Novorossiisk","Novorossijsk","Цемесская бухта","Tsemess Bay"],"description":{"ru":"«Город у Цемесской бухты» · 14 остановок от морского порта до Малой земли и горного хребта.","en":"A city on Tsemess Bay · 14 stops from the seaport to Malaya Zemlya and the mountain ridge."},"cover":"data/novorossiysk.jpg","regionId":"KDA","tour":"bay","stops":14}]}, center=[-334.19629627750896, 826.3411824675745];
+let cities=register(catalog,center);
+let city=cities.find(c=>c.id===id);
+const locale=()=>document.documentElement.lang==='ru'?'ru':'en';
+if(performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+ const saved=backLanguage();
+ if(saved&&saved!==locale()){
+  const url=new URL(location.href);url.searchParams.set('lang',saved);
+  history.replaceState(history.state,'',url);document.documentElement.lang=saved
+ }
+}
+let modal;
+addEventListener('keydown',e=>{
+ if(modal?.open){
+  if(e.composedPath().some(el=>el.id==='list'))modal.querySelector('#list').onkeydown(e);
+  e.stopImmediatePropagation()
+ }
+},true);
+document.addEventListener('DOMContentLoaded',()=>{
+ const host=document.createElement('lc-navigation');
+ host.dataset.id=id;
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML=`<style></style>
+ <nav>
+  <a id="atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21zM9 3v15.5M15 5.5V21"/></svg><span></span></a>
+  <button id="switch" aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+ </nav>
+ <dialog aria-labelledby="heading">
+  <header><h2 id="heading"></h2><button id="locale" hidden></button><button id="close" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
+  <div id="tourTools" hidden><a id="startTour"></a><select id="stopChoice"></select></div>
+  <div id="list"></div>
+  <footer><a id="return"></a><a id="credits" target="_blank" rel="noopener"></a><a href="https://world.pja.fyi/" target="_blank" rel="noopener">Living World <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></footer>
+ </dialog>`;
+ const $=selector=>root.querySelector(selector);
+ $('style').textContent=":host{all:initial;position:fixed;top:max(var(--p,var(--pad,18px)),env(safe-area-inset-top));left:max(var(--p,var(--pad,18px)),env(safe-area-inset-left));z-index:2;color:#f5fbff;font:500 15px/1.3 \"Segoe UI\",Arial,sans-serif;--mint:#9aefde;--edge:1px solid #d5faff30}\n*{box-sizing:border-box}\nsvg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}\nbutton,a{font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;background:none;border:0;padding:0;border-radius:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}\nbutton:hover,a:hover{background:#a1efd91a}\n:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}\nnav,dialog{background:rgba(9,30,44,.91);backdrop-filter:blur(16px);border:var(--edge);box-shadow:0 6px 24px #03192638;border-radius:15px}\nnav{display:flex;padding:3px;align-items:center;gap:1px;max-width:calc(100vw - 130px)}\nnav>*{height:40px;padding:0 12px}\n#atlas{font-size:14px;color:var(--mint);font-weight:600;flex:none}\n#switch{font-weight:650;font-size:17px;letter-spacing:-.02em;min-width:0}\n#switch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}\n#switch svg{width:17px;color:var(--mint)}\nnav:before{content:'';height:22px;border-left:var(--edge);order:1}\n#switch{order:2}\ndialog{padding:0;margin:auto;width:min(380px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 26px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow:hidden;background:#0a2334f7;color:#f6fafc;border-radius:22px}\ndialog[open]{display:flex;flex-direction:column}\ndialog::backdrop{background:#03142187}\nheader,footer{display:flex;align-items:center;justify-content:space-between;flex:none;padding:10px 12px 8px 20px}\nheader{border-bottom:var(--edge)}\n#close{width:42px;height:42px;background:#a0d4ef12;border-radius:50%}\nh2{font-size:21px;letter-spacing:-.03em;margin:0}\n#list{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:6px 9px;min-height:0}\n#list a{justify-content:flex-start;padding:9px;gap:13px;border-radius:13px}\n#list svg.cover{margin:0;width:68px;height:44px;stroke:none;border-radius:8px;object-fit:cover;background:#173847}\n#list strong,#list small{display:block}\n#list strong{font-size:16px;letter-spacing:-.015em}\n#list small{color:#aac2cf;font-size:12px;margin-top:3px}\n#list svg{margin-left:auto;color:var(--mint);width:16px}\nfooter{border-top:var(--edge);padding:4px 10px}\nfooter a{color:#aac2cf;font-size:13px;padding:0 10px;min-height:44px}\n#return{color:var(--mint);font-weight:600;font-size:14px}\n#return:before{content:'←';font-size:18px}\n@media(max-width:980px),(max-height:550px){\n #atlas span{display:none}\n #atlas,#switch{padding:0 9px}#switch{font-size:16px;gap:5px}\n}\n@media(max-width:735px){:host{top:max(11px,env(safe-area-inset-top));left:max(11px,env(safe-area-inset-left))}}\n@media(max-width:380px){nav{max-width:calc(100vw - 122px)}#switch{font-size:15px}#switch svg{width:14px}}\n@media(max-height:550px){\n :host{top:11px;left:11px}\n nav{max-width:132px}#switch{font-size:13px;padding:0 5px}\n #switch span{display:none}\n #switch:before{content:attr(data-short)}\n\n header{padding-block:5px}h2{font-size:18px}\n}\n@media(max-width:700px){:host([data-id=khabarovsk]) nav{max-width:calc(100vw - 183px)}:host([data-id=khabarovsk]) #switch{font-size:14px;padding-inline:5px}}\n\nfooter svg{width:14px;height:14px}\n#locale[hidden]{display:none}\n#locale{margin-left:auto;margin-right:8px;min-width:42px;height:40px;color:var(--mint);font-size:14px}\n@media(max-width:365px) and (min-height:551px){\n :host([data-id=khabarovsk]) nav{max-width:calc(100vw - 169px)}\n :host([data-id=khabarovsk]) #switch{font-size:13px;gap:2px;padding-inline:4px}\n :host([data-id=khabarovsk]) #atlas{padding:0 8px}\n}\n#list{position:relative;overflow-anchor:none;padding:0 9px;max-height:75dvh}\n#list:before{display:block;content:\"\";height:var(--extent,0)}\n#list a{position:absolute;left:9px;right:9px;height:62px}\n#list a span{min-width:0}#list strong,#list small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#list img{width:68px;height:44px;object-fit:cover;border-radius:8px;flex:none}\n#list img:not([src]){display:none}\n#startTour[hidden]{display:none}\n#startTour{margin:10px 12px 4px;flex:none;min-height:42px;font-size:14px;font-weight:650;color:#ffdb91;background:#ffdb9112}\n#startTour:hover{background:#ffdb9124}\n@media(max-height:460px){#startTour{margin:3px 8px;min-height:32px}}\n#tourTools:not([hidden]){display:flex;align-items:center;gap:6px;flex:none;padding:6px 12px;border-bottom:var(--edge)}\n#stopChoice{border-radius:9px;color:#e3f4fb;background:#15364a;border:var(--edge);font:inherit;font-size:14px;height:40px;padding:0 6px;min-width:0;flex:1}\n#startTour{order:2;margin:0;min-height:40px;padding:0 12px}\n@media(max-width:480px){footer a{padding:0 4px;font-size:12px}footer svg{display:none}}\n";
+ modal=$('dialog');
+ root.addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(a&&(a.id==='startTour'||a.id==='atlas'||a.id==='return'||a.dataset.city))carryView(e,a,transit)
+ });
+ const toggle=$('#switch'),atlas=$('#atlas'),list=$('#list');
+ function translate(){
+  if(!city)return;
+  const lang=locale(),ru=lang==='ru';
+  document.body.dataset.locale=lang;
+  $('#credits').href=new URL('credits.html#'+lang,atlasBase);
+  $('#credits').textContent=ru?'Источники':'Credits';
+  const start=$('#startTour');
+  $('#tourTools').hidden=!city.tour;
+  if(city.tour){
+   start.href=cityLink(city,lang,true,siteBase);
+   const choice=$('#stopChoice');
+   choice.ariaLabel=ru?'Остановка экскурсии':'Tour stop';
+   choice.replaceChildren(...Array.from({length:city.stops},(_,i)=>new Option((ru?'Остановка ':'Stop ')+(i+1),i+1)));
+   const updateStop=()=>{
+    const u=new URL(cityLink(city,lang,true,siteBase));
+    u.searchParams.set('stop',choice.value);start.href=u.href;
+    start.textContent=ru?'К экскурсии →':'Open tour →'
+   };
+   choice.onchange=updateStop;updateStop()
+  }
+  for(const [key,rus,eng] of [
+   ['search','Поиск мест','Find places'],['tour','Экскурсия','Tour'],['north','Север сверху','Face north'],
+   ['plus','Приблизить','Zoom in'],['minus','Отдалить','Zoom out'],['home','Начальный вид','Reset view'],
+   ['info','О карте','About this map'],['move','Движение','Traffic'],['motion','Движение','Traffic']
+  ]){
+   const el=document.querySelector('button#'+key);
+   if(el)el.title=el.ariaLabel=ru?rus:eng
+  }
+  $('nav').ariaLabel=ru?'Навигация по атласу':'Atlas navigation';
+  $('#atlas span').textContent=ru?'Атлас':'Atlas';
+  atlas.title=atlas.ariaLabel=$('#return').textContent=ru?'К атласу':'Back to atlas';
+  atlas.href=$('#return').href=atlasLink(atlasBase,id,lang);
+  $('#switch span').textContent=city.name[lang];toggle.dataset.short=ru?'Города':'Cities';
+  toggle.title=$('#heading').textContent=ru?'Другой город':'Switch city';
+  toggle.ariaLabel=city.name[lang]+' · '+toggle.title;
+  $('#locale').textContent=ru?'EN':'RU';
+  $('#locale').ariaLabel=ru?'English':'Русский';
+  $('#close').ariaLabel=ru?'Закрыть':'Close';
+  if(modal.open)render()
+ }
+ const menuRows=windowList(list,62,()=>{
+  const a=document.createElement('a');
+  a.innerHTML='<img alt="" decoding="async" loading="lazy"><span><strong></strong><small></small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  a.firstChild.onerror=()=>a.firstChild.removeAttribute('src');return a
+ },(row,c)=>{
+  const lang=locale();row.dataset.city=c.id;row.href=cityLink(c,lang,false,siteBase);
+  row.querySelector('strong').textContent=c.name[lang];
+  row.querySelector('small').textContent=c.localOnly?(lang==='ru'?'Локальная версия':'Local preview'):c.region[lang];
+  if(c.cover)row.firstChild.src=new URL('thumbs/'+c.id+'.webp',atlasBase).href;
+  else row.firstChild.removeAttribute('src')
+ });
+ list.onkeydown=e=>menuRows.step(e,$('#close'));
+ function render(){
+  const lang=locale(),cmp=new Intl.Collator(lang);
+  const rows=cities.filter(c=>c.status==='live'&&c.id!==id).sort((a,b)=>cmp.compare(a.name[lang],b.name[lang]));
+  menuRows.set(rows,lang,list.scrollTop)
+ }
+ toggle.onclick=()=>{
+  const playing=document.querySelector('#playFilm[data-mode="pause"],#autoplay[aria-pressed="true"],#tourPlay[aria-pressed="true"]');
+  if(playing?.getClientRects().length)playing.click();
+  if(city.tour){
+   const q=new URLSearchParams(location.search),select=$('#stopChoice');
+   select.value=String(Math.max(1,Math.min(city.stops,parseInt(q.get('stop'))||1)));select.onchange()
+  }
+  syncLocaleButton();modal.showModal();list.scrollTop=0;render();toggle.setAttribute('aria-expanded','true')
+ };
+ $('#close').onclick=()=>modal.close();
+ modal.onclick=e=>{
+  const r=modal.getBoundingClientRect();
+  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
+ };
+ modal.onclose=()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true})};
+ addEventListener('pagehide',()=>{if(modal.open)modal.close()});
+ const languages=document.querySelector('#languages');
+ // The original Amur tour hides its RU/EN bar in short landscape windows.
+ function syncLocaleButton(){
+  $('#locale').hidden=false
+ }
+ $('#locale').onclick=()=>languages.querySelector('button[lang="'+(locale()==='en'?'ru':'en')+'"]').click();
+ addEventListener('resize',()=>{if(modal.open)syncLocaleButton()});
+ languages.addEventListener('click',e=>{
+  if(e.target.closest('button'))queueMicrotask(()=>saveLanguage(locale()))
+ });
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ addEventListener('pageshow',e=>{
+  const saved=backLanguage();
+  if(e.persisted&&saved&&saved!==locale())languages.querySelector('button[lang="'+saved+'"]')?.click()
+ });
+ const style=document.createElement('style');
+ style.textContent=`body.lc-ready>header{display:none}
+ @media(max-height:550px){
+  body.lc-ready:has(aside:not([hidden])) lc-navigation{left:auto;right:calc(124px + env(safe-area-inset-right,0px));top:12px}
+  body.lc-ready:has(aside:not([hidden])) #skystrip{top:64px;right:12px;max-width:49vw}
+  body.lc-ready:has(aside:not([hidden])) lc-navigation[data-id=khabarovsk]{top:85px;right:var(--pad)}
+ }`;
+ style.textContent+="body.lc-ready{--lc-ink:#0b2232;--lc-sea:#9aefde;--lc-sun:#ffdb91;--lc-line:#d5faff30;--lc-font:\"Segoe UI\",Arial,sans-serif}\nbody.lc-ready :is(#languages,#dock,#bottom,#controls,#lightModes,#conditionsButton,#trip,#film,aside.glass,#watch){\n background:rgba(9,30,44,.93)!important;border:1px solid var(--lc-line)!important;border-radius:15px!important;\n color:#f5fbff!important;box-shadow:0 6px 24px #03192638!important;font-family:var(--lc-font)!important\n}\nbody.lc-ready :is(#dock,#bottom,#controls,#languages,#lightModes,#routeBar,#tourKeys,#transport) button{\n font-family:var(--lc-font)!important;border-radius:10px!important;touch-action:manipulation;transition:background-color .14s,color .14s\n}\nbody.lc-ready :is(#dock,#bottom)>button{font-weight:600!important;color:#f5fbff!important}\nbody.lc-ready :is(#dock,#bottom)>#tour{background:var(--lc-sun)!important;color:var(--lc-ink)!important}\nbody.lc-ready :is(#languages,#lightModes,#controls,#dock,#bottom) button:is([aria-pressed=true],.active,.selected),\nbody.lc-ready[data-locale=ru] #languages button[lang=ru],body.lc-ready[data-locale=en] #languages button[lang=en]{\n background:var(--lc-sea)!important;color:var(--lc-ink)!important\n}\nbody.lc-ready #controls button{color:#f5fbff;border-color:var(--lc-line)!important}\nbody.lc-ready #controls #north{color:var(--lc-sea)}\nbody.lc-ready :is(#routeBar,#tourKeys,#transport) :is(#next,#tourNext,#nextFilm){background:var(--lc-sun)!important;color:var(--lc-ink)!important}\nbody.lc-ready :is(button,input,select,a):focus-visible{outline:2px solid var(--lc-sea)!important;outline-offset:2px}\n@media(hover:hover){body.lc-ready :is(#dock,#bottom,#languages,#controls,#lightModes) button:hover{background-color:#a1efd926;filter:brightness(1.1)}}\n@media(min-width:950px) and (min-height:600px){\n body.lc-ready :is(#dock,#bottom){gap:4px;padding:4px}\n body.lc-ready :is(#dock,#bottom)>button{font-size:14px!important;min-height:42px}\n body.lc-ready #controls button{width:42px;min-height:42px}\n body.lc-ready #languages button{min-width:40px;min-height:36px;font-size:13px;font-weight:650}\n}\n@media(prefers-reduced-motion:reduce){body.lc-ready button{transition:none!important}}\n@media(max-height:550px){\n body.lc-ready:has(lc-navigation):not(:has(aside:not([hidden]))) #skystrip{left:50%!important;right:auto!important;top:10px!important;transform:translateX(-50%)!important;max-width:calc(100vw - 300px)}\n}\n@media(max-height:550px) and (max-width:510px){\n body.lc-ready:has(lc-navigation):not(:has(aside:not([hidden]))) #skystrip{top:65px!important;max-width:94vw}\n}\n/* Sochi's motion panel fills the left column in landscape. Restore navigation on close. */\n@media(max-height:520px){\n body.lc-ready:has(#sims:not([hidden])) lc-navigation[data-id=sochi]{visibility:hidden}\n body.lc-ready:has(lc-navigation[data-id=sochi]):has(#sims:not([hidden])) #skystrip{left:auto!important;right:9px!important;top:8px!important;transform:none!important;max-width:50vw}\n}\n";
+ document.head.append(style);
+ // Keep native listeners, keyboard order, and all city-specific tools.
+ const dock=document.querySelector('#dock,#bottom'), controls=document.querySelector('#controls');
+ function order(group,ids){
+  if(!group)return;
+  for(const key of ids.reverse()){
+   const el=group.querySelector(':scope > button#'+key);
+   if(el)group.prepend(el)
+  }
+ }
+ order(dock,['search','tour','motion','move']);
+ order(controls,['north','plus','minus','home','labels']);
+ const glyph=dock?.querySelector('#tour svg');
+ if(glyph)glyph.innerHTML='<path d="M5 18h11a4 4 0 0 0 0-8H8a3 3 0 0 1 0-6h5"/><circle cx="5" cy="18" r="2.6" fill="currentColor"/><path d="m13 1 5 3-5 3Z" fill="currentColor"/>';
+ document.body.insertBefore(host,document.querySelector('header'));
+ if(city)document.body.classList.add('lc-ready');else host.hidden=true;
+ if(city)translate();
+ // A saved registry keeps the menu usable during network failures.
+ fetch(new URL('cities.json',atlasBase),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(raw=>{
+  const updated=register(raw,center);
+  const current=updated.find(c=>c.id===id);
+  if(current){cities=updated;city=current;host.hidden=false;document.body.classList.add('lc-ready');translate()}
+ }).catch(()=>{});
+});
+
+})();
