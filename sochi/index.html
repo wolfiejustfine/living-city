@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Живой Сочи · Living City</title>
+<link rel="canonical" href="https://wolfiejustfine.github.io/living-city/sochi/">
+<meta name="description" content="Живой Сочи — интерактивная 3D-карта. Морской вокзал, река Сочи и зелёные склоны.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Живой Сочи · Living Sochi">
+<meta property="og:description" content="Explore central Sochi and its harbour in 3D. Русский / English.">
+<meta property="og:url" content="https://wolfiejustfine.github.io/living-city/sochi/">
+<meta property="og:image" content="https://wolfiejustfine.github.io/living-city/sochi/social.jpg">
+<meta property="og:image:alt" content="Sochi on the Black Sea. Map data © OpenStreetMap contributors.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Alan Kodzaev">
+<script>"use strict";(()=>{var c="living-city.sochi.language";function g(n,t,r){for(let e of[n,t])if(e==="ru"||e==="en")return e;for(let e of r){let o=e.toLowerCase().split(/[-_]/)[0];if(o==="ru"||o==="en")return o}return"en"}function a(){let n;try{n=localStorage.getItem(c)}catch{}let t=new URL(location.href).searchParams.get("lang");document.documentElement.lang=g(t,n,navigator.languages||[navigator.language])}a();})();
+</script>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--a:#9de9d9;--p:clamp(14px,2.1vw,32px);--bg:rgba(13,33,45,.93);--edge:1px solid #d5faff30;--b:max(var(--p),env(safe-area-inset-bottom))}
+body{height:100dvh;margin:0;background:#112a38;color:#f5fbfb;font:15px/1.45 'Segoe UI',Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit;border:0;background:transparent;border-radius:10px}
+button{cursor:pointer;min-height:42px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:550;transition:background .15s}
+button:hover,select:hover{background:#d9f9ff18}button:disabled{opacity:.35}button[aria-pressed=true],.primary,.primary:hover{color:#102d38;background:var(--a)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffbd86;outline-offset:1px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-underline-offset:3px}
+#map,canvas,.shade,.labels,#boot{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}.shade,.labels{pointer-events:none}
+.shade{background:linear-gradient(#04172685,transparent 22%,transparent 77%,#0315247a)}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .28s;white-space:nowrap;line-height:1;text-shadow:0 1px 3px #101e2c,0 0 7px #081923,0 0 3px #081923;font-size:13px;font-weight:600}
+.lb.in:not(.cut){opacity:1}.water{font:italic 20px Georgia,serif;letter-spacing:.13em;color:#e3f7ff}
+.st{font-size:11px}.hood{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+header,.glass,footer{position:fixed}header{top:var(--p);left:var(--p);pointer-events:none;display:flex;align-items:center;gap:14px;text-shadow:0 1px 6px #08233599}
+header svg{stroke:#94ecdb;width:56px;height:auto;filter:drop-shadow(0 1px 4px #124151)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.1vw,36px);line-height:1.12;letter-spacing:-.043em;font-weight:620}
+small,#kind,.brand{letter-spacing:.17em;font-weight:700;font-size:11px;text-transform:uppercase;color:var(--a)}
+.brand{color:#fff;font-size:10px;display:block;margin-bottom:3px;letter-spacing:.24em}
+.glass,dialog{background:var(--bg);backdrop-filter:blur(15px);border:var(--edge);box-shadow:0 5px 25px #06182630;border-radius:17px}
+#languages,#dock,#controls,nav{display:flex;padding:5px;gap:3px}#languages{right:var(--p);top:var(--p);border-radius:14px}#languages button{min-height:33px;padding:0 11px;font-size:13px}
+#dock{left:50%;bottom:var(--b);transform:translateX(-50%);white-space:nowrap}#dock button{padding:0 16px}
+#controls{right:var(--p);top:50%;transform:translateY(-50%);flex-direction:column}#controls button{width:41px;padding:0}#controls button+button{border-top:1px solid #ffffff0f}#north svg{color:#ffb582}
+footer{bottom:var(--b);left:var(--p);font-size:11px;text-shadow:0 1px 3px #092537,0 0 4px #082135}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+aside{left:var(--p);width:min(346px,100% - var(--p)*2);bottom:calc(var(--b) + 77px);padding:21px;max-height:calc(100dvh - 200px);overflow:auto;overscroll-behavior:contain}
+.close{position:absolute;right:9px;top:9px;padding:0;width:40px}h2{font-size:23px;margin:6px 0 9px;line-height:1.18;letter-spacing:-.025em;padding-right:24px}p{color:#d7e4ea}
+input,select{background:#f2fbff0e;border:var(--edge);width:100%;min-height:43px;padding:8px 11px;outline:none}
+input::placeholder{color:#b4c8d0}option{background:#142e3c}#results{margin:10px -8px -5px;overflow:auto;max-height:min(41dvh,385px);scrollbar-width:thin}
+#results button{width:100%;text-align:left;justify-content:flex-start;font-weight:400;padding:10px;line-height:1.2}
+em{font:11px monospace;color:var(--a);margin-right:5px}
+dialog{max-width:min(465px,95vw);max-height:85dvh;color:white;padding:25px}dialog::backdrop{background:#04121d80}
+dialog p,details{margin-top:13px;font-size:14px}dialog a{color:var(--a)}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:11px}
+#boot{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#194359,#0a2030);z-index:5;padding:24px}
+#boot svg{width:120px;height:auto;margin:0 auto 20px}#boot h2{padding:0;font-size:clamp(26px,4vw,47px)}#boot p{font-size:14px;margin:10px auto 20px;max-width:380px}
+#boot:after{content:'';margin:auto;width:120px;height:2px;background:var(--a);animation:breathe 1.5s ease-in-out infinite alternate}
+#boot:has(button:not([hidden])):after{display:none}@keyframes breathe{from{transform:scaleX(.2);opacity:.2}}
+@media(max-width:850px){footer{bottom:5px;left:12px;font-size:10px}#dock{bottom:max(26px,var(--b))}#dock button{font-size:14px;padding:0 11px}aside{bottom:90px}}
+@media(max-width:610px){
+header svg{display:none}header{max-width:calc(100% - 125px);top:16px}h1{font-size:clamp(17px,5.6vw,24px)}.brand{font-size:9px}#languages button{padding:0 9px}#languages{padding:4px}
+#dock{width:max-content;max-width:calc(100vw - 18px);gap:0}#dock button{padding:0 9px;gap:5px;font-size:13px}#dock svg{width:17px}
+aside{padding:16px;max-height:calc(100dvh - 172px);font-size:14px}aside h2{font-size:20px}#results{max-height:min(36dvh,300px)}#controls{right:10px;top:auto;bottom:calc(95px + env(safe-area-inset-bottom));transform:none}#controls button{width:35px;min-height:38px}
+body:has(aside:not([hidden])) #controls{display:none}.water{font-size:16px}
+}
+@media(max-height:520px){header{display:none}body:has(aside:not([hidden])) #controls{display:none}aside{bottom:auto;top:9px;max-height:calc(100dvh - 18px);width:43vw;padding:15px}#dock{left:auto;right:10px;transform:none;bottom:12px}#dock #search svg{display:none}#controls{flex-direction:row}footer{bottom:4px}body:has(aside:not([hidden])) footer{display:none}#results{max-height:calc(100dvh - 166px)}}
+@media(max-width:365px){#dock #search svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header a.brand{pointer-events:auto;font:600 12px/1.35 'Segoe UI',Arial,sans-serif;letter-spacing:.02em;width:fit-content;margin:3px 0 0;text-transform:none;text-decoration:none;text-shadow:0 1px 5px #061826}
+header a.brand:hover,header a.brand:focus-visible{text-decoration:underline}
+@media(max-width:610px){header a.brand{font-size:11px}}
+@media(max-height:520px){body:has(aside:not([hidden])) footer{display:block;bottom:2px;left:auto;right:9px;font-size:9px}#dock{bottom:19px}}
+
+#dock{border-radius:18px}#dock button{font-size:14px;padding:0 12px}
+#dock .jump{font-weight:500;color:#e3f6f7}
+#dock #search{background:var(--a);color:#082e38}
+#dock #info{border-left:1px solid #ffffff25;border-radius:0 12px 12px 0}
+#dock #info span{display:none}
+#story:empty{display:none}#kind{padding-right:26px}
+#return{margin:14px 0 0;padding:0 12px;background:#a0ddff13;color:var(--a);font-size:14px}
+#name{overflow-wrap:anywhere}
+header{filter:drop-shadow(0 1px 5px #082335b0)}
+header a.brand{letter-spacing:.035em;text-transform:none;font-size:11px}
+.lb.mark{font-weight:600;letter-spacing:.015em}
+.lb.mark:before{content:"";display:block;width:6px;height:6px;border:1.5px solid white;margin:0 auto 5px;background:#0b6d79;border-radius:50%;box-shadow:0 1px 4px #102e37}
+
+#dock #search[aria-pressed=true]{color:white;background:#ffffff20}
+#dock .jump[aria-pressed=true]{color:#102d38}
+#dock{border-radius:18px}
+#dock .jump{padding-inline:13px}
+#controls{top:48%}
+#story{line-height:1.55}
+#results button:hover{background:#a4f6e81f}
+#results button{overflow-wrap:anywhere}
+#results button::after{content:'›';font-size:20px;margin-left:auto;color:var(--a)}
+#results button em{font:12px monospace}
+#info{min-width:40px}
+#name{font-size:22px}
+header h1{font-weight:650}
+.lb.water{letter-spacing:.065em;font-size:clamp(16px,1.56vw,22px)}
+.lb.mark{font-size:14px}
+.lb.crossing{translate:0 -17px}.lb.crossing:before{display:none}.lb.crossing:after{content:"";display:block;width:6px;height:6px;border:1.5px solid white;margin:5px auto 0;background:#0b6d79;border-radius:50%;box-shadow:0 1px 4px #102e37}
+.lb.hood{font-size:11px;font-weight:550}
+@media(max-width:950px){footer{bottom:4px}#dock{bottom:25px}aside{bottom:90px}}
+@media(max-width:610px){#controls{top:auto}#dock .jump{font-size:13px;padding:0 9px}#dock [data-go="arboretum"]{display:none}#dock #search{font-size:13px}#name{font-size:19px}#story{font-size:14px}}
+@media(max-width:460px){#dock [data-go="riviera"]{display:none}}
+@media(max-height:520px){#dock{bottom:19px;right:9px}#controls{top:50%;bottom:auto;transform:translateY(-50%);flex-direction:row}#controls button{min-height:36px;width:37px}body:has(aside:not([hidden])) .jump{display:none}#dock [data-go="arboretum"]{display:none}#results{max-height:calc(100dvh - 163px)}}
+@media(max-height:520px) and (max-width:570px){#dock .jump{display:none}}
+@media(max-width:350px){header{left:10px}#languages{right:9px}#dock button{padding-inline:8px}}
+@media(max-width:610px){h1{font-size:clamp(15px,4.7vw,23px)}header{max-width:calc(100% - 114px)}}
+@media(max-width:520px){#dock [data-go="riviera"]{display:none}}
+@media(max-height:520px){#dock [data-go="riviera"]{display:none}}
+@media(max-width:390px){header h1{max-width:150px;line-height:1.04;font-size:19px}}
+.lb.mark{font-size:13px;text-shadow:0 1px 3px #0e2634,0 0 6px #0e2634}
+.lb.water{font-style:italic;letter-spacing:.045em}
+.brand{margin-top:5px;font-size:10px;letter-spacing:.13em}
+@media(max-width:365px){#dock [data-go="harbour"]{display:none}.brand{font-size:9px}}
+@media(max-width:610px){#name{font-size:18px}}
+@media(max-height:520px){aside{width:46vw;padding:12px 14px}#name{font-size:17px;margin:4px 0 7px}#story{font-size:13px;line-height:1.32}#return{margin-top:9px;min-height:36px}#kind{font-size:10px}#results{max-height:calc(100dvh - 163px)}}
+#skystrip{position:fixed;top:var(--p);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px)}
+#lightModes{display:flex;align-items:center;padding:4px;gap:2px;background:var(--bg);border:var(--edge);border-radius:15px;box-shadow:0 4px 16px #091c2a22}
+#lightModes button{font-size:13px;min-height:34px;padding:0 14px;gap:6px}
+#lightModes svg{width:16px;height:16px}
+#conditionsButton{margin:4px auto 0;min-height:27px;font-size:12px;padding:2px 11px;gap:9px;color:#f2fafb;border-radius:12px;background:#0e202fe6;white-space:nowrap;box-shadow:0 2px 8px #16253818}
+#when{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
+#conditions{font-weight:500}#conditionsButton svg{width:13px;height:13px;opacity:.76}
+#conditionsButton:hover{background:#152c37}
+#weatherInfo{color:var(--a);font-weight:600}
+#skystrip[data-mode=sunset] #lightModes [aria-pressed=true]{background:#ffd096}
+#skystrip[data-mode=night] #lightModes [aria-pressed=true]{background:#b4cdfb}
+#skystrip[data-weather=model] #when:before{content:'';display:inline-block;width:6px;height:6px;background:var(--a);margin:0 6px 2px 0;border-radius:50%}
+@media(min-width:981px) and (max-width:1280px){#skystrip{left:58%}#lightModes button{padding-inline:10px}}
+@media(max-width:980px) and (min-height:521px){
+ #skystrip{top:83px}#lightModes button{min-height:36px;padding:0 12px}
+ aside{max-height:calc(100dvh - 255px)}
+ #results{max-height:calc(max(88px, 100dvh - 419px))}
+}
+@media(max-width:480px){#lightModes svg{display:none}#lightModes button{padding-inline:clamp(8px,3vw,13px)}#conditionsButton{font-size:11px}}
+@media(max-height:520px){
+ #skystrip{top:10px;left:10px;transform:none}
+ #lightModes button{padding:0 10px;min-height:32px;font-size:12px}
+ #lightModes svg{display:none}#conditionsButton{margin-left:0;font-size:11px}
+ body:has(aside:not([hidden])) #skystrip{left:auto;right:9px;top:61px}
+ body:has(aside:not([hidden])) #conditionsButton{margin-right:0;margin-left:auto}
+}
+@media(max-height:520px) and (max-width:530px){body:has(aside:not([hidden])) #skystrip{display:none}#lightModes button{padding:0 7px}}
+@media(max-width:370px) and (max-height:520px){#skystrip{top:64px}#controls{flex-direction:column;right:8px}#controls button{min-height:30px}}
+#optWeather{background:#9de9d91f;color:var(--a);margin-top:12px}
+#skystrip{z-index:2}dialog{overflow:auto}
+@media(min-width:981px) and (max-width:1120px) and (min-height:521px){#skystrip{left:60%}header h1{font-size:23px}}
+@media(max-width:350px){#lightModes button{padding-inline:7px}#conditionsButton{padding-inline:6px;gap:4px;font-size:10px}}
+@media(max-width:390px) and (min-height:521px){#skystrip{top:80px}}
+
+.skyrow{display:flex;align-items:center;justify-content:center;gap:4px}
+.skyrow #conditionsButton{margin:4px 0 0}
+#horizon{gap:4px;color:#ffdcac;background:#102633e8;border:var(--edge);font-size:12px;padding:3px 11px;min-height:27px;border-radius:12px;margin:4px 0 0}
+#horizon:hover{background:#324352}
+@media(max-height:520px){.skyrow{justify-content:flex-start}body:has(aside:not([hidden])) .skyrow{justify-content:flex-end}}
+@media(max-width:480px),(max-height:520px){#horizon{font-size:11px;padding-inline:8px}}
+@media(min-height:521px) and (max-width:980px){
+ #skystrip{top:68px}
+ aside{max-height:calc(100dvh - 253px)}
+ #controls{top:auto;bottom:93px;transform:none}
+}
+@media(min-width:981px) and (max-height:680px) and (min-height:521px){aside{max-height:calc(100dvh - 224px)}}
+@media(max-height:520px) and (min-width:531px){body:has(aside:not([hidden])) #skystrip{top:59px}#lightModes button{padding-inline:9px}}
+@media(max-width:610px){#conditionsButton{max-width:calc(100vw - 24px)}#conditions{white-space:normal}}
+@media(max-width:365px){#skystrip{top:64px}#controls button{min-height:34px}}
+#weatherInfo{line-height:1.55}#optWeather{color:var(--a);background:#9de9d91f}
+#optWeather:hover{background:#9de9d936}#wxCredit{font-size:12px}
+@media(max-height:520px) and (min-width:531px){
+ body:has(aside:not([hidden])) #skystrip{top:8px;right:9px}
+ body:has(aside:not([hidden])) #languages{top:auto;bottom:20px;right:auto;left:var(--p)}
+ body:has(aside:not([hidden])) aside{max-height:calc(100dvh - 82px)}
+ body:has(aside:not([hidden])) #results{max-height:calc(100dvh - 224px)}
+}
+@media(min-height:521px) and (max-width:365px){#story{line-height:1.32;font-size:13px}#return{margin-top:8px}}
+#skystrip button:focus-visible{outline-offset:0}
+#dock #motion{color:var(--a);border-left:1px solid #ffffff25;border-radius:4px 11px 11px 4px}
+#dock #motion[aria-pressed=true]{color:#102d38;border-radius:10px}
+#sims{position:fixed;left:var(--p);bottom:calc(var(--b) + 77px);width:min(360px,100vw - 2*var(--p));padding:17px;max-height:calc(100dvh - 200px);overflow:auto;overscroll-behavior:contain}
+#sims h2{font-size:21px;letter-spacing:-.03em}
+#sims .close{top:12px;right:9px}
+#sims small,#watch small{letter-spacing:.13em;font-size:10px}
+#sims p{font-size:12px;line-height:1.45;margin:12px 0 0;color:#c5d6db}
+#layers,#rides{display:grid;gap:5px;margin:12px 0}
+#layers{grid-template-columns:repeat(3,1fr)}
+#rides{grid-template-columns:1fr 1fr;margin:8px 0}
+#sims button:not(.close){font-size:13px;padding:5px 7px;min-height:37px;background:#d3fbff10;line-height:1.22}
+#sims #layers button[aria-pressed=true]{color:var(--a);background:#78dac325;box-shadow:0 0 0 1px #78dac33d inset}
+#sims #layers button[aria-pressed=true]:before{content:'';border-radius:50%;width:6px;height:6px;background:currentColor}
+#rides button{justify-content:space-between;text-align:left}
+#rides button:after{content:'›';font-size:18px;color:var(--a)}
+#sims #rides button:hover{background:#d3fbff28}
+#sims .pause,#watch .pause{color:#ffd69c}
+#watch{display:flex;align-items:center;gap:7px;bottom:calc(var(--b) + 70px);left:50%;transform:translateX(-50%);padding:6px 6px 6px 15px;max-width:calc(100vw - 24px);width:max-content;font-size:14px;line-height:1.3}
+#watch small{display:block}#watch button{min-height:36px;padding:0 9px;background:#def6ff0e}
+#watch svg,#sims svg{width:17px}
+@media(max-width:1020px){#dock button,#dock .jump{padding-inline:9px}footer{bottom:4px}#dock{bottom:25px}}
+@media(max-width:770px){#dock [data-go="arboretum"]{display:none}#dock [data-go="riviera"]{display:none}}
+@media(max-width:520px){#dock [data-go="harbour"]{display:none}#dock #motion svg{display:none}#dock button,#dock .jump{font-size:13px;padding-inline:8px}#dock #search svg{display:none}}
+@media(max-width:610px) and (min-height:521px){
+ #sims{bottom:90px;max-height:calc(100dvh - 247px);padding:13px}
+ body:has(#sims:not([hidden])) #controls{display:none}
+ #watch{bottom:90px}
+ body[data-ride]:not([data-ride=""]) #controls{bottom:162px}
+}
+@media(max-height:520px){
+ #sims{top:9px;bottom:auto;left:9px;width:44vw;padding:12px;max-height:calc(100dvh - 18px)}
+ #sims button:not(.close){font-size:12px;padding:4px}
+ body:has(#sims:not([hidden])) :is(#controls,footer,.jump){display:none}
+ body:has(#sims:not([hidden])) #skystrip{left:auto;right:9px;transform:none;top:8px}
+ body:has(#sims:not([hidden])) #languages{top:auto;bottom:85px}
+ #watch{left:10px;bottom:24px;transform:none;font-size:13px;max-width:45vw;gap:4px;padding-left:9px}
+ body[data-ride]:not([data-ride=""]) #dock .jump{display:none}
+ #dock{bottom:19px}
+}
+@media(max-width:365px){#dock button,#dock .jump{padding-inline:6px}#watch{font-size:13px}}
+body:has(#sims:not([hidden])) #watch{display:none}
+@media(min-height:521px) and (max-width:365px){body[data-ride]:not([data-ride=""]) #controls button{min-height:31px}}
+#dock #tour{color:#ffd69c}
+#dock #tour svg{width:15px;fill:currentColor;stroke:none}
+@media(max-width:945px){#dock [data-go="arboretum"]{display:none}}
+@media(max-width:830px){#dock [data-go="riviera"]{display:none}}
+@media(max-width:690px){#dock [data-go="harbour"]{display:none}}
+@media(max-width:535px),(max-height:520px){#dock .jump{display:none}}
+@media(max-width:365px){#dock #tour svg{display:none}}
+.cinema :is(#dock,#controls,header,.labels,#horizon,#conditionsButton){display:none!important}
+#film{position:fixed;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom));width:min(594px,calc(100vw - 20px));padding:16px 21px 14px;border:1px solid #d5faff38;border-radius:20px;background:linear-gradient(115deg,#082330f7,#0b2533eb);box-shadow:0 12px 40px #00182150}
+#timeline{display:flex;gap:4px}
+#timeline span{flex:1;background:#ffffff32;height:3px;border-radius:3px;overflow:hidden}
+#timeline i{display:block;background:var(--a);height:100%;transform-origin:left}
+#filmTitle{font-size:11px;color:var(--a);text-transform:uppercase;letter-spacing:.13em;font-weight:650}
+.stripe,.transport,#picker{display:flex;align-items:center}
+#film #exitFilm{margin:0 -8px 0 auto;min-height:36px}
+#chapter{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.02em;color:#ffefcf}
+#caption{font-size:15px;line-height:1.4;margin:7px 0 14px;color:#e8f1f3;min-height:3em}
+#film button{padding:0 9px}
+.transport{gap:5px;position:relative}
+#picker{white-space:nowrap;cursor:pointer;position:relative;gap:2px;min-height:39px;background:#d9f9ff12;border-radius:11px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+#picker:focus-within{outline:2px solid #ffbd86}
+#chapters{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#chapters option{background:#102d38;color:white}
+#film svg{width:19px}
+#film #playFilm{min-width:106px;background:var(--a);color:#082330;font-size:14px}
+#tag{font-size:12px;color:#f5d399}
+#copyFilm{margin-left:auto}
+#copied:not(:empty){position:absolute;right:0;bottom:40px;padding:6px 12px;background:#102d38;border-radius:8px}
+.cinema footer{bottom:4px;left:10px;font-size:10px}
+@media(min-height:521px) and (max-width:980px){.cinema #skystrip{top:64px}}
+@media(max-width:610px),(max-height:520px){
+ #film{padding:12px 13px 10px;border-radius:15px}
+ #timeline{gap:3px}
+ #chapter{font-size:23px}
+ #caption{font-size:14px;line-height:1.31;margin:6px 0 10px;min-height:0}
+ #filmTitle{font-size:10px;letter-spacing:.075em}
+ #film button{padding:0 6px;min-width:32px;min-height:37px}
+ #film #playFilm{font-size:13px;min-width:94px}
+ #picker{padding:0 6px;font-size:12px}
+ .transport{gap:2px;justify-content:space-between}
+ #tag{position:absolute;bottom:calc(100% + var(--tag,0px));display:none}
+ #copyFilm{margin:0}
+ #film:has(#tag:not(:empty)) #filmTitle{font-size:0}
+ #film:has(#tag:not(:empty)) #tag{display:block;position:fixed;top:26px;left:14px;height:20px;color:var(--a);text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:bold}
+}
+@media(max-height:520px){
+ #film{width:clamp(282px,39vw,360px);left:9px;bottom:12px;transform:translateZ(0);max-height:calc(100dvh - 25px);overflow:auto}
+ .cinema #skystrip{top:8px;left:auto;right:9px;transform:none}
+ .cinema #languages{top:55px;right:9px}
+ .cinema footer{left:auto;right:9px}
+ #filmTitle{font-size:9px}
+ #caption{font-size:13px}
+ #chapter{font-size:21px}
+}
+@media(min-width:1000px) and (min-height:521px){
+ .cinema:not(.lc-ready) #skystrip{left:var(--p);transform:none}
+}
+@media(max-height:520px){#film #picker{padding:0 3px}#film #count{font-size:11px}}
+
+</style><link rel="modulepreload" href="./map-d858f0fc37468cbc.js"><link rel="preload" href="./data/0a4e451033ad1133.bin" as="fetch" crossorigin><link rel="icon" href="./skyline.svg"></head>
+<body>
+<div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 32 17 18 26 26 32 23M51 25 61 14 79 31M7 40H75M12 40V32H32V27H50V32H70V40M36 27V20L41 15 46 20V27M41 15V4M41 33V40M19 33V40M26 33V40M56 33V40M63 33V40M4 47Q13 43 22 47T40 47T58 47T76 47"/></svg>
+<div><h1 data-i="title"></h1><span class="brand" data-i="centre"></span></div></header>
+<div id="languages" class="glass" role="group" data-label="language"><button lang="ru" aria-label="Русский" id="ru">RU</button><button lang="en" aria-label="English" id="en">EN</button></div>
+
+<section id="skystrip" data-label="illumination">
+<div id="lightModes" role="group" data-label="illumination">
+<button data-light="now" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span data-i="now"></span></button>
+<button data-light="day" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><span data-i="day"></span></button>
+<button data-light="sunset" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 21h12M6 15a6 6 0 0 1 12 0M12 3v3M4 8l2 2m12 0 2-2"/></svg><span data-i="sunset"></span></button>
+<button data-light="night" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z"/></svg><span data-i="night"></span></button>
+</div>
+<div class="skyrow"><button id="conditionsButton" aria-haspopup="dialog"><time id="when"></time><span id="conditions"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button id="horizon" hidden><span data-i="horizon"></span><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px"><path d="M5 19 19 5M6 5h13v13"/></svg></button></div></section>
+<div class="glass drawer" id="controls">
+<button id="north" data-label="north"><svg viewBox="0 0 24 24"><path d="M12 2l6 19-6-4-6 4Z"/><path d="M12 2v15l-6 4Z" fill="currentColor"/></svg></button>
+<button id="plus" data-label="plus"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+<button id="minus" data-label="minus"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+<button id="home" data-label="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+<button id="labels" data-label="labels" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 8V5h14v3M12 5v14m-4 0h8"/></svg></button>
+</div>
+<div class="glass feedbox" id="dock">
+<button id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span data-i="places"></span></button>
+
+<button id="tour"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9Z"/></svg><span></span></button>
+<button class="jump" data-go="harbour" data-i="harbour"></button>
+<button class="jump" data-go="riviera" data-i="riviera"></button>
+<button class="jump" data-go="port" data-i="port"></button>
+<button class="jump" data-go="arboretum" data-i="arboretum"></button>
+<button id="motion" data-label="motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h8M2 12h6M4 17h7M13 5l8 7-8 7Z"/></svg><span data-i="motion"></span></button>
+<button id="info"  data-label="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span data-i="about"></span></button></div>
+
+<section class="glass" id="sims" hidden data-label="motion">
+<button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<small data-i="sim"></small><h2 data-i="motion"></h2>
+<div id="layers"></div><small data-i="follow"></small><div id="rides"></div><p data-i="simNote"></p></section>
+<div class="glass" id="watch" hidden><div><small data-i="sim"></small><strong id="trackname"></strong></div><button class="pause"></button><button id="unfollow" data-label="exitRide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<section id="film" hidden aria-labelledby="filmTitle">
+ <div id="timeline" aria-hidden="true"></div>
+ <div class="stripe"><span id="filmTitle"></span><button id="exitFilm"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+ <div id="words" aria-live="polite"><h2 id="chapter"></h2><p id="caption"></p></div>
+ <div class="transport">
+  <label id="picker"><span id="count"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><select id="chapters"></select></label>
+  <button id="backFilm"><svg viewBox="0 0 24 24"><path d="M16 5l-8 7 8 7"/></svg></button>
+  <button id="playFilm"></button>
+  <button id="nextFilm"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7"/></svg></button>
+  <span id="tag"></span>
+  <button id="copyFilm"><svg viewBox="0 0 24 24"><path d="M9 15l6-6M10 7l2-2a5 5 0 0 1 7 7l-2 2M14 17l-2 2a5 5 0 0 1-7-7l2-2"/></svg></button>
+  <span id="copied" role="status"></span>
+ </div>
+</section>
+
+<footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm"></a></footer>
+<aside class="glass panel" hidden aria-labelledby="name">
+<button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<div id="kind"></div><h2 id="name"></h2><p id="story" aria-live="polite"></p>
+<div id="lookup" hidden><input type="search" data-label="find" autocomplete="off"><div id="results"></div></div>
+<button id="return" data-i="all"></button></aside>
+<dialog aria-labelledby="info-title"><button class="close" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<small>Living City</small><h2 id="info-title" data-i="about"></h2>
+<p id="weatherInfo" aria-live="polite"></p><button id="optWeather" hidden></button>
+<p id="offlineNote" data-i="offlineNote"></p>
+<p data-i="wxNote"></p>
+<p id="wxCredit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+<p data-i="controls"></p><p data-i="motionNote"></p><p data-i="scope"></p><p data-i="accuracy"></p>
+<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm"></a> · ODbL · <a href="https://download.geofabrik.de/russia/south-fed-district.html" target="_blank" rel="noopener">Geofabrik</a><br>
+<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles · Mapzen / AWS</a> · SRTM · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">USGS, NASA</a><br>
+<a href="https://github.com/RealMithrandir/living-boston" target="_blank" rel="noopener" data-i="built"></a> · <a href="https://github.com/wolfiejustfine/living-city" data-i="source" target="_blank" rel="noopener"></a><br>
+<a href="https://world.pja.fyi/" target="_blank" rel="noopener" data-i="world"></a> · <a href="https://github.com/wolfiejustfine" target="_blank" rel="noopener" data-i="author"></a></p>
+<details><summary data-i="licenses"></summary><pre>MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details>
+</dialog>
+<div id="boot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 32 17 18 26 26 32 23M51 25 61 14 79 31M7 40H75M12 40V32H32V27H50V32H70V40M36 27V20L41 15 46 20V27M41 15V4M41 33V40M19 33V40M26 33V40M56 33V40M63 33V40M4 47Q13 43 22 47T40 47T58 47T76 47"/></svg>
+<h2 data-i="title"></h2><p role="status"></p><button class="primary" id="retry" hidden onclick="location.reload()"></button></div>
+<script>
+window.bootFailure=()=>{const en=document.documentElement.lang==='en';document.querySelector('#boot p').textContent=en?'Unable to load the map. Check your connection and WebGL 2 support.':'Карта не загрузилась. Проверьте соединение и поддержку WebGL 2.';const b=document.querySelector('#retry');b.textContent=en?'Try again':'Повторить';b.hidden=false};
+document.querySelector('#boot h2').textContent=document.documentElement.lang==='en'?'Living Sochi':'Живой Сочи';
+</script>
+<script type="module" src="./map-d858f0fc37468cbc.js" onerror="window.bootFailure()"></script>
+</body></html>
+
