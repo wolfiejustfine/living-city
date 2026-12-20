@@ -1,6 +1,11 @@
 // Only the fixed Open-Meteo endpoint is eligible for sharing. No location or credentials.
 ;(()=>{
  const original=window.fetch.bind(window), pending=new Map(),memory=new Map();
+ // Only definitive disposal cancels pending requests. BFCache can resume them.
+ const lifetime=new AbortController();
+ globalThis.addEventListener?.('pagehide',e=>{
+  if(!e.persisted){lifetime.abort();pending.clear();memory.clear()}
+ });
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const get=k=>{try{return JSON.parse(localStorage.getItem(k))||memory.get(k)}catch{return memory.get(k)}};
  const save=(k,v)=>{memory.set(k,v);try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -31,9 +36,10 @@
   if(old?.until>Date.now())throw Error('Weather cooldown');
   if(old?.at<=Date.now()&&Date.now()-old.at<ttl)try{return valid(old.raw,url)}catch{}
   for(let n=0;n<2;n++){
+   if(lifetime.signal.aborted)throw lifetime.signal.reason;
    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),hourly?9500:3100);
    try{
-    const r=await original(url.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,cache:'no-store',redirect:'error'});
+    const r=await original(url.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:globalThis.AbortSignal?.any?.([ctrl.signal,lifetime.signal])??ctrl.signal,cache:'no-store',redirect:'error'});
     if(!r.ok){
      const retry=r.headers.get('Retry-After');
      if(r.status===429||retry){
@@ -45,6 +51,7 @@
     const raw=valid(await r.text(),url);
     save(key,{at:Date.now(),raw});return raw
    }catch(e){
+    if(lifetime.signal.aborted)throw e;
     if(n||e.stop){if(!(get(key)?.until>Date.now()))save(key,{until:Date.now()+60000});throw e}
    }finally{clearTimeout(timer)}
    await sleep(550+Math.random()*180)
@@ -53,7 +60,14 @@
  window.fetch=async (input,opts={})=>{
   const u=new URL(input instanceof Request?input.url:input,location.href);
   if(document.querySelector('meta[name=lc-static]')&&u.origin!==location.origin)throw Error('Static preview');
-  if(u.origin!=='https://api.open-meteo.com'||u.pathname!=='/v1/forecast')return original(input,opts);
+  if(u.origin!=='https://api.open-meteo.com'||u.pathname!=='/v1/forecast'){
+   // Let the browser cancel outstanding tile reads when a user leaves mid-load.
+   if(u.origin===location.origin && u.pathname.endsWith('.bin') && !opts.keepalive && typeof AbortSignal!=='undefined' && AbortSignal.any){
+    const signal=opts.signal || (input instanceof Request && input.signal);
+    return original(input,{...opts,signal:signal?AbortSignal.any([signal,lifetime.signal]):lifetime.signal})
+   }
+   return original(input,opts)
+  }
   const signal=opts.signal;
   if(signal?.aborted)throw signal.reason;
   const k=u.href;
@@ -263,7 +277,7 @@ function windowList(box,pitch,create,bind){
  function paint(force=false){
   if(!box.getClientRects().length)return;
   const top=box.scrollTop,begin=Math.max(0,Math.floor(top/pitch)-3);
-  const end=Math.min(items.length,begin+39,Math.max(6,Math.ceil((top+box.clientHeight)/pitch)+3));
+  const end=Math.min(items.length,begin+39,Math.max(box.id==='list'?9:6,Math.ceil((top+box.clientHeight)/pitch)+3));
   const active=root.activeElement,focused=box.contains(active)?items.indexOf(active.record):-1;
   const extra=focused>=0&&(focused<begin||focused>=end)?focused:-1;
   if(!force&&first===begin&&last===end&&extra===spare)return;
@@ -295,9 +309,13 @@ function windowList(box,pitch,create,bind){
  }
  function set(next,rev,top=0){
   items=next;revision=rev;
-  box.style.setProperty('--extent',pitch*items.length+'px');
+  // A dialog sizes itself from its contents. Restored offsets also need the
+  // new scroll range first, otherwise the browser clamps them to the old one.
+  const extent=pitch*items.length+'px',early=top!==0||box.id==='list';
+  if(early)box.style.setProperty('--extent',extent);
   if(box.scrollTop!==top)box.scrollTop=top;
-  paint(true)
+  paint(true);
+  if(!early)box.style.setProperty('--extent',extent)
  }
  function focus(index){
   if(index<0||index>=items.length)return;
@@ -316,17 +334,25 @@ function windowList(box,pitch,create,bind){
   e.preventDefault();e.stopPropagation();
   if(next<0)previous.focus();else focus(Math.min(next,items.length-1))
  }
- box.addEventListener('scroll',()=>paint(),{passive:true});
- new ResizeObserver(()=>paint()).observe(box);
- return {set,focus,step}
+ const onScroll=()=>paint(),observer=new ResizeObserver(onScroll);
+ box.addEventListener('scroll',onScroll,{passive:true});
+ observer.observe(box);
+ function dispose(){
+  observer.disconnect();box.removeEventListener('scroll',onScroll);
+  pool.length=0;items=[];
+ }
+ return {set,focus,step,dispose}
 }
 
 // Isolated UI so page-wide button/dialog selectors cannot bind to our controls.
 const loader=document.currentScript, id=loader.dataset.city;
 const atlasBase=new URL('./',loader.src), siteBase=new URL('../',atlasBase);
 // Only retire the city canvas on definitive disposal. History snapshots keep their context.
+const observers=[];
 addEventListener('pagehide',e=>{
  if(e.persisted)return;
+ for(const o of observers)o.disconnect();
+ observers.length=0;
  for(const c of document.querySelectorAll('canvas')){
   if(c.id==='city'&&document.querySelector('#boot[hidden]'))c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   c.width=c.height=1
@@ -340,7 +366,7 @@ try{
   window.navigation?.updateCurrentEntry({state:{lc7:transit}})
  }else transit=''
 }catch{}
-const catalog={"version":1,"cities":[{"id":"kaliningrad","name":{"ru":"Калининград","en":"Kaliningrad"},"region":{"ru":"Калининградская область","en":"Kaliningrad Oblast"},"area":{"ru":"Балтика","en":"Baltic"},"lon":20.5101,"lat":54.7104,"tz":"Europe/Kaliningrad","status":"live","url":"https://wolfiejustfine.github.io/living-city/kaliningrad/","tour":"pregolya","description":{"ru":"10 остановок вдоль Преголи от Рыбной деревни до порта.","en":"10 stops along the Pregolya, from the Fishing Village to the port."},"cover":"data/kaliningrad.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KGD","stops":10},{"id":"anapa","name":{"ru":"Анапа","en":"Anapa"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":37.3167,"lat":44.895,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/anapa/","tour":"coast","description":{"ru":"8 остановок от маяка на высоком берегу до песчаных пляжей Анапской бухты.","en":"8 stops from the clifftop lighthouse to the sandy beaches of Anapa Bay."},"cover":"data/anapa.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KDA","stops":8},{"id":"gelendzhik","name":{"ru":"Геленджик","en":"Gelendzhik"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":38.047,"lat":44.575,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/gelendzhik/","tour":"bay","description":{"ru":"10 остановок от Геленджикской бухты до Маркотхского хребта.","en":"10 stops from Gelendzhik Bay to the Markotkh Ridge."},"cover":"data/gelendzhik.jpg","viewBox":[64,102,1010,207],"aliases":["gelendjik","gelendzhyk","gelendzhick"],"regionId":"KDA","stops":10,"scene":{"id":"sail","stop":1,"name":{"ru":"Яхта в бухте","en":"Yacht in the bay"}}},{"id":"tuapse","name":{"ru":"Туапсе","en":"Tuapse"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":39.076,"lat":44.108,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/tuapse/","tour":"coast","description":{"ru":"8 остановок от железнодорожного вокзала до скалы Киселёва.","en":"8 stops from the railway station to Kiselyov Rock."},"cover":"data/tuapse.jpg","viewBox":[46,105,1020,390],"aliases":["tuapsé"],"regionId":"KDA","stops":8,"scene":{"id":"train","stop":1,"name":{"ru":"Поезд у вокзала","en":"Train at the station"}}},{"id":"khabarovsk","name":{"ru":"Хабаровск","en":"Khabarovsk"},"region":{"ru":"Хабаровский край","en":"Khabarovsk Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":135.0719,"lat":48.4802,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/","tour":"amur","description":{"ru":"10 остановок от моста через Амур до городских прудов.","en":"10 stops from the Amur Bridge to the city ponds."},"cover":"data/khabarovsk.jpg","viewBox":[0,0,1200,424],"aliases":["habarovsk"],"regionId":"KHA","stops":10,"scene":{"id":"ferry","stop":7,"name":{"ru":"Речной трамвай","en":"River tram"}}},{"id":"vladivostok","name":{"ru":"Владивосток","en":"Vladivostok"},"region":{"ru":"Приморский край","en":"Primorsky Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":131.8855,"lat":43.1155,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/vladivostok/","tour":"bridges","description":{"ru":"8 остановок от железнодорожного вокзала через бухту Золотой Рог до острова Русский.","en":"8 stops from the railway station across Golden Horn Bay to Russky Island."},"cover":"data/vladivostok.jpg","viewBox":[0,0,1200,630],"aliases":["владик"],"regionId":"PRI","stops":8},{"id":"krasnodar","name":{"ru":"Краснодар","en":"Krasnodar"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Кубань","en":"Kuban"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/krasnodar/","tour":"kuban","lon":39.002,"lat":45.036,"aliases":["Екатеринодар","Yekaterinodar","Ekaterinodar"],"description":{"ru":"10 остановок от вокзала Краснодар-1 через центр города до стадиона.","en":"10 stops from Krasnodar-1 station through the city centre to the stadium."},"cover":"data/krasnodar.jpg","regionId":"KDA","stops":10},{"id":"novorossiysk","name":{"ru":"Новороссийск","en":"Novorossiysk"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/novorossiysk/","lon":37.816,"lat":44.708,"aliases":["Новоросс","Новорос","Novorossiisk","Novorossijsk","Цемесская бухта","Tsemess Bay"],"description":{"ru":"«Город у Цемесской бухты» · 14 остановок от морского порта до Малой земли и горного хребта.","en":"A city on Tsemess Bay · 14 stops from the seaport to Malaya Zemlya and the mountain ridge."},"cover":"data/novorossiysk.jpg","regionId":"KDA","tour":"bay","stops":14}]}, center=[-334.19629627750896, 826.3411824675745];
+const catalog={"version":1,"cities":[{"id":"kaliningrad","name":{"ru":"Калининград","en":"Kaliningrad"},"region":{"ru":"Калининградская область","en":"Kaliningrad Oblast"},"area":{"ru":"Балтика","en":"Baltic"},"lon":20.5101,"lat":54.7104,"tz":"Europe/Kaliningrad","status":"live","url":"https://wolfiejustfine.github.io/living-city/kaliningrad/","tour":"pregolya","description":{"ru":"10 остановок вдоль Преголи от Рыбной деревни до порта.","en":"10 stops along the Pregolya, from the Fishing Village to the port."},"cover":"data/kaliningrad.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KGD","stops":10},{"id":"anapa","name":{"ru":"Анапа","en":"Anapa"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":37.3167,"lat":44.895,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/anapa/","tour":"coast","description":{"ru":"8 остановок от маяка на высоком берегу до песчаных пляжей Анапской бухты.","en":"8 stops from the clifftop lighthouse to the sandy beaches of Anapa Bay."},"cover":"data/anapa.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KDA","stops":8},{"id":"gelendzhik","name":{"ru":"Геленджик","en":"Gelendzhik"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":38.047,"lat":44.575,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/gelendzhik/","tour":"bay","description":{"ru":"10 остановок от Геленджикской бухты до Маркотхского хребта.","en":"10 stops from Gelendzhik Bay to the Markotkh Ridge."},"cover":"data/gelendzhik.jpg","viewBox":[64,102,1010,207],"aliases":["gelendjik","gelendzhyk","gelendzhick"],"regionId":"KDA","stops":10,"scene":{"id":"sail","stop":1,"name":{"ru":"Яхта в бухте","en":"Yacht in the bay"}}},{"id":"tuapse","name":{"ru":"Туапсе","en":"Tuapse"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":39.076,"lat":44.108,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/tuapse/","tour":"coast","description":{"ru":"8 остановок от железнодорожного вокзала до скалы Киселёва.","en":"8 stops from the railway station to Kiselyov Rock."},"cover":"data/tuapse.jpg","viewBox":[46,105,1020,390],"aliases":["tuapsé"],"regionId":"KDA","stops":8,"scene":{"id":"train","stop":1,"name":{"ru":"Поезд у вокзала","en":"Train at the station"}}},{"id":"khabarovsk","name":{"ru":"Хабаровск","en":"Khabarovsk"},"region":{"ru":"Хабаровский край","en":"Khabarovsk Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":135.0719,"lat":48.4802,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/","tour":"amur","description":{"ru":"10 остановок от моста через Амур до городских прудов.","en":"10 stops from the Amur Bridge to the city ponds."},"cover":"data/khabarovsk.jpg","viewBox":[0,0,1200,424],"aliases":["habarovsk"],"regionId":"KHA","stops":10,"scene":{"id":"ferry","stop":7,"name":{"ru":"Речной трамвай","en":"River tram"}}},{"id":"vladivostok","name":{"ru":"Владивосток","en":"Vladivostok"},"region":{"ru":"Приморский край","en":"Primorsky Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":131.8855,"lat":43.1155,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/vladivostok/","tour":"bridges","description":{"ru":"8 остановок от железнодорожного вокзала через бухту Золотой Рог до острова Русский.","en":"8 stops from the railway station across Golden Horn Bay to Russky Island."},"cover":"data/vladivostok.jpg","viewBox":[0,0,1200,630],"aliases":["владик"],"regionId":"PRI","stops":8},{"id":"krasnodar","name":{"ru":"Краснодар","en":"Krasnodar"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Кубань","en":"Kuban"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/krasnodar/","tour":"kuban","lon":39.002,"lat":45.036,"aliases":["Екатеринодар","Yekaterinodar","Ekaterinodar"],"description":{"ru":"10 остановок от вокзала Краснодар-1 через центр города до стадиона.","en":"10 stops from Krasnodar-1 station through the city centre to the stadium."},"cover":"data/krasnodar.jpg","regionId":"KDA","stops":10},{"id":"novorossiysk","name":{"ru":"Новороссийск","en":"Novorossiysk"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/novorossiysk/","lon":37.816,"lat":44.708,"aliases":["Новоросс","Новорос","Novorossiisk","Novorossijsk","Цемесская бухта","Tsemess Bay"],"description":{"ru":"«Город у Цемесской бухты» · 14 остановок от морского порта до Малой земли и горного хребта.","en":"A city on Tsemess Bay · 14 stops from the seaport to Malaya Zemlya and the mountain ridge."},"cover":"data/novorossiysk.jpg","regionId":"KDA","tour":"bay","stops":14},{"id":"sochi","name":{"ru":"Сочи","en":"Sochi"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/sochi/","lon":39.739,"lat":43.593,"aliases":["Сочи центр","Sochi Central","Морской вокзал Сочи","Вокзал Сочи","Sochi station","Порт Сочи","Sochi seaport","Вилла Надежда","Villa Nadezhda","Между морем и горами","Between Sea and Mountains"],"description":{"ru":"«Между морем и горами» · 16 глав о центре Сочи. От морского вокзала через железнодорожный мост к вилле «Надежда» и ночной гавани.","en":"Between Sea and Mountains · 16 chapters in central Sochi. From the Marine Terminal across the railway bridge to Villa Nadezhda and the harbour at night."},"cover":"data/sochi.jpg","regionId":"KDA","tour":"sochi","stops":16}]}, center=[-334.19629627750896, 826.3411824675745];
 let cities=register(catalog,center);
 let city=cities.find(c=>c.id===id);
 const locale=()=>document.documentElement.lang==='ru'?'ru':'en';
@@ -432,6 +458,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(c.cover)row.firstChild.src=new URL('thumbs/'+c.id+'.webp',atlasBase).href;
   else row.firstChild.removeAttribute('src')
  });
+ observers.push({disconnect:()=>menuRows.dispose()});
  list.onkeydown=e=>menuRows.step(e,$('#close'));
  function render(){
   const lang=locale(),cmp=new Intl.Collator(lang);
@@ -453,7 +480,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
  };
  modal.onclose=()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true})};
- addEventListener('pagehide',()=>{if(modal.open)modal.close()});
+ addEventListener('pagehide',e=>{if(!e.persisted&&modal.open)modal.close()});
  const languages=document.querySelector('#languages');
  // The original Amur tour hides its RU/EN bar in short landscape windows.
  function syncLocaleButton(){
@@ -464,7 +491,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  languages.addEventListener('click',e=>{
   if(e.target.closest('button'))queueMicrotask(()=>saveLanguage(locale()))
  });
- new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ const translationObserver=new MutationObserver(translate);observers.push(translationObserver);
+ translationObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  addEventListener('pageshow',e=>{
   const saved=backLanguage();
   if(e.persisted&&saved&&saved!==locale())languages.querySelector('button[lang="'+saved+'"]')?.click()
@@ -494,7 +522,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const shift=Number.isFinite(x)&&x>innerWidth*(controls.hasAttribute('data-port')?.57:.68);
    controls.toggleAttribute('data-port',shift)
   }
-  const observer=new MutationObserver(avoidBoat);
+  const observer=new MutationObserver(avoidBoat);observers.push(observer);
   observer.observe(document.body,{attributes:true,attributeFilter:['data-boat']});
   addEventListener('resize',avoidBoat);avoidBoat()
  }

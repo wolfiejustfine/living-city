@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta name="lc-static" content="15"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="lc-static" content="15.3"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070f1c"><title>Живые города · 3D-атлас России</title>
 <meta name="description" content="Интерактивная карта России с рельефом, поиском по городам и трёхмерными экскурсиями.">
 <style>
@@ -348,6 +348,11 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
 </style><script>// Only the fixed Open-Meteo endpoint is eligible for sharing. No location or credentials.
 ;(()=>{
  const original=window.fetch.bind(window), pending=new Map(),memory=new Map();
+ // Only definitive disposal cancels pending requests. BFCache can resume them.
+ const lifetime=new AbortController();
+ globalThis.addEventListener?.('pagehide',e=>{
+  if(!e.persisted){lifetime.abort();pending.clear();memory.clear()}
+ });
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const get=k=>{try{return JSON.parse(localStorage.getItem(k))||memory.get(k)}catch{return memory.get(k)}};
  const save=(k,v)=>{memory.set(k,v);try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -378,9 +383,10 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
   if(old?.until>Date.now())throw Error('Weather cooldown');
   if(old?.at<=Date.now()&&Date.now()-old.at<ttl)try{return valid(old.raw,url)}catch{}
   for(let n=0;n<2;n++){
+   if(lifetime.signal.aborted)throw lifetime.signal.reason;
    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),hourly?9500:3100);
    try{
-    const r=await original(url.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,cache:'no-store',redirect:'error'});
+    const r=await original(url.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:globalThis.AbortSignal?.any?.([ctrl.signal,lifetime.signal])??ctrl.signal,cache:'no-store',redirect:'error'});
     if(!r.ok){
      const retry=r.headers.get('Retry-After');
      if(r.status===429||retry){
@@ -392,6 +398,7 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
     const raw=valid(await r.text(),url);
     save(key,{at:Date.now(),raw});return raw
    }catch(e){
+    if(lifetime.signal.aborted)throw e;
     if(n||e.stop){if(!(get(key)?.until>Date.now()))save(key,{until:Date.now()+60000});throw e}
    }finally{clearTimeout(timer)}
    await sleep(550+Math.random()*180)
@@ -400,7 +407,14 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
  window.fetch=async (input,opts={})=>{
   const u=new URL(input instanceof Request?input.url:input,location.href);
   if(document.querySelector('meta[name=lc-static]')&&u.origin!==location.origin)throw Error('Static preview');
-  if(u.origin!=='https://api.open-meteo.com'||u.pathname!=='/v1/forecast')return original(input,opts);
+  if(u.origin!=='https://api.open-meteo.com'||u.pathname!=='/v1/forecast'){
+   // Let the browser cancel outstanding tile reads when a user leaves mid-load.
+   if(u.origin===location.origin && u.pathname.endsWith('.bin') && !opts.keepalive && typeof AbortSignal!=='undefined' && AbortSignal.any){
+    const signal=opts.signal || (input instanceof Request && input.signal);
+    return original(input,{...opts,signal:signal?AbortSignal.any([signal,lifetime.signal]):lifetime.signal})
+   }
+   return original(input,opts)
+  }
   const signal=opts.signal;
   if(signal?.aborted)throw signal.reason;
   const k=u.href;
@@ -491,8 +505,8 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
 <small><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · NOAA GFS · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br><span class="credit-ru">Статическая версия без сетевых обновлений. </span><span class="credit-en">Static build without live updates. </span><span id="aboutWeather"></span></small>
 <p data-t="regionalInfo"></p>
 <h3 data-t="data"></h3><style>html[lang=ru] .credit-en,html[lang=en] .credit-ru{display:none}</style>
-<p><span class="credit-ru">Берег, городские карты и их миниатюры основаны на переработанных данных</span><span class="credit-en">Coastline, city maps and previews use adapted data from</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. NASA Earth Observatory / Joshua Stevens · Suomi NPP VIIRS, 2016. <span class="credit-ru">Облачность интерполирована. Движение облаков условное.</span><span class="credit-en">Cloud cover is interpolated. Cloud motion is illustrative.</span></p><p data-t="source"></p>
-<small><a href="https://www.naturalearthdata.com/">Natural Earth 1:50m / 1:10m</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · Overture Maps<br>
+<p><span class="credit-ru">Берег, городские карты и их миниатюры основаны на переработанных данных</span><span class="credit-en">Coastline, city maps and previews use adapted data from</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. NASA Earth Observatory / Joshua Stevens · Suomi NPP VIIRS, 2016 · Miguel Román, NASA GSFC. <span class="credit-ru">Облачность интерполирована. Движение облаков условное.</span><span class="credit-en">Cloud cover is interpolated. Cloud motion is illustrative.</span></p><p data-t="source"></p>
+<small><a href="https://www.naturalearthdata.com/">Natural Earth 1:50m / 1:10m</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a><br>
 <a href="https://github.com/wolfiejustfine/living-city" data-t="repo"></a> · <a href="https://github.com/RealMithrandir/living-boston">Living Boston</a> · <a href="https://world.pja.fyi">Living World</a></small>
 <details><summary data-t="credits"></summary><pre>Terrain Tiles
 
@@ -514,6 +528,29 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
   2015. All rights reserved;
 * United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data
   courtesy of the U.S. Geological Survey.
+
+Living Boston
+MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 Three.js
 The MIT License
@@ -875,7 +912,7 @@ function windowList(box,pitch,create,bind){
  function paint(force=false){
   if(!box.getClientRects().length)return;
   const top=box.scrollTop,begin=Math.max(0,Math.floor(top/pitch)-3);
-  const end=Math.min(items.length,begin+39,Math.max(6,Math.ceil((top+box.clientHeight)/pitch)+3));
+  const end=Math.min(items.length,begin+39,Math.max(box.id==='list'?9:6,Math.ceil((top+box.clientHeight)/pitch)+3));
   const active=root.activeElement,focused=box.contains(active)?items.indexOf(active.record):-1;
   const extra=focused>=0&&(focused<begin||focused>=end)?focused:-1;
   if(!force&&first===begin&&last===end&&extra===spare)return;
@@ -907,9 +944,13 @@ function windowList(box,pitch,create,bind){
  }
  function set(next,rev,top=0){
   items=next;revision=rev;
-  box.style.setProperty('--extent',pitch*items.length+'px');
+  // A dialog sizes itself from its contents. Restored offsets also need the
+  // new scroll range first, otherwise the browser clamps them to the old one.
+  const extent=pitch*items.length+'px',early=top!==0||box.id==='list';
+  if(early)box.style.setProperty('--extent',extent);
   if(box.scrollTop!==top)box.scrollTop=top;
-  paint(true)
+  paint(true);
+  if(!early)box.style.setProperty('--extent',extent)
  }
  function focus(index){
   if(index<0||index>=items.length)return;
@@ -928,9 +969,14 @@ function windowList(box,pitch,create,bind){
   e.preventDefault();e.stopPropagation();
   if(next<0)previous.focus();else focus(Math.min(next,items.length-1))
  }
- box.addEventListener('scroll',()=>paint(),{passive:true});
- new ResizeObserver(()=>paint()).observe(box);
- return {set,focus,step}
+ const onScroll=()=>paint(),observer=new ResizeObserver(onScroll);
+ box.addEventListener('scroll',onScroll,{passive:true});
+ observer.observe(box);
+ function dispose(){
+  observer.disconnect();box.removeEventListener('scroll',onScroll);
+  pool.length=0;items=[];
+ }
+ return {set,focus,step,dispose}
 }
 
 const localRoot=true ? new URL("../",location.href) : null;
@@ -1018,7 +1064,7 @@ const Atlas4=(()=>{
 if(typeof module!=='undefined'&&module.exports)module.exports=Atlas4;
 
 const regionNames=[null,["SA","Республика Саха (Якутия)","Sakha Republic"],["KYA","Красноярский край","Krasnoyarsk Krai"],["CHU","Чукотский автономный округ","Chukotka Autonomous Okrug"],["YAN","Ямало-Ненецкий автономный округ","Yamalo-Nenets Autonomous Okrug"],["IRK","Иркутская область","Irkutsk Oblast"],["KHA","Хабаровский край","Khabarovsk Krai"],["KHM","Ханты-Мансийский автономный округ — Югра","Khanty-Mansi Autonomous Okrug"],["ARK","Архангельская область","Arkhangelsk Oblast"],["MAG","Магаданская область","Magadan Oblast"],["KO","Республика Коми","Komi Republic"],["KAM","Камчатский край","Kamchatka Krai"],["ZAB","Забайкальский край","Zabaykalsky Krai"],["AMU","Амурская область","Amur Oblast"],["TOM","Томская область","Tomsk Oblast"],["BU","Бурятия","Republic of Buryatia"],["NEN","Ненецкий автономный округ","Nenets Autonomous Okrug"],["KR","Карелия","Karelia"],["MUR","Мурманская область","Murmansk Oblast"],["SVE","Свердловская область","Sverdlovsk Oblast"],["PER","Пермский край","Perm Krai"],["NVS","Новосибирская область","Novosibirsk Oblast"],["TYU","Тюменская область","Tyumen Oblast"],["VLG","Вологодская область","Vologda Oblast"],["ALT","Алтайский край","Altai Krai"],["TY","Тыва","Tuva Republic"],["OMS","Омская область","Omsk Oblast"],["BA","Республика Башкортостан","Bashkortostan"],["PRI","Приморский край","Primorsky Krai"],["KIR","Кировская область","Kirov Oblast"],["ORE","Оренбургская область","Orenburg Oblast"],["VGG","Волгоградская область","Volgograd Oblast"],["LEN","Ленинградская область","Leningrad Oblast"],["KEM","Кемеровская область","Kemerovo Oblast"],["SAR","Саратовская область","Saratov Oblast"],["TVE","Тверская область","Tver Oblast"],["CHE","Челябинская область","Chelyabinsk Oblast"],["ROS","Ростовская область","Rostov Oblast"],["AL","Республика Алтай","Altai Republic"],["NIZ","Нижегородская область","Nizhny Novgorod Oblast"],["SAK","Сахалинская область","Sakhalin Oblast"],["KGN","Курганская область","Kurgan Oblast"],["TA","Татарстан","Republic of Tatarstan"],["KOS","Костромская область","Kostroma Oblast"],["KDA","Краснодарский край","Krasnodar Krai"],["KL","Калмыкия","Republic of Kalmykia"],["NGR","Новгородская область","Novgorod Oblast"],["PSK","Псковская область","Pskov Oblast"],["KK","Хакасия","Republic of Khakassia"],["STA","Ставропольский край","Stavropol Krai"],["SAM","Самарская область","Samara Oblast"],["SMO","Смоленская область","Smolensk Oblast"],["VOR","Воронежская область","Voronezh Oblast"],["MOS","Московская область","Moscow Oblast"],["UD","Удмуртия","Udmurt Republic"],["PNZ","Пензенская область","Penza Oblast"],["DA","Дагестан","Republic of Dagestan"],["RYA","Рязанская область","Ryazan Oblast"],["AST","Астраханская область","Astrakhan Oblast"],["YAR","Ярославская область","Yaroslavl Oblast"],["ULY","Ульяновская область","Ulyanovsk Oblast"],["BRY","Брянская область","Bryansk Oblast"],["TAM","Тамбовская область","Tambov Oblast"],["YEV","Еврейская автономная область","Jewish Autonomous Oblast"],["VLA","Владимирская область","Vladimir Oblast"],["KLU","Калужская область","Kaluga Oblast"],["KRS","Курская область","Kursk Oblast"],["MO","Мордовия","Republic of Mordovia"],["BEL","Белгородская область","Belgorod Oblast"],["IVA","Ивановская область","Ivanovo Oblast"],["TUL","Тульская область","Tula Oblast"],["ME","Марий Эл","Mari El Republic"],["ORL","Орловская область","Oryol Oblast"],["LIP","Липецкая область","Lipetsk Oblast"],["CU","Чувашия","Chuvash Republic"],["KGD","Калининградская область","Kaliningrad Oblast"],["CE","Чечня","Chechen Republic"],["KC","Карачаево-Черкесия","Karachay-Cherkess Republic"],["KB","Кабардино-Балкария","Kabardino-Balkaria"],["AD","Адыгея","Republic of Adygea"],["SE","Республика Северная Осетия-Алания","Republic of North Ossetia-Alania"],["MOW","Москва","Moscow"],["IN","Ингушетия","Republic of Ingushetia"],["SPE","Санкт-Петербург","Saint Petersburg"]],geonames=[{"kind":"river","ru":"Волга","en":"Volga","lon":45.4895,"lat":56.1433,"zoom":1,"axis":[121,-167]},{"kind":"river","ru":"Лена","en":"Lena","lon":126.0361,"lat":60.9908,"zoom":1,"axis":[-179,-154]},{"kind":"river","ru":"Енисей","en":"Yenisei","lon":87.5034,"lat":63.8481,"zoom":1,"axis":[-20,-212]},{"kind":"river","ru":"Обь","en":"Ob","lon":75.4835,"lat":61.0929,"zoom":1,"axis":[174,-133]},{"kind":"river","ru":"Амур","en":"Amur","lon":128.704,"lat":49.6001,"zoom":1,"axis":[-200,20]},{"kind":"river","ru":"Иртыш","en":"Irtysh","lon":71.1075,"lat":57.7102,"zoom":1.48,"axis":[-161,142]},{"kind":"river","ru":"Ангара","en":"Angara","lon":100.1096,"lat":58.364,"zoom":1.48,"axis":[-170,-53]},{"kind":"river","ru":"Печора","en":"Pechora","lon":57.0161,"lat":65.2413,"zoom":1.62,"axis":[80,203]},{"kind":"river","ru":"Колыма","en":"Kolyma","lon":152.0339,"lat":65.0157,"zoom":1.7,"axis":[-215,-2]},{"kind":"river","ru":"Дон","en":"Don","lon":41.3136,"lat":49.5868,"zoom":1.9,"axis":[-69,187]},{"kind":"river","ru":"Северная Двина","en":"Northern Dvina","lon":42.9996,"lat":62.7997,"zoom":2.2,"axis":[9,221]},{"kind":"river","ru":"Индигирка","en":"Indigirka","lon":145.6761,"lat":68.2768,"zoom":2.2,"axis":[7,189]},{"kind":"river","ru":"Волга","en":"Volga","lon":45.8507,"lat":48.3596,"zoom":2.6,"axis":[21,-207]},{"kind":"river","ru":"Лена","en":"Lena","lon":123.451,"lat":66.863,"zoom":2.7,"axis":[124,-201]},{"kind":"river","ru":"Енисей","en":"Yenisei","lon":90.6175,"lat":60.0021,"zoom":2.7,"axis":[74,-221]},{"kind":"river","ru":"Обь","en":"Ob","lon":83.6691,"lat":55.702,"zoom":2.7,"axis":[-124,-169]},{"kind":"river","ru":"Амур","en":"Amur","lon":139.2864,"lat":51.3749,"zoom":2.7,"axis":[-66,-145]},{"kind":"sea","ru":"Чёрное море","en":"Black Sea","lon":34.1,"lat":43.25,"zoom":1.1},{"kind":"sea","ru":"Балтийское море","en":"Baltic Sea","lon":18.4,"lat":57.95,"zoom":1},{"kind":"sea","ru":"Охотское море","en":"Sea of Okhotsk","lon":149.6,"lat":54.1,"zoom":1},{"kind":"sea","ru":"Японское море","en":"Sea of Japan","lon":136.2,"lat":41.6,"zoom":1},{"kind":"sea","ru":"Баренцево море","en":"Barents Sea","lon":43.8,"lat":74.8,"zoom":1},{"kind":"sea","ru":"Море Лаптевых","en":"Laptev Sea","lon":122,"lat":76.8,"zoom":1},{"kind":"sea","ru":"Каспийское море","en":"Caspian Sea","lon":50.5,"lat":42.4,"zoom":1},{"kind":"sea","ru":"Карское море","en":"Kara Sea","lon":73.5,"lat":76.1,"zoom":1.55},{"kind":"sea","ru":"Берингово море","en":"Bering Sea","lon":176.5,"lat":58.4,"zoom":1.35},{"kind":"sea","ru":"Белое море","en":"White Sea","lon":36.8,"lat":65.6,"zoom":2.4},{"kind":"sea","ru":"Восточно-Сибирское море","en":"East Siberian Sea","lon":161,"lat":73.4,"zoom":2.15},{"kind":"sea","ru":"Чукотское море","en":"Chukchi Sea","lon":-173,"lat":69,"zoom":2.4},{"kind":"ridge","ru":"Уральские горы","en":"Ural Mountains","lon":59.7,"lat":62.2,"zoom":1},{"kind":"ridge","ru":"Алтай","en":"Altai Mountains","lon":87.85,"lat":50.2,"zoom":1},{"kind":"ridge","ru":"Кавказ","en":"Caucasus","lon":42.53,"lat":43.27,"zoom":1.28},{"kind":"ridge","ru":"Верхоянский хребет","en":"Verkhoyansk Range","lon":129.7,"lat":66,"zoom":1.28},{"kind":"ridge","ru":"Сихотэ-Алинь","en":"Sikhote-Alin","lon":136,"lat":46.6,"zoom":1.8},{"kind":"ridge","ru":"Восточный Саян","en":"Eastern Sayan","lon":98.8,"lat":53.35,"zoom":1.8},{"kind":"ridge","ru":"Хребет Черского","en":"Chersky Range","lon":143.2,"lat":65.4,"zoom":2.35},{"kind":"ridge","ru":"Срединный хребет","en":"Sredinny Range","lon":158.9,"lat":56.9,"zoom":2.5}],forecast={"source":"https://api.open-meteo.com/v1/forecast?hourly=cloud_cover,wind_speed_850hPa,wind_direction_850hPa&forecast_hours=1&models=gfs_global&wind_speed_unit=ms&timeformat=unixtime&cell_selection=nearest","points":[[-178.35,72.98],[-173.79,68.29],[-170.66,63.61],[26.56,68.72],[61.32,80.7],[154.5,77.26],[173.11,68.94],[178.39,64.56],[23.23,56.02],[27.34,60.34],[32.67,64.49],[39.73,68.44],[49.29,72.07],[62.26,75.18],[99.45,78.29],[136.95,75.32],[150.12,72.24],[159.83,68.64],[167.01,64.71],[172.41,60.56],[31.98,56.15],[37.2,60.13],[43.78,63.85],[52.16,67.24],[62.8,70.13],[76.0,72.32],[91.4,73.54],[107.75,73.57],[123.24,72.41],[136.57,70.27],[147.34,67.4],[155.83,64.04],[162.5,60.33],[167.77,56.36],[35.67,51.8],[40.66,55.65],[46.73,59.23],[54.14,62.46],[63.16,65.25],[73.93,67.44],[86.29,68.86],[99.64,69.37],[113.03,68.91],[125.46,67.53],[136.31,65.38],[145.42,62.62],[152.92,59.4],[159.05,55.84],[38.66,47.31],[43.37,51.06],[48.97,54.54],[55.6,57.68],[63.42,60.41],[72.5,62.62],[82.78,64.19],[93.95,65.03],[105.45,65.05],[116.65,64.26],[126.98,62.72],[136.14,60.54],[156.35,51.25],[41.11,42.69],[45.56,46.38],[50.72,49.79],[56.71,52.88],[63.61,55.58],[71.47,57.82],[80.25,59.51],[89.78,60.57],[99.74,60.95],[109.7,60.61],[119.26,59.58],[128.09,57.92],[136.01,55.71],[142.96,53.03],[47.35,41.59],[70.68,52.99],[78.34,54.78],[86.62,56.02],[95.33,56.67],[104.2,56.69],[112.93,56.07],[121.24,54.86],[128.94,53.1],[135.9,50.85],[142.12,48.17],[147.6,45.13],[84.15,51.39],[91.86,52.25],[99.79,52.55],[107.73,52.28],[115.45,51.45],[129.6,48.23],[135.82,45.93],[130.13,43.3],[20.51,54.71],[37.32,44.9],[131.89,43.12],[-176,66]],"time":1797588000,"values":[[26,5.62,278],[100,4.67,167],[98,12.49,200],[100,9.83,235],[100,2.94,245],[100,8.43,8],[100,9.22,9],[100,6.1,312],[100,0.38,90],[0,5.8,306],[81,10.3,323],[100,8.61,24],[100,11.05,100],[38,0.99,320],[34,0.38,270],[100,11.13,320],[100,9.57,296],[100,5.38,311],[27,5.57,339],[0,19.99,283],[100,7.27,305],[89,14.23,316],[95,12.51,321],[100,8.48,128],[100,6.8,135],[100,4.02,24],[95,1.94,79],[52,3.38,103],[99,2.86,347],[91,1.13,297],[94,2.63,325],[100,5.67,299],[100,8.74,272],[100,11.74,222],[100,16.15,261],[100,14.57,268],[100,13.87,295],[100,5.34,248],[100,8.56,188],[100,1.02,83],[95,1.65,148],[95,0.8,198],[96,2.44,291],[99,2.61,321],[87,3.85,189],[11,2.61,321],[80,3.56,96],[100,5.34,149],[21,0.63,323],[100,11.4,271],[100,18.65,262],[100,22.83,263],[100,9.06,237],[97,5.41,237],[98,3.46,332],[100,5.6,198],[92,2.89,255],[98,5.69,302],[100,5.89,295],[100,5.9,337],[100,38.34,115],[0,1.97,315],[35,3.2,288],[15,5.82,269],[100,15.27,254],[100,14.33,253],[100,14.09,251],[100,12.11,281],[100,10.87,278],[100,8.49,253],[100,9.73,257],[100,15.8,310],[100,7.97,350],[100,11.66,357],[100,4.86,51],[33,0.25,360],[100,7.82,241],[100,14.37,256],[100,19.63,254],[100,20.9,289],[100,10.83,263],[64,0.76,270],[12,11.27,348],[100,8.79,348],[100,7.07,316],[100,12.62,315],[100,24.12,291],[81,2.06,227],[100,1.81,192],[100,1.93,212],[94,8.01,301],[5,6.95,327],[100,16.39,300],[100,20.86,289],[6,20.05,292],[100,4.12,198],[15,2.04,187],[6,17.22,311],[100,9.8,147]]};
-const offline=false,covers={},snapshot={"version":1,"cities":[{"id":"kaliningrad","name":{"ru":"Калининград","en":"Kaliningrad"},"region":{"ru":"Калининградская область","en":"Kaliningrad Oblast"},"area":{"ru":"Балтика","en":"Baltic"},"lon":20.5101,"lat":54.7104,"tz":"Europe/Kaliningrad","status":"live","url":"https://wolfiejustfine.github.io/living-city/kaliningrad/","tour":"pregolya","description":{"ru":"10 остановок вдоль Преголи от Рыбной деревни до порта.","en":"10 stops along the Pregolya, from the Fishing Village to the port."},"cover":"data/kaliningrad.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KGD","stops":10},{"id":"anapa","name":{"ru":"Анапа","en":"Anapa"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":37.3167,"lat":44.895,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/anapa/","tour":"coast","description":{"ru":"8 остановок от маяка на высоком берегу до песчаных пляжей Анапской бухты.","en":"8 stops from the clifftop lighthouse to the sandy beaches of Anapa Bay."},"cover":"data/anapa.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KDA","stops":8},{"id":"gelendzhik","name":{"ru":"Геленджик","en":"Gelendzhik"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":38.047,"lat":44.575,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/gelendzhik/","tour":"bay","description":{"ru":"10 остановок от Геленджикской бухты до Маркотхского хребта.","en":"10 stops from Gelendzhik Bay to the Markotkh Ridge."},"cover":"data/gelendzhik.jpg","viewBox":[64,102,1010,207],"aliases":["gelendjik","gelendzhyk","gelendzhick"],"regionId":"KDA","stops":10,"scene":{"id":"sail","stop":1,"name":{"ru":"Яхта в бухте","en":"Yacht in the bay"}}},{"id":"tuapse","name":{"ru":"Туапсе","en":"Tuapse"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":39.076,"lat":44.108,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/tuapse/","tour":"coast","description":{"ru":"8 остановок от железнодорожного вокзала до скалы Киселёва.","en":"8 stops from the railway station to Kiselyov Rock."},"cover":"data/tuapse.jpg","viewBox":[46,105,1020,390],"aliases":["tuapsé"],"regionId":"KDA","stops":8,"scene":{"id":"train","stop":1,"name":{"ru":"Поезд у вокзала","en":"Train at the station"}}},{"id":"khabarovsk","name":{"ru":"Хабаровск","en":"Khabarovsk"},"region":{"ru":"Хабаровский край","en":"Khabarovsk Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":135.0719,"lat":48.4802,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/","tour":"amur","description":{"ru":"10 остановок от моста через Амур до городских прудов.","en":"10 stops from the Amur Bridge to the city ponds."},"cover":"data/khabarovsk.jpg","viewBox":[0,0,1200,424],"aliases":["habarovsk"],"regionId":"KHA","stops":10,"scene":{"id":"ferry","stop":7,"name":{"ru":"Речной трамвай","en":"River tram"}}},{"id":"vladivostok","name":{"ru":"Владивосток","en":"Vladivostok"},"region":{"ru":"Приморский край","en":"Primorsky Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":131.8855,"lat":43.1155,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/vladivostok/","tour":"bridges","description":{"ru":"8 остановок от железнодорожного вокзала через бухту Золотой Рог до острова Русский.","en":"8 stops from the railway station across Golden Horn Bay to Russky Island."},"cover":"data/vladivostok.jpg","viewBox":[0,0,1200,630],"aliases":["владик"],"regionId":"PRI","stops":8},{"id":"krasnodar","name":{"ru":"Краснодар","en":"Krasnodar"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Кубань","en":"Kuban"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/krasnodar/","tour":"kuban","lon":39.002,"lat":45.036,"aliases":["Екатеринодар","Yekaterinodar","Ekaterinodar"],"description":{"ru":"10 остановок от вокзала Краснодар-1 через центр города до стадиона.","en":"10 stops from Krasnodar-1 station through the city centre to the stadium."},"cover":"data/krasnodar.jpg","regionId":"KDA","stops":10},{"id":"novorossiysk","name":{"ru":"Новороссийск","en":"Novorossiysk"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/novorossiysk/","lon":37.816,"lat":44.708,"aliases":["Новоросс","Новорос","Novorossiisk","Novorossijsk","Цемесская бухта","Tsemess Bay"],"description":{"ru":"«Город у Цемесской бухты» · 14 остановок от морского порта до Малой земли и горного хребта.","en":"A city on Tsemess Bay · 14 stops from the seaport to Malaya Zemlya and the mountain ridge."},"cover":"data/novorossiysk.jpg","regionId":"KDA","tour":"bay","stops":14}]};
+const offline=false,covers={},snapshot={"version":1,"cities":[{"id":"kaliningrad","name":{"ru":"Калининград","en":"Kaliningrad"},"region":{"ru":"Калининградская область","en":"Kaliningrad Oblast"},"area":{"ru":"Балтика","en":"Baltic"},"lon":20.5101,"lat":54.7104,"tz":"Europe/Kaliningrad","status":"live","url":"https://wolfiejustfine.github.io/living-city/kaliningrad/","tour":"pregolya","description":{"ru":"10 остановок вдоль Преголи от Рыбной деревни до порта.","en":"10 stops along the Pregolya, from the Fishing Village to the port."},"cover":"data/kaliningrad.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KGD","stops":10},{"id":"anapa","name":{"ru":"Анапа","en":"Anapa"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":37.3167,"lat":44.895,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/anapa/","tour":"coast","description":{"ru":"8 остановок от маяка на высоком берегу до песчаных пляжей Анапской бухты.","en":"8 stops from the clifftop lighthouse to the sandy beaches of Anapa Bay."},"cover":"data/anapa.jpg","viewBox":[397,82,690,451],"aliases":[],"regionId":"KDA","stops":8},{"id":"gelendzhik","name":{"ru":"Геленджик","en":"Gelendzhik"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":38.047,"lat":44.575,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/gelendzhik/","tour":"bay","description":{"ru":"10 остановок от Геленджикской бухты до Маркотхского хребта.","en":"10 stops from Gelendzhik Bay to the Markotkh Ridge."},"cover":"data/gelendzhik.jpg","viewBox":[64,102,1010,207],"aliases":["gelendjik","gelendzhyk","gelendzhick"],"regionId":"KDA","stops":10,"scene":{"id":"sail","stop":1,"name":{"ru":"Яхта в бухте","en":"Yacht in the bay"}}},{"id":"tuapse","name":{"ru":"Туапсе","en":"Tuapse"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"lon":39.076,"lat":44.108,"tz":"Europe/Moscow","status":"live","url":"https://wolfiejustfine.github.io/living-city/tuapse/","tour":"coast","description":{"ru":"8 остановок от железнодорожного вокзала до скалы Киселёва.","en":"8 stops from the railway station to Kiselyov Rock."},"cover":"data/tuapse.jpg","viewBox":[46,105,1020,390],"aliases":["tuapsé"],"regionId":"KDA","stops":8,"scene":{"id":"train","stop":1,"name":{"ru":"Поезд у вокзала","en":"Train at the station"}}},{"id":"khabarovsk","name":{"ru":"Хабаровск","en":"Khabarovsk"},"region":{"ru":"Хабаровский край","en":"Khabarovsk Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":135.0719,"lat":48.4802,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/","tour":"amur","description":{"ru":"10 остановок от моста через Амур до городских прудов.","en":"10 stops from the Amur Bridge to the city ponds."},"cover":"data/khabarovsk.jpg","viewBox":[0,0,1200,424],"aliases":["habarovsk"],"regionId":"KHA","stops":10,"scene":{"id":"ferry","stop":7,"name":{"ru":"Речной трамвай","en":"River tram"}}},{"id":"vladivostok","name":{"ru":"Владивосток","en":"Vladivostok"},"region":{"ru":"Приморский край","en":"Primorsky Krai"},"area":{"ru":"Дальний Восток","en":"Russian Far East"},"lon":131.8855,"lat":43.1155,"tz":"Asia/Vladivostok","status":"live","url":"https://wolfiejustfine.github.io/living-city/vladivostok/","tour":"bridges","description":{"ru":"8 остановок от железнодорожного вокзала через бухту Золотой Рог до острова Русский.","en":"8 stops from the railway station across Golden Horn Bay to Russky Island."},"cover":"data/vladivostok.jpg","viewBox":[0,0,1200,630],"aliases":["владик"],"regionId":"PRI","stops":8},{"id":"krasnodar","name":{"ru":"Краснодар","en":"Krasnodar"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Кубань","en":"Kuban"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/krasnodar/","tour":"kuban","lon":39.002,"lat":45.036,"aliases":["Екатеринодар","Yekaterinodar","Ekaterinodar"],"description":{"ru":"10 остановок от вокзала Краснодар-1 через центр города до стадиона.","en":"10 stops from Krasnodar-1 station through the city centre to the stadium."},"cover":"data/krasnodar.jpg","regionId":"KDA","stops":10},{"id":"novorossiysk","name":{"ru":"Новороссийск","en":"Novorossiysk"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/novorossiysk/","lon":37.816,"lat":44.708,"aliases":["Новоросс","Новорос","Novorossiisk","Novorossijsk","Цемесская бухта","Tsemess Bay"],"description":{"ru":"«Город у Цемесской бухты» · 14 остановок от морского порта до Малой земли и горного хребта.","en":"A city on Tsemess Bay · 14 stops from the seaport to Malaya Zemlya and the mountain ridge."},"cover":"data/novorossiysk.jpg","regionId":"KDA","tour":"bay","stops":14},{"id":"sochi","name":{"ru":"Сочи","en":"Sochi"},"region":{"ru":"Краснодарский край","en":"Krasnodar Krai"},"area":{"ru":"Черноморское побережье","en":"Black Sea coast"},"tz":"Europe/Moscow","status":"live","viewBox":[0,0,1200,630],"url":"https://wolfiejustfine.github.io/living-city/sochi/","lon":39.739,"lat":43.593,"aliases":["Сочи центр","Sochi Central","Морской вокзал Сочи","Вокзал Сочи","Sochi station","Порт Сочи","Sochi seaport","Вилла Надежда","Villa Nadezhda","Между морем и горами","Between Sea and Mountains"],"description":{"ru":"«Между морем и горами» · 16 глав о центре Сочи. От морского вокзала через железнодорожный мост к вилле «Надежда» и ночной гавани.","en":"Between Sea and Mountains · 16 chapters in central Sochi. From the Marine Terminal across the railway bridge to Villa Nadezhda and the harbour at night."},"cover":"data/sochi.jpg","regionId":"KDA","tour":"sochi","stops":16}]};
 function launch(cities,usingCopy){
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),view=$('#view'),detail=$('#detail'),list=$('#list'),about=$('#about');
 const words={
@@ -1127,34 +1173,48 @@ function scheduleView(){
   viewIds=fresh;showResults(true)
  },200)
 }
-function showResults(preserve=false){
+let rankedCache;
+function showResults(preserve=false,toggle=false){
  if(list.hidden)return;
  const ids=scope||allIds;
- const matches=ranked(ids,cities,textBox.value,lang,filter);
- const visible=matches.filter(i=>viewIds.has(cities[i].id));
+ // Only a scope button can reuse both arrays. Rerank after a query,
+ // a camera move, a language change or a status filter change.
+ if(!toggle||!rankedCache){
+  const matches=ranked(ids,cities,textBox.value,lang,filter);
+  rankedCache={matches,visible:matches.filter(i=>viewIds.has(cities[i].id))}
+ }
+ const {matches,visible}=rankedCache;
  const next=inFrameOnly?visible:matches;
  const wasRow=listBody.contains(document.activeElement);
  const scroll=preserve?listBody.scrollTop:0;
  current=next;
+ if(!toggle){
  $('#list h2').textContent=scope?groupTitle(scope):t('places');
  $('#whole span').textContent=t(scope?'inGroup':'entire');
  $('#whole b').textContent=matches.length;$('#inFrame b').textContent=visible.length;
+ }
  $('#whole').setAttribute('aria-pressed',!inFrameOnly);$('#inFrame').setAttribute('aria-pressed',inFrameOnly);
  $('#resultCount').textContent=countText(current.length);
  $('#clearSearch').hidden=!textBox.value;$('#scopeBack').hidden=!scope;
  $('#empty').hidden=current.length>0;
  $('#empty span').textContent=t(inFrameOnly?'noFrame':'empty');
+ if(!toggle){
  statusEl.hidden=ids.every(i=>cities[i].status==='live');
  for(const b of all('#statusFilter button')){
   const option=b.dataset.status;
   b.setAttribute('aria-pressed',option===filter);
   b.textContent=t(option)+' '+ids.filter(i=>option==='all'||cities[i].status===option).length
  }
+ }
  virtual.set(current,lang+Math.floor(instantTime/60000)+(preview===null?'L':'S'),scroll);
  if(wasRow&&!listBody.contains(document.activeElement))$('#inFrame').focus({preventScroll:true})
 }
-$('#whole').onclick=()=>{inFrameOnly=false;showResults()};
-$('#inFrame').onclick=()=>{inFrameOnly=true;showResults()};
+function toggleScope(enabled){
+ inFrameOnly=enabled;
+ showResults(false,true)
+}
+$('#whole').onclick=()=>toggleScope(false);
+$('#inFrame').onclick=()=>toggleScope(true);
 function catalogLanguage(){
  $('#count').textContent=cities.length;
  $('#play').disabled=!tourIds.length;
@@ -1347,6 +1407,7 @@ function runDay(){
  switchTime(from,true);
  interval=setInterval(()=>{
   const elapsed=performance.now()-started;
+  if(document.hidden)return;
   if(elapsed>=60000){liveClock();return}
   switchTime(from+elapsed*1440,true)
  },160);
@@ -1378,7 +1439,7 @@ $('#return').onclick=liveClock;$('#cycle').onclick=runDay;
 slider.oninput=()=>{const min=+slider.value;pauseDay();switchTime(midnight(timeNow())+min*60000,true)};
 slider.onchange=()=>queueLight(false);
 document.addEventListener('pointerdown',e=>{if(!lightPanel.hidden&&!lightPanel.contains(e.target)&&!clockButton.contains(e.target))openLight(false)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(preview===null)queueLight(false)}});
+// tick() on return already checks the minute. Do not invalidate the same texture twice.
 function queueLight(fast=false){
  cancelAnimationFrame(lightRequest);
  lightRequest=requestAnimationFrame(()=>{if(!loaded)return;relight(timeNow(),fast);draw()})
@@ -1498,7 +1559,7 @@ function refreshSoftware(){
 }
 
 function tick(){if(document.hidden)return;const d=new Date(timeNow());updateSunUI();
- if(loaded&&preview===null&&Math.floor(d.getTime()/60000)!==lastPaint)queueLight(false)
+ if(loaded&&!flight&&preview===null&&Math.floor(d.getTime()/60000)!==lastPaint)queueLight(false)
 }
 function language(){
  en=+(lang==='en');document.documentElement.lang=lang;document.title=t('title')+' · '+t('sub');
@@ -1597,7 +1658,7 @@ function init(){
  rot.add(new THREE.Mesh(sides,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:true})));
  const outline=new THREE.BufferGeometry();outline.setAttribute('position',new THREE.BufferAttribute(edge,3));rot.add(new THREE.LineSegments(outline,new THREE.LineBasicMaterial({color:0x81d8f7,transparent:true,opacity:.54})));
  canvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();interrupt();if(retired)return;const lost=renderer;
+  e.preventDefault();dropTravelSync();interrupt();if(retired)return;const lost=renderer;
   sheet?.mesh.dispose();sheet=surfaceMesh=localSheet=null;geometryKey='';
   fallback();resetPicking();draw();
   canvas.addEventListener('webglcontextrestored',()=>{
@@ -1698,13 +1759,40 @@ function draw(){
  if(retired||!ready||raf)return;raf=requestAnimationFrame(frame)
 }
 let lastTerrain14=null;
+let travelSync=null,waitFrame=0;
+function drainTravel(){
+ dropTravelSync();
+ if(!renderer||!softwareGL||reduce.matches)return;
+ const gl=renderer.getContext(),sync=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+ if(!sync)return;
+ travelSync={gl,sync,until:performance.now()+12000};
+ gl.flush();
+}
+function dropTravelSync(){
+ cancelAnimationFrame(waitFrame);waitFrame=0;
+ if(travelSync){travelSync.gl.deleteSync(travelSync.sync);travelSync=null}
+}
+function travelBusy(){
+ if(!travelSync)return false;
+ const {gl,sync,until}=travelSync;
+ if(performance.now()<until&&!gl.isContextLost()&&gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED)return true;
+ dropTravelSync();return false
+}
+function resumeSurface(){
+ waitFrame=0;
+ if(retired||!renderer)return;
+ if(travelBusy()){waitFrame=requestAnimationFrame(resumeSurface);return}
+ draw()
+}
 let settling=0,settleTimer;
 function zoomBurst(){
  if(reduce.matches)return;
  settling=1;clearTimeout(settleTimer);
  settleTimer=setTimeout(()=>{settling=0;resetPicking();draw()},125)
 }
+let detailArrived=false;
 function frame(){
+ if(detailArrived){detailArrived=false;resetPicking()}
  raf=0;const s=v.k*base,cos=Math.cos(v.a),sin=Math.sin(v.a),cb=Math.cos(v.b);
  g.clearRect(0,0,w,h);g.fillStyle='#cee8ff';
  for(const [x,y,a] of stars){g.globalAlpha=.12+.48*a*a;g.fillRect(w*x,h*y,.45+1.1*a,.45+1.1*a)}
@@ -1724,16 +1812,22 @@ function frame(){
    part.material.opacity=fades*(part.isMesh?.64:.52)
   }
   plane.scale.z=vertical();
-  if(softwareGL&&(flight||settling)){renderTransit(s,cb)}else{
+  // Keep the last destination preview responsive while the GPU drains travel commands.
+  const waiting=softwareGL&&local&&!flight&&!settling&&travelBusy();
+  if(waiting){view.dataset.lod='loading';if(!waitFrame)waitFrame=requestAnimationFrame(resumeSurface)}
+  if(softwareGL&&(flight||settling||waiting)){renderTransit(s,cb)}else{
    if(transit&&!transit.hidden){
     transit.hidden=true;delete transit.dataset.budget;$('#map').style.opacity='';
-    if(!reduce.matches&&!touches.size)transit.animate([{opacity:1,display:'block'},{opacity:0,display:'block'}],{duration:170})
+    if(!reduce.matches&&!touches.size)transit.animate([{opacity:1,display:'block'},{opacity:0,display:'block'}],{duration:170});
    }
 
   camera.left=-w/(2*s);camera.right=-camera.left;camera.top=h/(2*s);camera.bottom=-camera.top;camera.updateProjectionMatrix();
   tilt.position.set((px+v.x-w/2)/s,(h/2-py-v.y)/s,0);tilt.rotation.x=-v.b;rot.rotation.z=v.a;// A DOM overlay update need not submit the same 3D surface again.
   const signature=[s,v.a,v.b,v.x,v.y,lightEpoch,renderer.getPixelRatio(),plane.geometry.id,local?surfaceMesh.material.map.id:-1,local?surfaceMesh.material.map.version:plane.material.map.version].join('/');
-  if(signature!==lastTerrain14){renderer.render(scene,camera);lastTerrain14=signature}}
+  if(signature!==lastTerrain14){
+   dropTravelSync();
+   renderer.render(scene,camera);lastTerrain14=signature;
+  }}
  }else{
   if(local)renderSheetCPU(s,cos,sin,cb,local);else renderSoftware(s,cos,sin,cb)
  }
@@ -1744,7 +1838,16 @@ function frame(){
 let retired=false,minuteTimer,prepFrame=0;
 addEventListener('pagehide',e=>{
  if(e.persisted)return;
- retired=true;loaded=false;
+ retired=true;loaded=false;virtual.dispose();nearbyWindow.dispose();regionList.dispose();dropTravelSync();cancelSheetWork();clearTimeout(viewTimer);
+ img.onload=lightsImg.onload=img.onerror=lightsImg.onerror=null;
+ img.removeAttribute('src');lightsImg.removeAttribute('src');
+ for(const a of [dem,sunGrid,field,bump,lut,regionMask,pickMask,lakeRuns,turbulence])detach(a);
+ indexCache.clear();retryAfter.clear();regionView=null;
+ for(const m of [fullMesh,travelMesh,sheet?.mesh,...(rot?.children||[]).map(x=>x.geometry)]){
+  if(!m)continue;
+  for(const a of Object.values(m.attributes))detach(a.array);
+  detach(m.index?.array)
+ }
  // Release private backing stores even if the old document survives navigation until GC.
  function detach(a){try{a?.buffer?.transfer?.(0)}catch{}}
  for(const layer of [lowLayer,mainLayer]){
@@ -1754,10 +1857,10 @@ addEventListener('pagehide',e=>{
  for(const m of maps||[]){detach(m.colors);detach(m.z)}
  for(const id of [flight,raf,lightRequest,hoverFrame,prepFrame])cancelAnimationFrame(id);
  for(const id of [minuteTimer,interval,timer,settleTimer,wxTimer,cloudTimeout,forecastTimer])clearTimeout(id);
- request?.abort();wxController?.abort();
+ request?.abort();request=null;wxController?.abort();
  for(const c of pendingPacks.values())c.abort();
  pendingPacks.clear();
- for(const obj of packCache.values()){obj.job=null;detach(obj.z);obj.image?.close();if(obj.lit)obj.lit.width=1}
+ for(const obj of packCache.values()){cancelPatch(obj);detach(obj.z);obj.image?.close();if(obj.lit)obj.lit.width=1}
  packCache.clear();
  if(renderer){
   for(const item of rot.children){item.geometry.dispose();item.material.map?.dispose();item.material.dispose()}
@@ -1768,17 +1871,43 @@ addEventListener('pagehide',e=>{
  for(const c of [mainLayer?.canvas,lowLayer?.canvas,sheet?.canvas,transit,...document.querySelectorAll('canvas')])if(c)c.width=c.height=1;
  mainLayer=lowLayer=activeLayer=maps=buffer=sheet=localSheet=cloudSheet=null;
 });
-function interrupt(){cancelAnimationFrame(prepFrame);if(flight){for(const c of pendingPacks.values())c.abort();pendingPacks.clear();for(const o of packCache.values())o.job=null}if(flight)draw();cancelAnimationFrame(flight);flight=0;delete view.dataset.flying}
+function interrupt(){
+ dropTravelSync();cancelSheetWork();
+ const wasFlying=flight;
+ if(wasFlying){
+  for(const c of pendingPacks.values())c.abort();
+  pendingPacks.clear();
+  for(const o of packCache.values())cancelPatch(o)
+ }
+ cancelAnimationFrame(flight);flight=0;delete view.dataset.flying;
+ if(wasFlying){
+  draw();
+  // Also cover a flight cancelled by a gesture or reduced motion at a minute boundary.
+  if(preview===null&&Math.floor(timeNow()/60000)!==lastPaint)
+   queueMicrotask(()=>{if(!retired&&!flight)tick()})
+ }
+}
 function move(goal,instant=false){clearTimeout(settleTimer);settling=0;
  interrupt();resetPicking();
  if(reduce.matches||instant){v=goal;draw();if(playing)resumeAuto();else if(active)remember();return}
  view.dataset.flying='1';prepareDetail(goal);const path=Atlas4.plan({...v},goal,base,w,playing),start=performance.now();
+ // On software GL, coalesce one redundant submission if the previous frame is
+ // still queued. Always sample the original camera clock and commit its exact end.
+ let submitted=-Infinity;
  function animate(now){
   const u=reduce.matches?1:clamp((now-start)/path.duration,0,1);
+  if(u<1&&softwareGL&&renderer&&now-submitted<25&&travelBusy()){
+   flight=requestAnimationFrame(animate);return
+  }
+  submitted=now;
   v=path.sample(u);flight=u<1?requestAnimationFrame(animate):0;
   if(raf)cancelAnimationFrame(raf);
+  drainTravel();
   frame();
-  if(!flight)delete view.dataset.flying;
+  if(!flight){
+   delete view.dataset.flying;
+   if(preview===null&&Math.floor(timeNow()/60000)!==lastPaint)tick()
+  }
   if(!flight&&playing)resumeAuto();else if(!flight&&active)remember()
  }
  flight=requestAnimationFrame(animate);
@@ -2032,6 +2161,7 @@ async function getDetail(key){
    if(!res.ok)throw Error('HTTP '+res.status);
    data=new Uint8Array(await res.arrayBuffer())
   }
+  if(controller!==pendingPacks.get(key))return;
   if(data.length!==spec.bytes||spec.version!==11)throw Error('atlas length/version');
   if(crypto.subtle){
    const sum=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
@@ -2045,9 +2175,13 @@ async function getDetail(key){
   if(!current())return;
   let obj;
   if(spec.imageBytes){
-   const z=await inflate(data.subarray(spec.imageBytes));
-   if(!current())return;
-   const image=await createImageBitmap(new Blob([data.subarray(0,spec.imageBytes)],{type:'image/webp'}));
+   // The compressed height field and WebP have independent decoders.
+   const pixels=createImageBitmap(new Blob([data.subarray(0,spec.imageBytes)],{type:'image/webp'}));
+   const [heightResult,bitmap]=await Promise.allSettled([inflate(data.subarray(spec.imageBytes)),pixels]);
+   if(bitmap.status==='rejected')throw bitmap.reason;
+   const image=bitmap.value;
+   if(heightResult.status==='rejected'){image.close();throw heightResult.reason}
+   const z=heightResult.value;
    obj={z,image,box:spec.box}
   }else{
    const bytes=await inflate(data);
@@ -2059,7 +2193,10 @@ async function getDetail(key){
   }
   packCache.set(key,obj);retryAfter.delete(key);if(flight)warmPatch(obj);
   // A late packet never selects a region or replaces the current sheet.
-  if(!flight&&needed(v).includes(key)&&needed(v).every(k=>packCache.has(k))){resetPicking();draw()}
+  if(!flight&&needed(v).includes(key)&&needed(v).every(k=>packCache.has(k))){
+   // Keep the existing border visible until we can replace both map and overlay.
+   detailArrived=true;draw()
+  }
  }catch(e){
   if(controller===pendingPacks.get(key)){
    retryAfter.set(key,performance.now()+15000);view.dataset.lod='fallback';draw()
@@ -2068,11 +2205,11 @@ async function getDetail(key){
 }
 function prepareDetail(m){
  const keys=needed(m);
- for(const [k,obj] of packCache)if(!keys.includes(k)&&obj.job)obj.job=null;
+ for(const [k,obj] of packCache)if(!keys.includes(k)&&obj.job)cancelPatch(obj);
  for(const k of keys)if(packCache.has(k)){const obj=packCache.get(k);packCache.delete(k);packCache.set(k,obj)}
  for(const [k,obj] of packCache){
   if(packCache.size<=Math.max(keys.length,compact?8:12))break;
-  if(!keys.includes(k)){obj.job=null;obj.image?.close();if(obj.lit)obj.lit.width=1;packCache.delete(k)}
+  if(!keys.includes(k)){cancelPatch(obj);obj.image?.close();if(obj.lit)obj.lit.width=1;packCache.delete(k)}
  }
  for(const [key,c] of pendingPacks)if(!keys.includes(key)){pendingPacks.delete(key);c.abort()}
  for(const k of keys)if(!packCache.has(k)&&!pendingPacks.has(k)&&!(retryAfter.get(k)>performance.now()))getDetail(k);
@@ -2124,11 +2261,14 @@ function* paintPatch(hd){
    a[p+2]=a[p+2]*lut[m+2]+lut[m+5]+L*.31
   }
  }
- ctx.putImageData(frame,0,0);hd.epoch=lightEpoch;return hd.lit=canvas
+ ctx.putImageData(frame,0,0);frame.data.buffer.transfer?.(0);hd.epoch=lightEpoch;return hd.lit=canvas
 }
 // Each job owns a single ImageData buffer. Never commit across a light or route change.
+function cancelPatch(hd){
+ if(hd.job){hd.job.rows.return();hd.job=null}
+}
 function patchJob(hd){
- if(hd.job?.epoch!==lightEpoch)hd.job={epoch:lightEpoch,rows:paintPatch(hd)};
+ if(hd.job?.epoch!==lightEpoch){cancelPatch(hd);hd.job={epoch:lightEpoch,rows:paintPatch(hd)}}
  return hd.job
 }
 function litPatch(hd){
@@ -2144,7 +2284,7 @@ function warmPatch(hd){
  const job=patchJob(hd);
  function step(){
   if(hd.job!==job)return;
-  if(!flight||document.hidden||job.epoch!==lightEpoch){hd.job=null;return}
+  if(!flight||document.hidden||job.epoch!==lightEpoch){cancelPatch(hd);return}
   const until=performance.now()+3;
   do{if(job.rows.next().done){hd.job=null;return}}while(performance.now()<until);
   requestAnimationFrame(step)
@@ -2163,26 +2303,37 @@ function pathOf(coords,closed,screen=false){
  }
  return path
 }
-function buildSheet(keys,bounds,level){
+// A partially painted sheet is private until commit. Cancellation cannot leave
+// a torn texture in the active view, including when both sheets have the same size.
+let staged=null;
+function cancelSheetWork(){
+ cancelAnimationFrame(prepFrame);
+ if(staged){staged.rows.return();staged=null}
+}
+function* composeSheet(keys,bounds,level,staging=false){
  const snap=level===3?20:80;
  const [l,b,r,t]=bounds.map((x,i)=>i<2?(Math.floor(x/snap)-1)*snap:(Math.ceil(x/snap)+1)*snap);
  const box=[l,b,r,t],A=r-l,B=t-b;
  const scale=Math.min(level===3?6:level===2?2.6:.85,(compact?1760:2880)/Math.max(A,B),Math.sqrt((compact?2000000:4850000)/(A*B)));
  const W=Math.ceil(A*scale),H=Math.ceil(B*scale);
- const sameSize=sheet?.W===W&&sheet.H===H;
+ const sameSize=!staging&&sheet?.W===W&&sheet.H===H;
  const canvas=sameSize?sheet.canvas:canvasOf(W,H),ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(sameSize){ctx.resetTransform();ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H)}
+ let committed=false;
+ try{
  const shapes=[],tiles=[];
  for(const k of keys){
   const data=packCache.get(k);
   if(data.image){tiles.push(data);continue}
   for(const [id,kind,bb,rings] of data)if(overlapBox(box,bb))shapes.push({id,kind,bb,rings,path:pathOf(rings,kind<=0)})
  }
+ if(staging)yield;
  const land=shapes.filter(p=>p.id),lakes=shapes.filter(p=>p.kind<0),rivers=shapes.filter(p=>p.kind>0);
  const clip=new Path2D();
  for(const p of land)clip.addPath(p.path);
  ctx.setTransform(W/A,0,0,-H/B,-l*W/A,t*H/B);
  ctx.fillStyle='#194260';ctx.fill(clip,'evenodd');
+ if(staging)yield;
  ctx.globalCompositeOperation='source-atop';
  ctx.save();ctx.scale(1,-1);ctx.drawImage(activeLayer.canvas,-4100,-2300,8200,4600);
  for(const tile of tiles.sort((a,b)=>b.box[2]-b.box[0]-(a.box[2]-a.box[0]))){
@@ -2190,6 +2341,7 @@ function buildSheet(keys,bounds,level){
   ctx.drawImage(litPatch(tile),x,-z,u-x,z-y)
  }
  ctx.restore();
+ if(staging)yield;
  ctx.lineJoin=ctx.lineCap='round';
  for(const p of rivers){
   if(level===1&&p.kind>8)continue;
@@ -2197,6 +2349,7 @@ function buildSheet(keys,bounds,level){
  }
  ctx.fillStyle='#0a3453';ctx.strokeStyle='#66bbdd';ctx.lineWidth=1/scale;
  for(const p of lakes){ctx.fill(p.path,'evenodd');ctx.stroke(p.path)}
+ if(staging)yield;
  const step=Math.max(1,Math.ceil(Math.max(A,B)/310));
  const reuse=sheet&&sheet.level===level&&box.every((v,i)=>v===sheet.box[i]);
  const mesh=reuse?sheet.mesh:new THREE.PlaneGeometry(A,B,Math.ceil(A/step),Math.ceil(B/step));
@@ -2215,7 +2368,20 @@ function buildSheet(keys,bounds,level){
  }else result.pixels=new Uint32Array(ctx.getImageData(0,0,W,H).data.buffer);
  if(sheet&&!sameSize)sheet.canvas.width=1;
  if(!reuse){sheet?.mesh.dispose();geometryKey=''}
- return result
+ committed=true;return result
+ }finally{if(!committed&&staging)canvas.width=canvas.height=1}
+}
+function buildSheet(keys,bounds,level){
+ // Arrival or direct access can finish the same job without restarting its work.
+ const work=staged;
+ if(work && work.epoch===lightEpoch && work.level===level && work.keys===keys.join() &&
+    bounds.every((x,i)=>Math.abs(x-work.bounds[i])<1e-6)){
+  staged=null;
+  let part;do{part=work.rows.next()}while(!part.done);
+  return part.value
+ }
+ cancelSheetWork();
+ return composeSheet(keys,bounds,level).next().value
 }
 function zoomCluster(ids){
  const pts=ids.map(i=>geo.cities[i]);
@@ -2236,17 +2402,22 @@ function stageDestination(goal){
  if(matchesSheet(keys,bounds,level))return;
  for(const k of keys)if(packCache.has(k))warmPatch(packCache.get(k));
  function prepare(){
-  if(!flight||retired||document.hidden||epoch!==lightEpoch||!renderer)return;
+  if(!flight||retired||document.hidden||epoch!==lightEpoch||!renderer){cancelSheetWork();return}
   if(keys.some(k=>!packCache.has(k)||packCache.get(k).job)){
    if(keys.every(k=>pendingPacks.has(k)||packCache.has(k)))prepFrame=requestAnimationFrame(prepare);
    return
   }
-  sheet=buildSheet(keys,bounds,level);regionView=null;hl.hidden=true;
+  if(!staged)staged={epoch,keys:keys.join(),bounds,level,rows:composeSheet(keys,bounds,level,true)};
+  const end=performance.now()+4;
+  let part;
+  do{part=staged.rows.next()}while(!part.done&&performance.now()<end);
+  if(!part.done){prepFrame=requestAnimationFrame(prepare);return}
+  sheet=part.value;staged=null;regionView=null;hl.hidden=true;
   // Compute the unchanged target geometry during the flight, before upload.
   setSheetHeight(goal.k);
   const tex=surfaceMesh.material.map;
   prepFrame=requestAnimationFrame(()=>{
-   if(flight&&renderer&&!retired&&epoch===lightEpoch&&surfaceMesh?.material.map===tex)renderer.initTexture(tex)
+   if(flight&&renderer&&!retired&&epoch===lightEpoch&&surfaceMesh?.material.map===tex&&!softwareGL)renderer.initTexture(tex)
   })
  }
  prepFrame=requestAnimationFrame(prepare)
@@ -2262,6 +2433,7 @@ function setSheetHeight(zoom){
  p.needsUpdate=true;geometryKey=zoom
 }
 function updateSurface(s){
+ if(!flight&&staged&&staged.epoch!==lightEpoch)cancelSheetWork();
  if(settling&&!flight)return localSheet;const use=!flight&&!coarse;
  const keys=use?prepareDetail(v):[];
  const complete=keys.length&&keys.every(k=>packCache.has(k));
@@ -2270,6 +2442,7 @@ function updateSurface(s){
  note.hidden=!keys.some(k=>retryAfter.has(k));
  if(!note.hidden)note.textContent=localize('Детали недоступны · обзорная карта','Detail unavailable · overview map');
  if(!complete){
+  if(!flight&&staged)cancelSheetWork();
   view.dataset.lod=!keys.length?'country':keys.some(k=>retryAfter.has(k))?'fallback':'loading';return null
  }
  const bounds=terrainBounds(v),level=s>2?3:s>.68?2:1;
@@ -2657,13 +2830,14 @@ async function refreshForecast(manual=false){return;
   const response=await fetch(Atlas4.requestURL(forecast),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
   if(!response.ok)throw Error('Weather HTTP '+response.status);
   const updated=Atlas4.parse(await response.json(),forecast.points,Date.now());
+  if(retired)return;
   weather=updated;weatherState='live';
   try{localStorage.setItem(cacheId,JSON.stringify(updated))}catch{}
   buildClouds()
  }catch{
   weatherState='unavailable'
  }finally{
-  clearTimeout(timeout);wxLoading=false;wxLabels();
+  clearTimeout(timeout);wxLoading=false;if(retired)return;wxLabels();
   clearTimeout(wxTimer);wxTimer=setTimeout(wxLabels,60050)
  }
 }
@@ -2772,7 +2946,7 @@ about.addEventListener('close',()=>scheduleClouds(true));
 const panel=$('#regionPanel'),pick=$('#regionPick'),query=$('#rQuery'),rows=$('#rRows');
 const byCode=new Map(regionNames.slice(1).map((r,i)=>[r[0],i+1]));
 let section=0,active='',countryPose=null,regionalPose=null,regionalScroll=0,request=null;
-const extents=new Map(),indexCache=new Map();
+const extents=[null,[1616.25,255.0,2077.5,2535.0],[142.5,-116.25,1315.0,3197.5],[2996.25,1567.5,1082.5,1280.0],[-847.5,197.5,1035.0,1365.0],[742.5,-1063.75,1385.0,1492.5],[2628.75,-740.0,1047.5,1845.0],[-1025.0,-211.25,1250.0,1007.5],[-1471.25,1071.25,2152.5,1582.5],[2798.75,498.75,797.5,1027.5],[-1651.25,338.75,1232.5,702.5],[3461.25,542.5,1112.5,1590.0],[1330.0,-1422.5,875.0,1115.0],[2048.75,-1202.5,1077.5,750.0],[-688.75,-853.75,802.5,662.5],[825.0,-1471.25,1165.0,902.5],[-1445.0,743.75,885.0,642.5],[-2475.0,1086.25,605.0,652.5],[-2060.0,1283.75,395.0,582.5],[-1836.25,-318.75,572.5,667.5],[-1968.75,-140.0,587.5,605.0],[-913.75,-1145.0,602.5,520.0],[-1390.0,-701.25,650.0,512.5],[-2536.25,532.5,597.5,590.0],[-820.0,-1510.0,595.0,460.0],[-78.75,-1746.25,727.5,447.5],[-1276.25,-933.75,427.5,607.5],[-2256.25,-601.25,442.5,582.5],[2946.25,-1763.75,417.5,887.5],[-2292.5,62.5,535.0,570.0],[-2488.75,-752.5,567.5,680.0],[-3276.25,-378.75,457.5,447.5],[-2822.5,933.75,440.0,432.5],[-473.75,-1375.0,307.5,515.0],[-2981.25,-373.75,437.5,482.5],[-3005.0,602.5,480.0,375.0],[-2091.25,-720.0,407.5,445.0],[-3565.0,-403.75,425.0,452.5],[-583.75,-1760.0,402.5,400.0],[-2680.0,65.0,480.0,285.0],[3430.0,-847.5,1055.0,1150.0],[-1772.5,-755.0,410.0,330.0],[-2517.5,-297.5,415.0,385.0],[-2558.75,290.0,452.5,290.0],[-3860.0,-446.25,315.0,412.5],[-3496.25,-715.0,392.5,425.0],[-2983.75,783.75,337.5,307.5],[-3171.25,883.75,292.5,382.5],[-355.0,-1502.5,300.0,455.0],[-3690.0,-696.25,270.0,407.5],[-2655.0,-427.5,340.0,270.0],[-3261.25,585.0,322.5,265.0],[-3337.5,-66.25,305.0,302.5],[-3036.25,375.0,242.5,315.0],[-2285.0,-192.5,290.0,290.0],[-2958.75,-145.0,262.5,315.0],[-3647.5,-1042.5,275.0,420.0],[-3037.5,125.0,275.0,230.0],[-3331.25,-735.0,237.5,400.0],[-2786.25,457.5,262.5,220.0],[-2750.0,-246.25,305.0,247.5],[-3453.75,421.25,257.5,257.5],[-3131.25,-42.5,232.5,245.0],[2670.0,-1553.75,305.0,232.5],[-2875.0,265.0,200.0,280.0],[-3230.0,408.75,255.0,187.5],[-3452.5,173.75,235.0,267.5],[-2871.25,-45.0,272.5,245.0],[-3493.75,40.0,202.5,295.0],[-2755.0,272.5,245.0,200.0],[-3187.5,250.0,190.0,210.0],[-2542.5,-35.0,240.0,210.0],[-3345.0,233.75,195.0,232.5],[-3250.0,73.75,230.0,217.5],[-2662.5,-93.75,175.0,172.5],[-3643.75,1205.0,137.5,195.0],[-3687.5,-956.25,180.0,167.5],[-3870.0,-681.25,165.0,157.5],[-3798.75,-803.75,177.5,132.5],[-3905.0,-500.0,130.0,195.0],[-3783.75,-888.75,157.5,107.5],[-3065.0,383.75,105.0,72.5],[-3760.0,-920.0,90.0,105.0],[-2885.0,1006.25,55.0,92.5]],indexCache=new Map();
 const pose=()=>({...v,base,w,h});
 const localize=(ru,eng)=>en?eng:ru;
 const regionHash=()=>active?'region/'+active:'';
@@ -2781,15 +2955,7 @@ function regionState(){
   q:query.value,top:chosen<0?rows.scrollTop:regionalScroll}:null
 }
 function regionPose(id){
- if(!extents.has(id)){
-  let l=3280,r=0,t=1840,b=0;
-  for(let i=regionMask.indexOf(id);i>=0;i=regionMask.indexOf(id,i+1)){
-   const x=i%3280,y=i/3280|0;
-   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
-  }
-  extents.set(id,[(l+r+1)*1.25-4100,2300-(t+b+1)*1.25,(r-l+1)*2.5,(b-t+1)*2.5])
- }
- const [x,y,dx,dy]=extents.get(id),box=panel.getBoundingClientRect();
+ const [x,y,dx,dy]=extents[id],box=panel.getBoundingClientRect();
  const left=compact?10:box.right+20,right=w-(compact?10:70),top=compact?119:h<520?58:93;
  const bottom=compact?box.top-7:h-(h<520?63:98);
  const k=clamp(.87*Math.min((right-left)/dx,(bottom-top)/dy)/base,1,24);
@@ -2845,8 +3011,8 @@ function renderRegion(scroll=0){
  $('.rFind').hidden=!ids.length;
  $('#rEmpty').hidden=!!filtered.length;
  $('#rEmpty').textContent=ids.length?localize('Совпадений нет','No matches'):localize('В этом регионе пока нет готовых карт.','No city maps are available in this region yet.');
- regionList.set(filtered,lang+active+section+indexCache.has(active),scroll);
- rows.scrollTop=scroll
+ regionList.set(filtered,lang+active+section,scroll);
+ rows.scrollTop=scroll;panel.dataset.catalog='ready'
 }
 async function loadRegion(){
  request?.abort();request=null;
@@ -2856,33 +3022,38 @@ async function loadRegion(){
  panel.dataset.ready='false';
  const controller=request=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
  try{
-  const res=await fetch('./regions/'+code+'/manifest.json',{signal:controller.signal});
+  const res=await fetch('./regions/'+code+'/manifest.json',{signal:controller.signal,priority:'high'});
   if(!res.ok)throw Error('manifest');
   const data=await res.json(),ids=cities.filter(c=>c.regionId===code);
   if(data.version!==1||data.regionId!==code||data.cities.length!==ids.length||
-     data.cities.some((r,i)=>r.id!==ids[i].id||ids[i].cover&&r.thumbnail?.path!==thumb(ids[i])))throw Error('version');
+     data.cities.some((r,i)=>r.id!==ids[i].id||(r.thumbnail?.path??null)!==(thumb(ids[i])??null)))throw Error('version');
+  if(controller!==request||retired)return;
+  if(controller.signal.aborted)throw Error('timeout');
   indexCache.set(code,new Map(data.cities.map(r=>[r.id,r.thumbnail?.path])));
-  if(controller===request&&chosen<0)renderRegion(rows.scrollTop)
+  // Validated order, ids and thumbnail URLs are identical. Keep live focus,
+  // query, scroll and pending image decodes in the current DOM intact.
  }catch{
   if(controller===request){
    notice.textContent=localize('Резервный каталог','Using saved catalog');notice.hidden=false
   }
- }finally{clearTimeout(timeout);if(controller===request)panel.dataset.ready='true'}
+ }finally{clearTimeout(timeout);if(controller===request){request=null;panel.dataset.ready='true'}}
 }
 function setActive(code){
  request?.abort();request=null;
- active=code;pick.value=code;document.body.classList.toggle('inRegion',!!code);
+ delete panel.dataset.catalog;active=code;pick.value=code;document.body.classList.toggle('inRegion',!!code);
+ if(!code){panel.dataset.ready='false';$('#rStatus').hidden=true}
  panel.hidden=!code||chosen>=0;clearRegion();draw()
 }
 function enterRegion(code,instant=false,push=true,saved=null){
  if(!byCode.has(code))return;
+ if(code===active&&flight&&chosen<0&&push&&!saved&&!instant)return;
  stop();interrupt();
  if(push){remember();history.pushState(null,'','#region/'+code)}
  if(!active)countryPose=chosen<0&&ready&&push?pose():{...initial(),base,w,h};
  if(saved)countryPose=saved.country;
  menu(false);openLayers(false);openLight(false);nearOpen=false;chosen=-1;fill();
  section=saved?.section||0;setActive(code);query.value=saved?.q||'';regionalScroll=saved?.top||0;
- renderRegion(regionalScroll);loadRegion();persist();
+ loadRegion();renderRegion(regionalScroll);persist();
  const m=saved?.map;
  const goal=m&&m.w===w&&m.h===h?{x:m.x,y:m.y,a:m.a,b:m.b,k:m.k}:regionPose(byCode.get(code));
  regionalPose={...goal,w,h,base};move(goal,instant);
@@ -2962,7 +3133,7 @@ addEventListener('hashchange',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){tick();draw()}});
 window.lcStats=()=>({lod:view.dataset.lod,quality:renderer?(softwareGL?'softwareGL':'WebGL'):'CPU',dpr:$('#map').width/w,shadows:false,cache:packCache.size,pending:pendingPacks.size,programs:renderer?.info.programs?.length??null,gpuObjects:renderer?{...renderer.info.memory}:null});
-function begin(){const entry=readEntry();setupLight();init();if(entry)restoreEntry(entry);else routeHash(true);startWeather()}
+function begin(){if(retired)return;const entry=readEntry();setupLight();init();if(entry)restoreEntry(entry);else routeHash(true);startWeather()}
 let pending=2;
 img.onload=lightsImg.onload=()=>{if(--pending===0)begin()};
 lightsImg.onerror=img.onerror=()=>{$('#status').textContent=en?'Terrain unavailable. Choose a city below.':'Рельеф недоступен. Выбери город в списке.'};lightsImg.src=lightSrc;img.src=src;
