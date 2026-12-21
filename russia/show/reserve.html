@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Анапа · Резервный показ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fffbef;background:#061521;font:15px/1.45 system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;padding:2vh 4vw}main{display:grid;place-items:center;min-height:0}img{max-width:100%;max-height:100%;object-fit:contain;min-height:0}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:400 clamp(22px,3vw,42px)/1.1 Georgia,serif;margin:4px 0}button,a{color:inherit;background:#183245;text-decoration:none;padding:10px 14px;border:none;border-radius:26px;cursor:pointer;font:inherit}button:hover,a:hover{color:#ffdc95}span,small{color:#ffda96}small{font-size:11px}footer{margin-top:5px;font-size:12px;color:#cad7dc}nav{justify-content:center}#next{background:#ffda96;color:#13212a}#n{font-variant-numeric:tabular-nums}p{margin:2px 0}button:disabled{opacity:.45}#photo{display:none}@media(max-width:620px){body{padding:10px}footer{font-size:11px;flex-wrap:wrap;justify-content:center}header{font-size:12px}#photo{display:block;font-size:14px;padding-top:12px}main{display:flex;flex-direction:column;justify-content:center}img{max-height:65%}nav{gap:7px}}@media(max-height:460px){footer p,small{display:none}footer{justify-content:center}h1{font-size:20px}button,a{padding:4px 12px;font-size:13px}}[hidden]{display:none}
+</style></head>
+<body><header><div><small id="status"></small><h1 id="title"></h1></div><a id="exit" href="../atlas/?lang=ru#anapa">Атлас</a></header>
+<main><img id="frame" src="frames/0100.jpg" alt="Анапа"><span id="photo"></span></main>
+<footer><nav><button id="prev">←</button><button id="run"></button><span id="n"></span><button id="next">→</button></nav>
+<p>© OpenStreetMap contributors · © Andrew Butko, 08.08.2023 · CC BY-SA 4.0 <a href="credits.txt">ⓘ</a></p></footer>
+<script>
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),en=q.get('lang')==='en',client=!q.has('profile')||q.get('profile')==='starinnaya',tr=(a,b)=>en?b:a;
+document.documentElement.lang=en?'en':'ru';
+const list=[['0100','К Чёрному морю','To the Black Sea'],['1060','Под парусом','Under sail'],['1555','Анапский маяк · 3D','Lighthouse · 3D'],['1830','Фотография · 8 августа 2023','Photograph · August 8, 2023'],['3000','Морской вокзал','Marine terminal'],client?['4000','Старинная Анапа · Набережная, 2','Starinnaya Anapa · 2 Naberezhnaya St']:['bay','Анапская бухта','Anapa Bay']];
+$('status').textContent=tr('ЖИВЫЕ ГОРОДА   /   ДЕМО · КАДРЫ 3D-КАРТЫ','LIVING CITIES   /   DEMO · STILL FRAMES');
+$('exit').textContent=tr('К атласу','Atlas');$('exit').href='../atlas/?lang='+tr('ru','en')+'#anapa';
+if(location.protocol==='file:')$('exit').hidden=true;
+let i=0,timer;
+function play(run){clearInterval(timer);timer=null;if(run){if(i===5)change(0);timer=setInterval(()=>change(i+1),5300)}$('run').textContent=timer?tr('Пауза','Pause'):i===5?tr('Сначала','Replay'):tr('Показ','Play')}
+function change(j){i=Math.max(0,Math.min(j,5));$('frame').src='frames/'+list[i][0]+'.jpg';$('frame').alt=$('title').textContent=list[i][en?2:1];$('prev').disabled=i===0;$('n').textContent=(i+1)+' / 6';$('photo').textContent=tr('Резервный показ без звука. Кнопки на снимках неактивны.','Silent backup. Controls inside the images are inactive.');if(i===5)play(false)}
+$('prev').onclick=()=>change(i-1);$('next').onclick=()=>change((i+1)%6);$('run').onclick=()=>play(!timer);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')change(i+1);if(e.key==='ArrowLeft')change(i-1)});document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});change(0);play(false)
+</script></body></html>

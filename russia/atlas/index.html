@@ -424,7 +424,7 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
   return packet(body)
  };
 })();
-</script><style>#refreshWeather{display:none!important}</style></head>
+</script><style>#refreshWeather{display:none!important}</style><style>#meet16:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0;margin-top:8px;border-radius:13px;font-size:14px;color:#ffe1a0;background:#fbc67015;border:1px solid #efc06e58;text-decoration:none;font-weight:700}#meet16:hover{background:#ffdf9626}</style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <g id="s-day"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2M18 18l2 2M4 20l2-2M18 6l2-2"/></g>
@@ -488,7 +488,7 @@ body:has(#view[data-flying]) :is(.drawer,.glass){backdrop-filter:none;-webkit-ba
 <section id="detail" class="drawer" hidden><button class="close" data-tip="close"><svg viewBox="0 0 24 24"><use href="#cross"/></svg></button>
 <svg id="art" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use/></svg><div class="body">
 <button class="region"></button><h2 aria-live="polite"></h2><div class="meta flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><time></time><span data-t="local"></span></div>
-<div id="stage" data-t="building" hidden></div><a id="sceneLink" hidden></a><p id="route"></p><div class="actions flex"><a id="open"><span data-t="open"></span><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></a><a id="tour"><svg viewBox="0 0 24 24"><use href="#tri"/></svg><span data-t="tour"></span></a></div><button id="nearby" aria-expanded="false" aria-controls="nearPanel">
+<div id="stage" data-t="building" hidden></div><a id="sceneLink" hidden></a><p id="route"></p><div class="actions flex"><a id="open"><span data-t="open"></span><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></a><a id="tour"><svg viewBox="0 0 24 24"><use href="#tri"/></svg><span data-t="tour"></span></a></div><a id="meet16" hidden></a><button id="nearby" aria-expanded="false" aria-controls="nearPanel">
  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
  <span data-t="nearby"></span><small></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 </button>
@@ -1580,7 +1580,10 @@ function persist(){
 function fill(){
  detail.hidden=chosen<0;document.body.classList.toggle('picked',chosen>=0);
  if(chosen<0)return;
- const c=cities[chosen];detail.classList.toggle('other',c.xy[0]>=0);
+ const c=cities[chosen],meet=$('#meet16');
+ meet.hidden=c.id!=='anapa';
+ if(!meet.hidden){meet.textContent=en?'▷  Introduction  ·  40 s':'▷  Знакомство  ·  40 с';meet.href='../show/?profile=anapa&lang='+lang+'&from=card';meet.onclick=()=>{stop();interrupt();remember()}}
+ detail.classList.toggle('other',c.xy[0]>=0);
  if($('#art').dataset.city!==c.id){art($('#art'),c);$('#art').dataset.city=c.id}
  $('.region').textContent=c.region[lang];$('#detail h2').textContent=c.name[lang];detail.scrollTop=0;
  $('#route').textContent=c.description?.[lang]||t(c.status==='live'?'enter':'pending');
