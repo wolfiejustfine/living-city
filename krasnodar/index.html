@@ -63,6 +63,7 @@ body:has(aside:not([hidden])) #controls{display:none}.water{font-size:16px}
 @media(max-height:520px){header{display:none}body:has(aside:not([hidden])) #controls{display:none}aside{bottom:auto;top:9px;max-height:calc(100dvh - 18px);width:43vw;padding:15px}#dock{left:auto;right:10px;transform:none;bottom:12px}#dock #search svg{display:none}#controls{flex-direction:row}footer{bottom:4px}body:has(aside:not([hidden])) footer{display:none}#results{max-height:calc(100dvh - 166px)}}
 @media(max-width:365px){#dock #search svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html:lang(ru) header a.brand [lang="en"],html:not(:lang(ru)) header a.brand [lang="ru"]{display:none}
 header a.brand{pointer-events:auto;font:600 12px/1.35 'Segoe UI',Arial,sans-serif;letter-spacing:.02em;width:fit-content;margin:3px 0 0;text-transform:none;text-decoration:none;text-shadow:0 1px 5px #061826}
 header a.brand:hover,header a.brand:focus-visible{text-decoration:underline}
 @media(max-width:610px){header a.brand{font-size:11px}}
@@ -222,7 +223,7 @@ body.touring #dock{display:none}body.touring footer{bottom:4px}
 <body>
 <div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 39H79M10 39L7 24Q7 19 29 19T51 24L48 39M7 24C7 30 51 30 51 24M15 28L17 39M24 29L25 39M34 29L33 39M43 28L41 39M56 39L60 15H69L74 39M57 15H72V10H57ZM60 10V6H69V10M64.5 6V2M59 19L72 34M70 19L57 34M6 48Q15 43 23 48T40 48T57 48T75 48"/></svg>
-<div><h1 data-i="title"></h1><a class="brand" data-i="world" href="https://world.pja.fyi/" target="_blank" rel="noopener"></a></div></header>
+<div><h1 data-i="title"></h1><a class="brand" href="https://world.pja.fyi/" target="_blank" rel="noopener"><span lang="ru">Часть Living World</span><span lang="en">Part of Living World</span></a></div></header>
 <section id="skystrip" data-label="illumination">
 <div id="lightModes" role="group" data-label="illumination">
 <button data-light="now" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span data-i="now"></span></button>

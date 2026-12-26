@@ -63,6 +63,7 @@ body:has(aside:not([hidden])) #controls{display:none}.water{font-size:16px}
 @media(max-height:520px){header{display:none}body:has(aside:not([hidden])) #controls{display:none}aside{bottom:auto;top:9px;max-height:calc(100dvh - 18px);width:43vw;padding:15px}#dock{left:auto;right:10px;transform:none;bottom:12px}#dock #search svg{display:none}#controls{flex-direction:row}footer{bottom:4px}body:has(aside:not([hidden])) footer{display:none}#results{max-height:calc(100dvh - 166px)}}
 @media(max-width:365px){#dock #search svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html:lang(ru) header a.brand [lang="en"],html:not(:lang(ru)) header a.brand [lang="ru"]{display:none}
 header a.brand{pointer-events:auto;font:600 12px/1.35 'Segoe UI',Arial,sans-serif;letter-spacing:.02em;width:fit-content;margin:3px 0 0;text-transform:none;text-decoration:none;text-shadow:0 1px 5px #061826}
 header a.brand:hover,header a.brand:focus-visible{text-decoration:underline}
 @media(max-width:610px){header a.brand{font-size:11px}}
@@ -278,7 +279,7 @@ body:has(#sims:not([hidden])) #watch{display:none}
 <body>
 <div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 32 17 18 26 26 32 23M51 25 61 14 79 31M7 40H75M12 40V32H32V27H50V32H70V40M36 27V20L41 15 46 20V27M41 15V4M41 33V40M19 33V40M26 33V40M56 33V40M63 33V40M4 47Q13 43 22 47T40 47T58 47T76 47"/></svg>
-<div><h1 data-i="title"></h1><span class="brand" data-i="centre"></span></div></header>
+<div><h1 data-i="title"></h1><a class="brand" href="https://world.pja.fyi/" target="_blank" rel="noopener"><span lang="ru">Часть Living World</span><span lang="en">Part of Living World</span></a></div></header>
 <div id="languages" class="glass" role="group" data-label="language"><button lang="ru" aria-label="Русский" id="ru">RU</button><button lang="en" aria-label="English" id="en">EN</button></div>
 
 <section id="skystrip" data-label="illumination">
