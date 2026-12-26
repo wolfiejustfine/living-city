@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="lc-static" content="16"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Живой Ейск · Living Yeysk</title>
+<meta name="description" content="Ейск с моря. Интерактивная 3D-карта Ейской косы, порта, острова и города. Living Yeysk, a 3D map of the Sea of Azov.">
+<link rel="canonical" href="https://wolfiejustfine.github.io/living-city/yeysk/">
+<meta property="og:url" content="https://wolfiejustfine.github.io/living-city/yeysk/">
+<meta property="og:image" content="https://wolfiejustfine.github.io/living-city/yeysk/social.jpg">
+<meta property="og:title" content="Живой Ейск · Living Yeysk">
+<meta name="twitter:card" content="summary_large_image">
+<script>"use strict";(()=>{var c="living-city.language";function g(n,t,r){for(let e of[n,t])if(e==="ru"||e==="en")return e;for(let e of r){let o=e.toLowerCase().split(/[-_]/)[0];if(o==="ru"||o==="en")return o}return"en"}function a(){let n;try{n=localStorage.getItem(c)}catch{}let t=new URL(location.href).searchParams.get("lang");document.documentElement.lang=g(t,n,navigator.languages||[navigator.language])}a();})();
+</script>
+<style>
+*{box-sizing:border-box}html,body,canvas,#world,#boot{width:100%;height:100%;margin:0;overflow:hidden}html{--navy:#0a2c39;--paper:#fffdf6;--mint:#9aefdc;--panel:#092937eb;--g:clamp(12px,1.8vw,26px);--shadow:0 4px 22px #082c3b38,0 1px 3px #082c3b24;font:15px/1.45 system-ui,sans-serif;background:#10536b;color:var(--paper)}[hidden]{display:none!important}
+body{user-select:none}canvas{touch-action:none;display:block;cursor:grab}canvas:active{cursor:grabbing}button,input,a{font:inherit;color:inherit;touch-action:manipulation}button{background:none;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:42px;padding:0 12px;border-radius:12px;font-weight:600;transition:background .15s,color .15s}button:focus-visible,a:focus-visible{outline:3px solid #ffc076;outline-offset:1px}button:hover{background:#ffffff21}button:active{transform:scale(.97)}svg{display:block;width:21px;height:21px;flex-shrink:0}button svg{pointer-events:none}
+#world,#marks,.shade,.surface,footer,#boot{position:absolute;inset:0}.shade{pointer-events:none;background:linear-gradient(180deg,#0e2e4722,transparent 15%,transparent 80%,#02324040)}
+.surface{inset:auto;box-shadow:var(--shadow);background:var(--panel);border:1px solid #ffffff30;backdrop-filter:blur(16px);border-radius:18px}
+header{display:flex;gap:11px;align-items:center;top:calc(var(--g) + env(safe-area-inset-top))!important;left:calc(var(--g) + env(safe-area-inset-left))!important;padding:12px 21px 12px 14px}header>svg{width:51px;height:51px}h1,h2,h3,p{margin:0}h1,h2{font:600 26px/1.13 Georgia,serif;letter-spacing:-.7px}a{color:var(--mint);text-underline-offset:3px}header a{display:block;font-size:12px;text-decoration:none;margin-top:3px}header a:hover{text-decoration:underline}
+#prefs{top:calc(var(--g) + env(safe-area-inset-top));right:calc(var(--g) + env(safe-area-inset-right));display:flex;align-items:center;border-radius:15px;padding:4px}#prefs button{font-size:13px;border-radius:10px;padding:0 8px;min-height:36px;min-width:36px}#prefs [aria-pressed=true]{background:var(--paper);color:var(--navy)}#about{margin-left:7px;position:relative}#about:before{content:'';position:absolute;left:-4px;height:18px;border-left:1px solid #fff4}
+#controls{right:calc(var(--g) + env(safe-area-inset-right));top:49%;transform:translateY(-50%);padding:4px;border-radius:17px}#controls button{padding:0}#controls button[aria-pressed=true]{color:var(--mint);background:#99ffe315}#north svg{width:31px;height:31px}hr{border:none;border-top:1px solid #fff3;margin:4px 6px}
+nav{display:flex;left:50%!important;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom))!important;padding:6px;gap:3px;white-space:nowrap;max-width:96vw}nav button{font-size:14px;padding:0 15px}nav button svg{color:#bcdfdf;width:19px}#places{background:var(--mint);color:var(--navy);margin-right:4px}#places svg{color:inherit}#places:hover{background:white}nav [aria-pressed=true]{background:#fff2}
+footer{top:auto;bottom:calc(5px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 max(env(safe-area-inset-left),16px) 0 max(env(safe-area-inset-right),16px);font-size:11px;font-weight:500;pointer-events:none;text-shadow:0 1px 3px #001825,0 0 6px #002838}footer a{color:white;pointer-events:auto;text-decoration:none}footer a:hover{text-decoration:underline}
+#marks{overflow:hidden;pointer-events:none}.pin,.water{position:absolute;white-space:nowrap;pointer-events:auto;font-size:13px;letter-spacing:.01em}.pin{font-weight:600;background:#fffcf2f5;color:#103341;border-radius:30px;min-height:29px;min-width:0;padding:4px 12px;box-shadow:0 1px 7px #0724324d;font-size:12px;gap:6px}.pin:before{content:'';width:7px;height:7px;border-radius:50%;background:#df6541}.pin:hover{background:var(--mint)}.water{pointer-events:none;color:#edffffed;font:italic 18px Georgia,serif;letter-spacing:.08em;text-shadow:0 1px 4px #0f384cb0}
+aside{left:calc(var(--g) + env(safe-area-inset-left))!important;top:calc(105px + var(--g) + env(safe-area-inset-top))!important;width:min(346px,100% - 96px);max-height:calc(100% - 230px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow:auto;padding:21px;scrollbar-width:thin;overscroll-behavior:contain}
+h2{font-size:23px;margin:1px 26px 13px 0}aside p{font-size:14px;color:#e3eeee;margin:10px 0;user-select:text}aside a{font-size:13px}#close{position:absolute;top:9px;right:8px;padding:0}input{width:100%;background:#fffcf5;color:#122f38;border:none;padding:11px 12px;border-radius:11px;font-size:16px;outline-color:var(--mint)}
+#results{margin:9px -8px -8px}#results button{width:100%;text-align:left;justify-content:space-between;font-size:14px;padding:8px}#results button:after{content:'›';font-weight:600;color:var(--mint)}#results button+button{border-top:1px solid #d5efed18}#results p{margin:10px}summary{cursor:pointer;color:var(--mint);font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:11px}h3{font-size:14px;margin-top:1em}
+#boot{background:radial-gradient(ellipse at 50% 40%,#1f6974,#092736);display:grid;place-content:center;justify-items:center;gap:12px;padding:22px;text-align:center}#boot svg{width:86px;height:86px}#boot strong{font:600 32px Georgia,serif}#boot p{color:#c6e8e7;font-size:14px}#retry{background:var(--mint);color:var(--navy)}#boot i{width:120px;height:3px;background:#ffffff30;overflow:hidden;border-radius:10px}#boot i:after{content:'';display:block;height:100%;background:var(--mint);animation:load 1.4s infinite ease-in-out}@keyframes load{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@media(max-width:740px),(max-height:520px){header{padding:8px 13px 8px 8px;gap:8px;border-radius:15px}h1{font-size:21px}header>svg{width:38px;height:38px}header a{font-size:11px;margin-top:1px}#prefs{padding:3px}#prefs button{min-width:33px;padding:0 7px;font-size:12px}#controls{padding:2px;top:48%}#controls button{min-width:39px;min-height:39px}nav{gap:0;padding:4px}nav button{padding:0 11px;font-size:13px;gap:5px}nav button svg{width:17px}nav [data-go=market]{display:none}.water{font-size:14px}.pin{font-size:11px;min-height:26px;padding:3px 8px}footer{font-size:10px;padding:0 10px}aside{padding:16px;top:calc(80px + env(safe-area-inset-top))!important;max-height:calc(100% - 173px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}h2{font-size:20px;margin-bottom:8px}aside p{font-size:13px}}
+@media(max-width:530px){.water{max-width:107px;text-align:center;white-space:normal;line-height:1.28;letter-spacing:.04em}nav [data-go=park],nav [data-go] svg{display:none}nav button{padding:0 10px}#places{padding:0 11px}aside{left:var(--g)!important;width:calc(100% - var(--g)*2);top:auto!important;bottom:calc(91px + env(safe-area-inset-bottom))!important;max-height:calc(100% - 185px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}body[data-panel=card] aside{max-height:29%}body[data-panel] #controls{visibility:hidden}#close{top:4px;right:5px}footer{letter-spacing:-.02em}}
+@media(max-width:365px){header>svg{display:none}header{padding:8px 11px}h1{font-size:20px}nav button{padding:0 8px}#places{padding:0 9px;margin-right:0}#controls button{min-width:36px}#controls{right:7px}#prefs{right:9px}}
+@media(max-height:520px){#controls{top:calc(47% + 15px);display:grid;grid-template-columns:repeat(2,38px)}#controls hr{display:none}#controls button{min-width:36px;min-height:37px}nav{bottom:calc(10px + env(safe-area-inset-bottom))!important}aside{max-height:calc(100% - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(288px,43vw)}#north{grid-column:span 2}footer{display:block;text-align:right;font-size:10px;padding-right:6px}footer span{display:none}footer a{max-width:95px;display:inline-block}body[data-panel] #controls{visibility:hidden}}
+@media(max-height:520px){nav [data-go=park]{display:none}nav button{padding:0 10px}nav{bottom:calc(22px + env(safe-area-inset-bottom))!important}footer a{max-width:none}aside{max-height:calc(100% - 166px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+@media(max-height:390px){#controls{top:46%}#controls button{min-height:32px}#controls hr{display:none}#controls svg{height:20px}#north svg{height:25px}nav button{min-height:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#weatherbar,#air,#dusk{font-variant-numeric:tabular-nums;--amber:#ffbd83}
+#weatherbar{top:calc(var(--g) + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:4px;gap:4px;border-radius:16px;white-space:nowrap}
+#weatherbar button{font-size:13px;border-radius:12px;min-height:39px}
+#symbol{color:var(--amber);display:block}#clock{font-size:16px;font-weight:650}#skytext{font-weight:500;color:#e3efee}#atmos>svg{width:16px;color:#c6e8e7}
+#bay{background:var(--amber);color:#47281b}#bay:hover,#play:hover{background:#ffdbab}#bay svg{width:20px}
+#air{top:calc(88px + var(--g) + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,100% - var(--g)*2);max-height:calc(100% - 193px - var(--g) - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding:18px 20px;scrollbar-width:thin;z-index:3}
+#air h2{margin-bottom:14px}#air h3{margin:0}#done{position:absolute;right:6px;top:8px;padding:0}
+#modes,#weathers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#weathers{grid-template-columns:repeat(3,1fr)}
+#air button:not(#done){padding:0 6px;font-size:13px;background:#d2f6ff10;border-radius:9px;min-height:37px}
+#air button:not(#done):hover{background:#fff2}
+#air button[aria-pressed=true]:not(#done){background:var(--mint);color:var(--navy)}
+#air [data-light=sunset][aria-pressed=true]:not(#done){background:var(--amber)}
+.readout,#airmeta,#events,#model,#scrub>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.readout{margin:16px 0 1px}.readout span,#events,#airmeta span,#model a{font-size:12px;color:#b9d9da}
+#local{font-size:24px;line-height:1;font-weight:550;letter-spacing:-.4px}
+#date{width:140px;padding:5px 6px;background:#ffffff0b;cursor:pointer;color:var(--paper);color-scheme:dark;font:500 13px system-ui}
+#events span:before{content:'';display:inline-block;margin-right:6px;border:1.75px solid var(--amber);border-bottom:0;border-left:0;width:6px;height:6px;vertical-align:1px}#events span+span:before{transform:rotate(90deg)}
+#calendar{display:flex;align-items:center;gap:7px;position:relative;padding:7px 8px;border-radius:8px;background:#ffffff10}
+#calendar:focus-within{outline:2px solid var(--amber)}
+#calendar svg{width:15px;height:15px}#ymd{color:white;font-size:13px}
+#calendar #date{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;opacity:0;min-width:0}
+#date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;margin:0;padding:0}
+
+#airmeta{margin:16px 0 9px;border-top:1px solid #fff3;padding-top:13px}
+#air p{font-size:13px;line-height:1.55;color:#dfeeed;margin-top:12px;user-select:text}
+#air #connect{font-size:12px;min-height:35px;padding:0 10px;color:var(--mint)}#model{margin-top:9px}#model a{color:var(--mint)}
+input[type=range]{display:block;cursor:pointer;width:100%;margin:0;appearance:none;-webkit-appearance:none;padding:0;border:0;height:32px;background:transparent;touch-action:pan-y;--track:linear-gradient(to right,#445189,#9f8ccc var(--rise),#ffb479 var(--rise),#fff1c4 51%,#ff895a var(--set),#a479aa var(--set),#526499)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--track);border-radius:8px}
+input[type=range]::-moz-range-track{height:5px;background:var(--track);border-radius:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-5.5px;width:16px;height:16px;border:2px solid #fffcf5;background:#fff;box-shadow:0 1px 5px #1f15258c;border-radius:50%}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:1px solid #fff;background:white;border-radius:50%}
+#dusk{display:flex;gap:12px;align-items:center;padding:12px 8px 8px 16px;bottom:calc(98px + env(safe-area-inset-bottom));width:min(406px,100% - 28px);left:50%;transform:translateX(-50%);background:#212337e8}
+#play{min-width:36px;width:36px;min-height:36px;align-self:center;margin-bottom:4px;padding:0;border-radius:50%;color:#39232d;background:var(--amber)}
+#exitbay{min-width:32px;padding:0;color:#e1d8dd}#scrub{flex:1}
+#scrub strong{font-weight:600;letter-spacing:.01em;font-size:13px}#scrub span{font-size:12px;color:#ffc898}
+#evening{height:26px;--track:linear-gradient(90deg,#ffdf94,#ff9064 44%,#de7394 60%,#7976b9 78%,#556699)}
+body.openAir aside,body.openAir #marks,body.openAir #dusk,body[data-panel] #dusk{visibility:hidden}
+body[data-bay] #marks{visibility:hidden}
+body[data-bay] #marks>*{visibility:hidden!important}
+body.openAir #marks>*{visibility:hidden!important}
+@media(max-width:960px){
+ #weatherbar{left:auto;right:calc(var(--g) + env(safe-area-inset-right) + 136px);transform:none}
+ #skytext{font-size:12px}
+ #weatherbar button{gap:6px;font-size:12px;padding:0 9px;min-height:36px}
+}
+@media(max-width:740px),(max-height:520px){
+ #weatherbar{padding:3px;gap:2px}
+ #weatherbar button{padding:0 8px}#clock{font-size:14px}#atmos>svg{width:13px}
+ #air{padding:15px;top:calc(65px + var(--g) + env(safe-area-inset-top));max-height:calc(100% - 158px - var(--g) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #dusk{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(max-width:740px){#weatherbar{right:calc(var(--g) + env(safe-area-inset-right) + 124px)}}
+@media(min-width:531px) and (max-width:740px){#skytext{display:none}#weatherbar button{gap:4px}#symbol svg{width:16px}}
+@media(max-width:530px){
+ #weatherbar{top:calc(79px + env(safe-area-inset-top));right:auto;left:var(--g);max-width:calc(100% - 2*var(--g))}
+ #atmos{min-width:0}#skytext{overflow:hidden;text-overflow:ellipsis}
+ #weatherbar button{gap:6px}#bay{flex-shrink:0}
+ #air{top:auto;bottom:calc(90px + env(safe-area-inset-bottom));max-height:calc(100% - 221px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+ body.openAir #controls{visibility:hidden}#dusk{padding:11px 6px 6px 11px;gap:9px}#scrub strong{font-size:12px}#scrub span{font-size:11px}
+ body[data-panel=info] #weatherbar,body[data-panel=search] #weatherbar{visibility:hidden}
+}
+@media(max-width:365px){#north svg{width:27px;height:27px}#atmos #symbol{display:none}#weatherbar{top:calc(73px + env(safe-area-inset-top))}#scrub span{display:none}#air button:not(#done){font-size:12px;padding:0 3px}}
+@media(max-height:520px) and (min-width:531px){
+ #air{left:calc(var(--g) + env(safe-area-inset-left));transform:none;max-height:calc(100% - 149px - var(--g) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #dusk{bottom:calc(79px + env(safe-area-inset-bottom));padding:5px 7px 3px 12px;min-height:39px;gap:7px;max-width:60vw}
+ #scrub>div{display:none}#play{width:30px;min-width:30px;min-height:30px}#exitbay{min-height:25px}#skytext{display:none}
+}
+@media(min-width:741px) and (max-width:850px){#skytext{display:none}}
+@media(min-width:531px) and (max-width:575px){#atmos #symbol{display:none}}
+
+#motion svg,#otherTrip svg{color:#90e6d9}
+#motion[aria-pressed=true],#otherTrip:hover{background:#ffffff20}
+body[data-panel=trips] aside{width:min(374px,100% - 100px);padding:17px 17px 14px;scrollbar-width:thin}
+#simulation{font-size:13px;color:#ccdedf;margin:6px 0 12px;line-height:1.45}
+#trips>div:first-of-type{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#trips #layerTitle{margin:0;color:#ffca96;font-size:13px;letter-spacing:.045em}
+#pauseFlow{font-size:13px;border-radius:10px;background:#ffffff16;padding:0 10px;min-height:34px}
+#pauseFlow svg{width:16px;stroke-width:3}
+#layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:14px;border-bottom:1px solid #fff2;margin-bottom:8px}
+#layers button{display:flex;flex-direction:column;min-width:0;gap:4px;padding:8px 0;background:#ffffff11;color:#b4c6cc;border-radius:10px;font-size:12px}
+#layers button[aria-pressed=true]{color:#102f3b;background:var(--mint)}
+#rides button{justify-content:flex-start;gap:10px;font-size:14px;padding:0 9px;width:100%;text-align:left;min-height:42px}
+#rides button svg:first-child{color:var(--mint)}
+#rides button svg:last-child{width:16px;margin-left:auto;opacity:.63}
+#rides button[aria-pressed=true]{color:#ffcd9b;background:#ffbc751a}
+#tracking{display:flex;align-items:center;gap:8px;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));padding:6px 8px;max-width:calc(100% - 22px);background:#082c3bf0;border-radius:18px}
+#tracking div{min-width:0;flex:1;padding:0 8px}
+#tracking small,#tracking strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tracking small{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mint)}
+#tracking strong{font-size:14px;line-height:1.35}
+#freeze{background:#ffbf88;color:#332521;border-radius:50%;min-width:39px;min-height:39px;padding:0}
+#freeze svg{stroke-width:3}
+#tracking button:not(#freeze){padding:0 7px;min-width:35px}
+body[data-riding] #marks>*,body[data-riding] nav{visibility:hidden!important}
+@media(min-width:741px) and (max-width:905px){nav [data-go=market],nav [data-go=park]{display:none}}
+@media(max-width:740px),(max-height:520px){nav [data-go=park]{display:none}
+ #tracking{gap:4px;bottom:calc(29px + env(safe-area-inset-bottom));padding:4px 6px}
+ #tracking strong{font-size:13px}
+ #tracking small{font-size:10px}
+ #tracking button{min-height:38px}
+ body[data-panel=trips] aside{max-height:calc(100% - 174px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media(max-width:610px){nav [data-go] svg,nav #motion svg{display:none}nav button{padding:0 9px}}
+@media(max-width:530px){
+ body[data-panel=trips] aside{width:calc(100% - var(--g)*2);padding:15px;max-height:calc(100% - 177px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ body[data-panel=trips] #weatherbar{visibility:hidden}
+ #tracking{width:calc(100% - 24px)}
+ #layers button{font-size:11px}
+ #rides button{font-size:13px}
+}
+@media(max-width:394px){nav #places svg,nav [data-go=spit]{display:none}
+ #tracking div{padding:0 3px}
+ #tracking{gap:2px}
+ #tracking strong{font-size:12px;white-space:normal}
+}
+@media(max-height:520px){
+ #tracking{bottom:calc(22px + env(safe-area-inset-bottom));padding:3px 6px}
+ #tracking button{min-height:34px}
+ #tracking #freeze{min-width:34px}
+ body[data-panel=trips] aside{max-height:calc(100% - 165px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+
+#board{color:#ffcb98;min-width:30px;font-size:12px;padding:0 6px;gap:4px;line-height:1.15;white-space:nowrap;min-height:32px}
+#board:hover{background:#ffffff19}
+#dusk{width:min(498px,100% - 28px)}
+@media(max-width:670px){#board span{display:none}#board{padding:0 3px}#dusk{max-width:min(439px,100% - 28px)}}
+@media(min-width:531px) and (max-width:670px){#dusk{max-width:77vw}}
+@media(max-height:520px){#dusk{max-width:60vw}}
+
+#angles:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+#angles button{min-height:38px;min-width:42px;padding:4px 9px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.15;background:#ffffff13;color:inherit}
+#angles button:hover{background:#ffffff33}#angles button[aria-pressed=true]{background:#f1cb85;color:#15232b}
+#angles button:focus-visible{outline:2px solid white;outline-offset:1px}
+@media(max-width:740px),(max-height:520px){#angles button{min-height:35px;font-size:12px;padding:3px 6px}#angles:not([hidden]){margin-bottom:5px}}
+@media(max-width:530px) and (max-height:680px){
+body[data-panel=card] aside:has(#angles:not([hidden])){padding:10px 13px 12px;max-height:30%}
+body[data-panel=card] aside:has(#angles:not([hidden])) h2{margin-bottom:7px}
+#angles:not([hidden]) + p{font-size:12px;line-height:1.28;margin:6px 0 3px}
+#angles:not([hidden]) ~ a{font-size:12px}
+}
+#tour{background:#ffcb90;color:#232d32;gap:7px}
+#tour:hover,#toggleTour:hover,#sailNow:hover{background:#ffe0b6}
+#tour svg{color:inherit;width:16px;fill:currentColor}
+@media(min-width:906px) and (max-width:1020px){nav button{padding-inline:10px}}
+@media(max-width:740px){nav [data-go=market]{display:none}nav button{padding-inline:9px}}
+@media(max-width:565px){nav [data-go=spit],nav #tour svg{display:none}}
+@media(max-width:440px){nav [data-go=port]{display:none}nav button,#places{padding-inline:7px}}
+@media(max-width:370px){nav button,#places{font-size:12px;padding-inline:5px}}
+body.cinema nav,body.cinema #controls,body.cinema #marks,body.cinema #bay,body.cinema #hint,body.cinema #about,body.cinema #dusk{display:none!important}
+body.cinema footer{justify-content:flex-end}
+body.cinema #weatherbar{top:calc(var(--g) + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%)}
+#tourTools{top:calc(109px + env(safe-area-inset-top));left:calc(var(--g) + env(safe-area-inset-left));display:flex;padding:3px;border-radius:15px}
+#tourTools button{padding:0;min-width:40px;min-height:38px}
+#tourBox,#contents,#shareTour{color:var(--paper);border:1px solid #eefdf83d;background:linear-gradient(142deg,#0b3342f7,#081f2afb);box-shadow:0 6px 26px #0017214d;border-radius:20px;overscroll-behavior:contain}
+#tourBox{position:absolute;left:calc(var(--g) + env(safe-area-inset-left));bottom:calc(27px + env(safe-area-inset-bottom));width:min(360px,35vw);max-height:calc(100% - 190px - env(safe-area-inset-bottom) - env(safe-area-inset-top));padding:10px 19px 15px;display:flex;flex-direction:column;touch-action:pan-y;backdrop-filter:none}
+#tourBox button,dialog button{border-radius:11px;font-size:13px;font-weight:600;min-width:38px;min-height:38px;padding:0 9px;white-space:nowrap}
+.topline,.deck,#finale>div,#minuteLine{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topline{margin:0 -9px}
+#chapters{color:var(--mint);letter-spacing:.035em;font-variant-numeric:tabular-nums}
+#term{flex:1;text-align:right;font-size:11.5px;line-height:1.15;color:#ffcf9f}
+#endTour{color:#dbecea}
+#routeBar{margin:3px 0 15px;display:flex;gap:4px;height:3px;flex-shrink:0}
+#routeBar i{flex:1;border-radius:4px;background:#cbe4e43d;overflow:hidden}
+#routeBar b{display:block;width:100%;height:100%;background:var(--mint);transform-origin:0 50%}
+#routeBar .here b{background:#ffbf84}
+#chapter{font-size:clamp(21px,1.9vw,26px);font-weight:600;line-height:1.08;letter-spacing:-.4px;margin:0 0 9px;text-wrap:pretty}
+#story{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#prose{font-size:14px;line-height:1.48;color:#e0eceb;text-wrap:pretty}
+.deck{margin-top:15px;border-top:1px solid #f1fffe20;padding-top:11px}
+.deck span{flex:1}
+.deck button{background:#ffffff0d;min-height:42px!important}
+#tourBox button:disabled{opacity:.42;cursor:default}
+#toggleTour,#sailNow{background:#ffca91;color:#162e38}
+#tourBox #toggleTour{min-width:114px}
+#tourBox svg,#tourTools svg,dialog svg{width:18px;height:18px}
+#copied{position:absolute;bottom:64px;right:9px;color:#113344;background:#d1ffed;font-size:13px;border-radius:9px;padding:8px 14px}
+#problem{font-size:13px;color:#ffca91}#problem button{display:inline-flex}
+#finale{margin-top:8px}
+#finale>div button{font-size:12px;padding:0 7px;flex:1;gap:4px}
+#finale>div button:not(:first-child){background:#ffffff14}
+#minuteLine{font-size:12px;color:#ffca91;white-space:nowrap;gap:10px}
+#summer{flex:1;min-width:65px;margin:0;appearance:auto;padding:0;height:33px;accent-color:#ffc286;cursor:pointer;touch-action:none}
+body.cinema.openAir #tourBox{visibility:hidden}
+body.cinema #air{bottom:auto;left:50%;transform:translateX(-50%);top:calc(71px + env(safe-area-inset-top));max-height:calc(100% - 100px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+#contents,#shareTour{width:min(408px,100% - 24px);max-height:calc(100% - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px;overflow:auto;scrollbar-width:thin}
+dialog::backdrop{background:#081d2b88}
+dialog h2{color:#fff3dc;margin-right:32px;text-wrap:balance}
+dialog p{color:#bdd8dd;font-size:12px;line-height:1.45;margin:12px 0 0}
+dialog .dismiss{position:absolute;right:9px;top:9px}
+#stops button{width:100%;text-align:left;justify-content:flex-start;gap:13px;white-space:normal;line-height:1.23;padding-block:6px;min-height:42px}
+#stops button span{font-variant-numeric:tabular-nums;color:var(--mint);font-size:12px}
+#stops button[aria-current=true]{color:#ffcb91;background:#ffcb911c}
+#stops button+button{border-top:1px solid #ccfff516}
+#address{user-select:text}
+@media(max-width:960px),(max-height:630px){
+ body.cinema header{display:none}
+ #tourTools{top:calc(var(--g) + env(safe-area-inset-top))}
+ #tourBox{max-height:calc(100% - 98px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+}
+@media(max-width:880px) and (min-height:521px),(max-aspect-ratio:1/1) and (min-height:521px){
+ #tourBox{bottom:calc(24px + env(safe-area-inset-bottom));width:min(calc(100% - 22px),470px);left:50%;transform:translateX(-50%);max-height:48%;padding:5px 15px 11px}
+ #chapter{font-size:21px;margin-bottom:6px}
+ #prose{font-size:13.5px;line-height:1.37}
+ .deck{margin-top:9px;padding-top:8px}
+ #routeBar{margin:1px 0 10px}
+}
+@media(max-width:530px){
+ body.cinema #skytext,body.cinema #symbol{display:none}
+ #tourTools button{min-width:34px;min-height:36px}
+ body.cinema #weatherbar button{padding-inline:7px}
+}
+@media(max-width:365px),(max-height:520px),(min-width:881px) and (max-width:945px){
+ #tourBox{padding:4px 12px 9px}
+ #routeBar{margin:0 0 8px;gap:3px}
+ #chapter{font-size:19px;margin-bottom:5px}
+ #prose{font-size:12.5px;line-height:1.32}
+ .deck{padding-top:6px;margin-top:8px;gap:5px}
+ #tourBox button{padding:0 7px;min-height:34px}
+ #tourBox #toggleTour{min-width:104px}
+ .deck button{min-height:38px!important}
+ #tourBox #finale button{padding:0 5px}
+}
+@media(max-height:520px){
+ #tourBox{width:min(292px,46vw);top:calc(66px + env(safe-area-inset-top));bottom:auto;max-height:calc(100% - 78px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+ #tourBox:has(#finale:not([hidden])) #prose{font-size:12px}
+ #tourBox #term{font-size:10px}
+ #finale{margin-top:1px}
+ #finale button svg{display:none}
+ #tourBox #finale button{font-size:11px;min-height:30px}
+}
+@media(max-height:362px),(max-width:365px) and (max-height:610px){
+ #tourBox:has(#finale:not([hidden])) #prose{font-size:12px}
+ #tourBox:has(#finale:not([hidden])) #chapter{font-size:17px}
+}
+#summer{appearance:none;--track:linear-gradient(90deg,#ffcc85,#ff9058 45%,#96609a 80%,#343669)}
+@media(max-height:360px) {
+ #tourBox{width:min(292px,49vw);padding:3px 11px 6px}
+ #tourBox #toggleTour{font-size:12px;gap:4px;padding-inline:5px}
+ #tourBox:has(#finale:not([hidden])) .deck{margin-top:4px;padding-top:3px}
+ #tourBox:has(#finale:not([hidden])) .deck button{min-height:33px!important}
+ #tourBox:has(#finale:not([hidden])) #routeBar{margin-bottom:5px}
+ #tourBox:has(#finale:not([hidden])) #chapter{font-size:16px}
+ #summer{height:27px}
+}
+
+</style><link rel="preload" href="./data/f3b94f3c20036e49.bin" as="fetch" crossorigin><link rel="icon" href="./skyline.svg"><link rel="modulepreload" href="./map-cb4a6602c060210c.js">
+<style>
+#weatherbar[data-weather="fallback"] #skytext,#air #connect,#air:has(#model:not([hidden])) #details,html[lang=ru] .english,html[lang=en] .russian{display:none}
+#air #model a{font-size:13px;line-height:1.55}
+body.lc-ready lc-navigation{top:calc(var(--g) + env(safe-area-inset-top));left:calc(var(--g) + env(safe-area-inset-left))}
+body.lc-ready>header{top:calc(var(--g) + 52px + env(safe-area-inset-top))!important;padding:3px 9px;border-radius:10px}
+body.lc-ready>header svg,body.lc-ready>header h1{display:none}
+body.lc-ready>header a{font-size:11px;line-height:1.2;margin:0}
+@media(max-width:530px){body.lc-ready:not(.cinema) #weatherbar{top:calc(89px + env(safe-area-inset-top))}}
+@media(max-width:960px),(max-height:630px){body.lc-ready.cinema #tourTools{left:calc(var(--g) + 49px + env(safe-area-inset-left))}}
+@media(max-width:440px){body.lc-ready.cinema #tourTools{left:calc(var(--g) + env(safe-area-inset-left))}body.lc-ready.cinema lc-navigation{top:calc(var(--g) + 49px + env(safe-area-inset-top))}}
+</style>
+<script src="../../atlas/city-nav.js?v=yeysk5" data-city="yeysk"></script>
+<script>
+// Stage 5 selects daylight at the station and sunset in the finale.
+// Do not carry the atlas train shortcut's fixed daylight across chapters.
+(()=>{
+ const url=new URL(location.href), q=url.searchParams;
+ if(q.get('tour')==='yeysk'&&q.get('stop')==='6'&&q.get('scene')==='train'){
+   q.delete('scene');if(q.get('light')==='day')q.delete('light');
+   history.replaceState(history.state,'',url);
+ }
+})();
+</script></head>
+<body>
+<div id="world"><canvas id="city"></canvas><div class="shade"></div><div id="marks"></div></div>
+<header class="surface"><svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="28" cy="28" r="27" fill="#115969"/><circle cx="31" cy="23" r="14" fill="#ffb872"/>
+<path d="M7 16q4-1 6 2 1-4 5-4m21-4q3-1 4 2 1-3 4-3" stroke="#fff9dc" stroke-linecap="round" stroke-width="1.5"/>
+<path d="M15 42l4-22h9l4 22M20 19v-6h7v6" fill="#fff9e6"/>
+<path d="M17 33l1-6h11l1 6zM17 19h13v3H17zm1-6 5.5-5 5.5 5z" fill="#fa634a"/><path d="M11 41q5-4 10-1t10 0 10 0 5 0M16 46q3-2 7 0t9 0 8 0" stroke="#89efdc" stroke-width="2.3" stroke-linecap="round"/></svg>
+<div><h1></h1><a id="part" href="https://world.pja.fyi/" target="_blank" rel="noopener"></a></div></header>
+<div id="prefs" class="surface"><button id="ru" lang="ru">RU</button><button id="en" lang="en">EN</button><button id="about"></button></div>
+<div id="controls" class="surface"><button id="north"><svg viewBox="-16 -16 32 32"><circle r="14.5" fill="none" stroke="#fff5"/><path d="M0-12 5 2 0 0-5 2Z" fill="#ff795c"/><path d="M0 12 5 2 0 0-5 2Z" fill="#fff"/></svg></button><hr><button id="plus"></button><button id="minus"></button><hr><button id="labels" aria-pressed="true"></button><button id="home"></button></div>
+<nav class="surface"><button id="places"></button><button id="motion"></button><button id="tour"></button></nav>
+<aside class="surface" hidden><button id="close"></button><h2></h2>
+<section id="search"><input type="search" autocomplete="off" spellcheck="false"><div id="results"></div></section>
+<section id="card"><div id="angles" hidden></div><p></p><a id="ref" target="_blank" rel="noopener"></a></section>
+<section id="info"><div></div><details><summary></summary><pre>MIT License
+
+Copyright (c) 2026 Living Boston contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details></section>
+<section id="trips"><p id="simulation"></p>
+<div><h3 id="layerTitle"></h3><button id="pauseFlow"></button></div>
+<div id="layers"></div><div id="rides"></div></section>
+</aside>
+<div id="tracking" class="surface" hidden>
+<button id="freeze"></button><div><small></small><strong></strong></div>
+<button id="otherTrip"></button><button id="detach"></button></div>
+<div id="weatherbar" class="surface" hidden>
+ <button id="atmos" aria-controls="air" aria-expanded="false">
+  <span id="symbol"></span><time id="clock"></time><span id="skytext"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+ </button>
+ <button id="bay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 2v3M2 8l2 2M22 8l-2 2"/></svg><span></span></button>
+</div>
+<section id="air" class="surface" hidden aria-labelledby="airtitle">
+ <button id="done"></button>
+ <h2 id="airtitle"></h2>
+ <div id="modes"><button data-light="now"></button><button data-light="day"></button><button data-light="sunset"></button><button data-light="night"></button></div>
+ <div class="readout"><label for="hours"><b id="local"></b> <span>MSK</span></label><label id="calendar"><span id="ymd"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><input id="date" type="date" min="2020-01-01" max="2099-12-31" required></label></div>
+ <input id="hours" type="range" min="0" max="1439" step="1">
+ <div id="events"><span></span><span></span></div>
+ <div id="airmeta"><h3></h3><span></span></div>
+ <div id="weathers"><button data-wx="auto"></button><button data-wx="clear"></button><button data-wx="cloudy"></button><button data-wx="fog"></button><button data-wx="rain"></button><button data-wx="snow"></button></div>
+ <p id="details" aria-live="polite"></p>
+ <div id="model"><button id="connect" hidden></button><span class="russian">В атласе погода условная. <a target="_blank" rel="noopener" href="../../../yeysk/?lang=ru">Модель Open-Meteo на отдельной карте ↗</a></span><span class="english">Atlas weather is simulated. <a target="_blank" rel="noopener" href="../../../yeysk/?lang=en">Open-Meteo on the city map ↗</a></span></div>
+</section>
+<section id="dusk" class="surface" hidden>
+ <button id="play"></button>
+ <div id="scrub"><div><strong></strong><span></span></div>
+ <input type="range" id="evening" step="0.05"></div>
+ <button id="board"></button>
+ <button id="exitbay"></button>
+</section>
+
+<div id="tourTools" class="surface" hidden><button id="tourHome"></button><button id="tourSearch"></button></div>
+<article id="tourBox" class="surface" hidden aria-labelledby="chapter">
+ <div class="topline"><button id="chapters" aria-controls="contents"></button><span id="term" role="status"></span><button id="endTour"></button></div>
+ <div id="routeBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+ <div id="story" aria-live="polite">
+   <h2 id="chapter"></h2><p id="prose"></p>
+ </div>
+ <div id="problem" hidden><span></span><button id="retryPlan"></button><button id="skipPlan"></button></div>
+ <div id="finale" hidden>
+   <label id="minuteLine"><span></span><input type="range" id="summer" min="1191" max="1258" step="1"></label>
+   <div><button id="sailNow"></button><button id="again"></button><button id="toMap"></button></div>
+ </div>
+ <div class="deck"><button id="previous"></button><button id="toggleTour"></button><button id="next"></button><span></span><button id="copyTour"></button></div>
+ <div id="copied" role="status" hidden></div>
+</article>
+<dialog id="contents" aria-labelledby="tourTitle">
+ <button class="dismiss"></button><h2 id="tourTitle"></h2>
+ <div id="stops"></div><p></p>
+</dialog>
+<dialog id="shareTour" aria-labelledby="shareTitle">
+ <button class="dismiss"></button><h2 id="shareTitle"></h2><input id="address" readonly><p></p>
+</dialog>
+
+<footer><span id="hint"></span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></footer>
+<div id="boot" role="status"><svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="28" cy="28" r="27" fill="#115969"/><circle cx="31" cy="23" r="14" fill="#ffb872"/>
+<path d="M7 16q4-1 6 2 1-4 5-4m21-4q3-1 4 2 1-3 4-3" stroke="#fff9dc" stroke-linecap="round" stroke-width="1.5"/>
+<path d="M15 42l4-22h9l4 22M20 19v-6h7v6" fill="#fff9e6"/>
+<path d="M17 33l1-6h11l1 6zM17 19h13v3H17zm1-6 5.5-5 5.5 5z" fill="#fa634a"/><path d="M11 41q5-4 10-1t10 0 10 0 5 0M16 46q3-2 7 0t9 0 8 0" stroke="#89efdc" stroke-width="2.3" stroke-linecap="round"/></svg>
+<strong></strong><i></i><p></p><button id="retry" hidden onclick="location.reload()"></button></div>
+<script>
+window.bootFailure=()=>{const r=document.documentElement.lang==='ru';document.querySelector('#boot').hidden=false;document.querySelector('#boot i').hidden=true;document.querySelector('#boot p').textContent=r?'Не удалось открыть карту. Проверьте поддержку WebGL 2 и целостность файлов.':'Could not load the map. Check WebGL 2 support and the map files.';document.querySelector('#retry').hidden=false};
+{const r=document.documentElement.lang==='ru';document.querySelector('#boot strong').textContent=r?'Живой Ейск':'Living Yeysk';document.querySelector('#boot p').textContent=r?'Собираем побережье и кварталы…':'Loading the coast and city blocks…';document.querySelector('#retry').textContent=r?'Повторить':'Try again'}
+</script>
+<script type="module" src="./map-cb4a6602c060210c.js" onerror="window.bootFailure()"></script>
+</body></html>
