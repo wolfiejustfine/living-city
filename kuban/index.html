@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="ru"><head><meta name="generator" content="Living City 4.10">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f4eb"><link rel="icon" href="data:,">
 <title>Живая Кубань · Живые города</title>
@@ -64,6 +64,104 @@ h2{font-size:clamp(24px,2.4vw,40px);overflow-wrap:anywhere;hyphens:auto}.poster 
 @media(min-width:791px) and (max-width:1060px){#cities{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:790px){h2{font-size:32px}.poster h2.long{font-size:26px}.explore{gap:9px}.explore input{flex:1 1 100%}.explore select{flex:1;width:70%}.name{padding-bottom:0}.poster{height:320px}}
 @media(max-width:380px){.poster h2.long{font-size:22px}.explore select{font-size:14px}}
+#mode,#mode button,.stepper,.sideActions,#clearRegion,.tourlist{display:flex;align-items:center}
+#mode{background:#e2e7db;border-radius:14px;padding:4px;gap:2px;order:-1}
+#mode button{justify-content:center;gap:7px;min-height:42px;padding:0 17px;border-radius:10px;font-weight:780;font-size:14px}
+#mode svg{width:18px;height:18px}
+#regional{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(304px,27vw,414px);border:1px solid #134d4a2d;border-radius:22px;overflow:hidden;background:#fffdf6}
+#geo{position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;cursor:grab;height:clamp(495px,calc(100dvh - 322px),810px);min-height:min(51vw,604px);background:#e9e9cd}
+#geo:focus-visible{outline:3px solid #ba5a24;outline-offset:-4px}
+#geo.dragging{cursor:grabbing}
+#terrain,#places,#annotations{position:absolute;inset:0;pointer-events:none}
+#terrain{transform-origin:top left;will-change:transform;width:3840px;height:3072px}
+#annotations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;letter-spacing:.13em;text-transform:uppercase;font:italic 600 clamp(12px,1.3vw,19px) Georgia,serif;color:#155a76b5;text-shadow:0 1px 5px #fff8}
+#annotations .black{color:#eafcfb;text-shadow:0 1px 6px #14577e}
+#annotations .inland{font:750 11px Manrope,sans-serif;letter-spacing:.22em;color:#426043aa}
+#annotations .stream{font-size:13px;text-transform:none;color:#18658b}
+#geo .spot{isolation:isolate;position:absolute;display:grid;place-items:center;pointer-events:auto;transform:translate(-50%,-50%);height:34px;width:34px;border-radius:100%;touch-action:none;outline-offset:1px}
+.spot i{display:grid;place-items:center;background:var(--ink);border:2px solid #fffef4;border-radius:50%;width:14px;height:14px;box-shadow:0 2px 6px #0f352f4d;color:#fffdf4;font:800 13px Manrope,sans-serif}
+.spot.capital i{width:20px;height:20px;background:#a74823}
+.spot.capital i:before{content:'';border-radius:50%;width:6px;height:6px;background:#fffdf1}
+.spot.group i{width:31px;height:31px;background:#00675e;box-shadow:0 0 0 4px #00675e30,0 2px 5px #10373848}
+.spot.active i,.spot:hover i,.spot:focus-visible i{width:24px;height:24px;border:3px solid var(--ink);box-shadow:0 0 0 5px #fffdf6a8,0 4px 12px #0b342f50;background:#ffbc5c;color:var(--ink)}
+.spot.group:hover i,.spot.group:focus-visible i{width:32px;height:32px}
+.spot.active i:before{content:'';background:var(--ink);width:7px;height:7px;border-radius:50%}
+.spot span{position:absolute;white-space:nowrap;font-weight:800;font-size:13.5px;line-height:20px;letter-spacing:-.02em;color:#092e35;text-shadow:0 1px 3px #fff,-1px -1px 1px #fffef0,1px 1px 1px #fffef0,-1px 1px 1px #fffef0,1px -1px 1px #fffef0;pointer-events:auto}
+.spot.active,.spot:hover,.spot:focus-visible{z-index:4}
+.spot.active span,.spot:hover span,.spot:focus-visible span{background:var(--ink);color:#fffdf5;text-shadow:none;padding:3px 8px;border-radius:7px;box-shadow:0 2px 8px #0528302e}
+.spot .unlabelled{display:none}
+.spot:hover .unlabelled,.spot:focus-visible .unlabelled{display:block;pointer-events:none}
+.geoTools,.north,#scale,#source{position:absolute;z-index:6}
+.geoTools{top:16px;right:16px;display:grid;border-radius:14px;background:#fffdf5;box-shadow:0 1px 10px #0c302827;overflow:hidden}
+.geoTools button{display:grid;place-items:center;width:44px;height:44px}
+.geoTools button+button{border-top:1px solid var(--line)}
+.geoTools button:hover,.stepper button:hover,#mode button[aria-pressed=false]:hover{background:#ceddd0}
+.geoTools button:disabled{opacity:.42;cursor:default}
+.geoTools button:focus-visible{outline-offset:-4px}
+.north{top:17px;left:19px;text-align:center;font-size:11px;font-weight:850;pointer-events:none}
+.north svg{height:25px;width:23px}
+#scale{left:16px;bottom:15px;min-width:30px;font-weight:750;border:solid currentColor;border-width:0 2px 2px;line-height:7px;padding:0 0 5px;text-align:center;white-space:nowrap;font-size:11px;pointer-events:none;text-shadow:0 0 5px white}
+#source{right:0;bottom:0;background:#fffdf2d9;font-size:11px;padding:6px 10px;border-radius:8px 0 0}
+#choice{display:flex;flex-direction:column;min-width:0}
+#choice .photo{position:relative;flex:1;min-height:195px;overflow:hidden;background:var(--ink)}
+.photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.photo .coord{position:absolute;bottom:16px;left:18px}
+.stepper{gap:4px;justify-content:space-between;font-size:12px;font-weight:750;color:var(--green);margin-bottom:10px}
+.stepper button{border:1px solid var(--line);border-radius:50%;width:39px;height:39px;display:grid;place-items:center;color:var(--ink)}
+.stepper button:first-of-type svg{transform:rotate(180deg)}
+.stepper span{margin-right:auto;letter-spacing:.08em}
+.infoPlace{padding:18px clamp(19px,2vw,32px) 25px}
+.infoPlace h2{font-size:clamp(27px,2.52vw,42px);line-height:1.12}
+.infoPlace h2.long{font-size:clamp(21px,1.98vw,31px)}
+.infoPlace p{font-size:15px;color:var(--muted);margin:9px 0 20px;min-height:3em;line-height:1.5;text-wrap:pretty}
+.sideActions{gap:12px;flex-wrap:wrap}
+#openCity{background:var(--ink);color:#fffcf2;justify-content:center;width:100%;min-height:50px;font-weight:730}
+#openCity:hover{background:#00675e}
+#openCity svg{color:var(--gold)}
+.tourlist{width:100%;justify-content:center;gap:9px;font-size:14px;min-height:38px;font-weight:780;color:var(--green)}
+.tourlist:hover{text-decoration:underline}
+.empty{margin:auto;padding:28px 20px;text-align:center}
+.empty p{margin:12px auto 24px;color:var(--muted)}
+#clearRegion{margin:auto}
+#regional #clearRegion{display:flex}
+#regional .noplace{position:absolute;inset:0;background:#f6f4eb9c;display:grid;place-items:center;z-index:8}
+#mode button svg{flex-shrink:0}
+body.mapOpen .top{margin:clamp(19px,3.8vh,44px) 0 24px}
+body.mapOpen h1{font-size:clamp(45px,5vw,81px)}
+body.mapOpen .region{margin-bottom:8px}
+body.mapOpen .explore{margin-bottom:18px}
+@media(min-width:791px) and (max-width:1070px){#mode button{padding-inline:10px}#mode button svg{display:none}.explore input{flex:1 1 200px}.explore select{flex:0 1 25%}#regional{grid-template-columns:minmax(0,1fr) 270px}.infoPlace{padding:15px}}
+@media(max-width:790px){
+ body.mapOpen .top{margin:16px 0 12px;gap:0}body.mapOpen .top p,body.mapOpen .region{display:none}body.mapOpen h1{font-size:42px}
+ #mode{order:0;flex:1 1 65%;width:fit-content}#mode button{flex:1;padding:0 8px;min-height:36px;font-size:13px}
+ .explore input,.explore select{min-height:43px;padding:9px 11px;font-size:14px}
+ .explore input{flex:1 1 48%;font-size:16px}.explore select{flex:1 1 35%;width:35%;max-width:40%}body.mapOpen .explore{margin-bottom:11px}
+ #regional{display:flex;flex-direction:column;border-radius:17px}
+ #geo{min-height:348px;height:clamp(348px,48dvh,575px)}
+ .geoTools{top:10px;right:10px}.geoTools button{height:40px;width:40px}.north{left:14px;top:12px}
+ .spot span{font-size:12px}#annotations span{font-size:10px;letter-spacing:.05em}
+ #annotations .inland{font-size:9px;letter-spacing:.09em}
+ #choice{position:relative;min-height:139px;padding:13px 12px}
+ #choice .photo{position:absolute;width:75px;height:68px;min-height:0;top:13px;left:12px;border-radius:10px}
+ .infoPlace{padding:0}.infoPlace h2,.infoPlace p{margin-left:86px}.infoPlace h2{font-size:21px;padding-right:2px}
+ .infoPlace h2.long{font-size:18px}.infoPlace p{font-size:12px;margin-top:3px;margin-bottom:10px;min-height:3.1em}
+ .stepper{position:absolute;right:10px;top:-51px;border-radius:20px;background:#fffdf6;box-shadow:0 2px 8px #10393524;z-index:7;margin:0}
+ .stepper span,.photo .coord{display:none}.stepper button{height:36px;width:38px;border:none}
+ .sideActions{flex-wrap:nowrap;gap:6px}#openCity,.tourlist{font-size:12px;min-height:42px;gap:6px;padding:0 6px}
+ .tourlist svg,#openCity svg{width:16px}.tourlist{width:auto;flex:1;white-space:nowrap}
+ #openCity{width:auto;flex:1.25}#source{right:104px;font-size:9px;padding:3px 7px;border-radius:7px 7px 0 0}
+ #scale{bottom:11px;left:10px;font-size:10px}
+}
+@media(max-width:370px){.tourlist svg,#openCity svg,#mode svg{display:none}#mode button{font-size:12px}.infoPlace h2.long{font-size:16px}.stepper{right:6px}.explore #found{min-width:50px;font-size:13px}}
+.mapOpen #noCards{display:none}
+.spot.active.group i{width:32px;height:32px;background:#ffbc5c;color:var(--ink)}
+.spot.active.group i:before{display:none}
+.spot span{pointer-events:none}
+.spot span:not(.unlabelled){pointer-events:auto}
+#choice .photo img{transform:scale(1.09)}
+@media(max-width:790px){#choice .photo img{transform:scale(1.23)}.explore input,.explore select{max-height:44px}}
+@media(min-width:791px) and (max-height:865px){body.mapOpen header{height:68px}body.mapOpen .top{margin:17px 0 16px}body.mapOpen h1{font-size:52px}#geo{height:clamp(490px,calc(100dvh - 263px),650px);min-height:0}#choice .photo{min-height:158px}.infoPlace{padding-top:14px;padding-bottom:15px}.infoPlace p{margin:8px 0 14px}.stepper{margin-bottom:5px}}
+@media(hover:none){.spot:hover .unlabelled,.spot:focus .unlabelled{display:none}}
 </style><meta name="generator" content="Living City 4.9"><link rel="canonical" href="https://wolfiejustfine.github.io/living-city/kuban/"></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -76,7 +174,22 @@ h2{font-size:clamp(24px,2.4vw,40px);overflow-wrap:anywhere;hyphens:auto}.poster 
 <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span id="brand">Живые города</span></div>
 <nav><button class="about" id="about"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v6M12 7v.35"/></svg><span>О проекте</span></button>
 <div class="lang"><button lang="ru" aria-label="Русский">RU</button><button lang="en" aria-label="English">EN</button></div></nav></header>
-<main><div class="top"><div><div class="region">Краснодарский край</div><h1>Живая Кубань</h1></div><p id="intro"></p></div><div class="explore"><input type="search" id="find" autocomplete="off"/><select id="areas"></select><output id="found" aria-live="polite"></output></div><section id="cities"></section></main>
+<main><div class="top"><div><div class="region">Краснодарский край</div><h1>Живая Кубань</h1></div><p id="intro"></p></div><div class="explore"><input type="search" id="find" autocomplete="off"/><select id="areas"></select><div id="mode" role="group"><button id="asMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3ZM9 2v17M15 5v17"/></svg><span></span></button><button id="asCards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span></span></button></div><output id="found" aria-live="polite"></output></div><section id="regional" hidden>
+ <div id="geo" role="region" tabindex="0">
+  <img id="terrain" alt="" draggable="false">
+  <div id="annotations" aria-hidden="true"></div>
+  <div id="places"></div>
+  <div class="geoTools">
+   <button id="zi"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   <button id="zo"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button id="fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <div class="north"><span></span><svg viewBox="0 0 24 28"><path d="M12 1L3 25l9-5 9 5Z" fill="#fffdf3"/><path d="M12 1L3 25l9-5Z" fill="currentColor"/></svg></div>
+  <div id="scale"></div><button id="source">Natural Earth · Terrain Tiles</button>
+ </div>
+ <aside id="choice" aria-live="polite"></aside>
+</section>
+<p id="noCards" hidden></p><section id="cities" hidden></section></main>
 <footer><span id="hint"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Overture Maps · Terrain Tiles</span></footer>
 </div>
 <dialog aria-labelledby="modalName"><div class="row"><h3 id="modalName"></h3><button class="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="body"></div></dialog>
@@ -96,7 +209,7 @@ function link(c,stop=0){
  const q=new URLSearchParams({lang,from:'kuban',light:'day'});
  if(embedded)q.set('city',c.key);
  if(stop){q.set('tour',c.tour);q.set('stop',stop);q.set('auto','0')}
- return (embedded?'':location.protocol==='file:'?'offline/'+c.key+'.html':c.key+'/')+'?'+q;
+ return (embedded?'':c.key+'/')+'?'+q;
 }
 const modal=$('dialog');
 function dialog(title,html){
@@ -107,17 +220,237 @@ modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX<modal.getBound
 const search=$('#find'),areas=$('#areas');
 const normal=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]/g,'');
 const zoneTags=new Map(towns.map(c=>[c.tag,c.tagEn]));
+const geo=$('#geo'),pinLayer=$('#places'),choice=$('#choice'),terrain=$('#terrain');
+const coordinates={"abinsk": [38.157, 44.87], "abrau": [37.59, 44.6895], "akhtarsk": [38.166, 46.044], "anapa": [37.319, 44.932], "apsheronsk": [39.731, 44.458], "arkhipo-osipovka": [38.53, 44.371], "armavir": [41.13, 44.99], "ataman": [36.69, 45.215], "belorechensk": [39.877, 44.766], "blagoveshchenskaya": [37.107, 45.052], "divnomorskoe": [38.13, 44.5], "dolzhanskaya": [37.763, 46.67], "dzhankhot": [38.163, 44.47], "dzhubga": [38.703, 44.32], "gelendzhik": [38.047, 44.575], "golubitskaya": [37.275, 45.323], "goryachy-klyuch": [39.12, 44.635], "guamka": [39.914, 44.218], "gulkevichi": [40.692, 45.356], "kabardinka": [37.93, 44.65], "khadyzhensk": [39.534, 44.424], "korenovsk": [39.455, 45.464], "krasnodar": [39.002, 45.036], "kropotkin": [40.571, 45.427], "krymsk": [37.991, 44.926], "kurganinsk": [40.58, 44.881], "labinsk": [40.718, 44.632], "mezmay": [39.957, 44.196], "novokubansk": [41.045, 45.104], "novorossiysk": [37.816, 44.708], "polyana": [40.25, 43.677], "praskoveevka": [38.204, 44.457], "psebay": [40.81, 44.12], "sirius": [39.97, 43.403], "slavyansk": [38.113, 45.255], "sochi": [39.739, 43.593], "sukko": [37.433, 44.799], "taman": [36.7191326, 45.2158646], "temryuk": [37.38, 45.29], "tikhoretsk": [40.126, 45.853], "timashevsk": [38.935, 45.613], "tuapse": [39.076, 44.108], "ust-labinsk": [39.694, 45.207], "utrish": [37.385, 44.76], "vityazevo": [37.2162, 44.999], "yeysk": [38.276, 46.712]},pw=3840,ph=3072,pi=Math.PI;
+const mercator=(lon,lat)=>[(lon+180)*131072/360-304*256,(1-Math.asinh(Math.tan(lat*pi/180))/pi)*65536-178*256];
+const byKey=new Map(towns.map(c=>[c.key,c]));
+for(const c of towns)c.xy=mercator(...coordinates[c.key]);
+const important=['krasnodar','anapa','sochi','yeysk','armavir','novorossiysk','tuapse','gelendzhik','taman','temryuk','tikhoretsk','timashevsk','polyana','akhtarsk','psebay','kropotkin','labinsk','goryachy-klyuch','slavyansk'];
+const title=c=>tr(c.ru,c.en),rank=c=>{let i=important.indexOf(c.key);return i<0?100:i};
+let remembered='';
+try{remembered=sessionStorage.getItem('lc.view.410')}catch{}
+let selected=byKey.get(location.hash.slice(1))||byKey.get(query.get('place'))||byKey.get('krasnodar');
+let mapMode=(query.get('view')||(location.hash&&(remembered||'cards'))||'map')!=='cards';
+let visible=[],fitScale=1,scale=1,cx,cy,w=0,h=0,zoom=1,prevFilter=null,redraw=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),screen=([x,y])=>[w/2+(x-cx)*scale,h/2+(y-cy)*scale];
+const redrawSoon=()=>{if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;paint()})};
+const baseBox=[mercator(36.45,46.94),mercator(41.8,43.25)];
+function fit(data){
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(const [x,y] of data){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+ cx=(minX+maxX)/2;cy=(minY+maxY)/2;
+ zoom=clamp(Math.min((w-105)/(Math.max(maxX-minX,1)*fitScale),(h-110)/(Math.max(maxY-minY,1)*fitScale)),1,30);
+ if(data.length===1)zoom=3.1;
+ paint()
+}
+function reset(){cx=(baseBox[0][0]+baseBox[1][0])/2;cy=(baseBox[0][1]+baseBox[1][1])/2;zoom=1;paint()}
+function resize(){
+ if(!mapMode||!geo.clientWidth)return;
+ w=geo.clientWidth;h=geo.clientHeight;
+ fitScale=Math.min((w-(w<570?42:76))/(baseBox[1][0]-baseBox[0][0]),(h-50)/(baseBox[1][1]-baseBox[0][1]));
+ // Keep the viewport inside the local tile mosaic.
+ fitScale=Math.max(fitScale,w/pw,h/ph);
+ if(!cx||zoom===1)reset();else paint()
+}
+new ResizeObserver(resize).observe(geo);
+const hits=(box,list)=>list.some(r=>box[0]<r[2]&&box[2]>r[0]&&box[1]<r[3]&&box[3]>r[1]);
+const measure=document.createElement('canvas').getContext('2d');
+const annotations=[[37.19,46.13,'Азовское море','Sea of Azov','azov'],[37.95,43.78,'Чёрное море','Black Sea','black'],[40.06,44.47,'Адыгея','Adygea','inland'],[38.52,45.22,'Кубань','Kuban','stream']];
+function paint(){
+ if(!mapMode||!w||!h)return;
+ scale=fitScale*zoom;
+ cx=clamp(cx,w/(2*scale),pw-w/(2*scale));cy=clamp(cy,h/(2*scale),ph-h/(2*scale));
+ terrain.style.transform='translate3d('+(w/2-cx*scale)+'px,'+(h/2-cy*scale)+'px,0) scale('+scale+')';
+ $('#zi').disabled=zoom>=30;$('#zo').disabled=zoom<=1;
+ const mpp=Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*(cy+178*256)/131072))))*40075016.69/(131072*scale);
+ const km=[.5,1,2,5,10,20,50,100,200].filter(x=>x*1000/mpp<=Math.min(w*.24,104)).at(-1)||.5;
+ $('#scale').textContent=km+tr(' км',' km');$('#scale').style.width=km*1000/mpp+'px';
+ const groups=[];
+ for(const c of visible.slice().sort((a,b)=>rank(a)-rank(b))){
+  const [x,y]=screen(c.xy);
+  if(x<-15||x>w+15||y<-15||y>h+15)continue;
+  groups.push({x,y,list:[c]});
+ }
+ // Merge the nearest two until every tappable centre is clear.
+ while(groups.length>1){
+  let pair=null,best=zoom>=29.9?23:(w<600?36:37);
+  for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
+   const a=groups[i],b=groups[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(d<best){best=d;pair=[i,j]}
+  }
+  if(!pair)break;
+  const [i,j]=pair,a=groups[i],b=groups[j],n=a.list.length,m=b.list.length;
+  a.x=(a.x*n+b.x*m)/(n+m);a.y=(a.y*n+b.y*m)/(n+m);a.list.push(...b.list);groups.splice(j,1)
+ }
+ groups.sort((a,b)=>Number(b.list.includes(selected))-Number(a.list.includes(selected)));
+ const taken=[[w-66,0,w,158],[0,0,45,65],[0,h-39,99,h],[w-171,h-31,w,h]];
+ if(innerWidth<=790)taken.push([w-110,h-60,w,h]);
+ const spots=groups.map(({x,y,list})=>{let r=list.length>1||list.includes(selected)?19:11;return [x-r,y-r,x+r,y+r]});
+ const nodes=document.createDocumentFragment(),focused=document.activeElement?.dataset?.keys;
+ measure.font='800 '+(innerWidth<=790?12:13.5)+'px Manrope,Arial';
+ for(const [idx,{x,y,list}] of groups.entries()){
+  const b=document.createElement('button'),c=list.includes(selected)?selected:list[0],active=c===selected,multi=list.length>1;
+  b.type='button';b.className='spot'+(multi?' group':'')+(active?' active':'')+(c.key==='krasnodar'&&!multi?' capital':'');
+  b.dataset.keys=list.map(c=>c.key).join(' ');b.style.left=x+'px';b.style.top=y+'px';
+  const label=title(c),names=list.map(title).join(', ');
+  b.setAttribute('aria-label',multi?tr('Приблизить — ','Zoom in — ')+names:label);
+  if(!multi)b.setAttribute('aria-current',String(active));
+  const dot=document.createElement('i');dot.textContent=multi?String(list.length):'';b.append(dot);
+  const s=document.createElement('span');s.textContent=label;
+  const tw=Math.ceil(measure.measureText(label).width)+(active?22:9),th=active?30:23;
+  const off=(active||multi?20:11),positions=[[tw/2+off,0],[-tw/2-off,0],[0,-th/2-off],[0,th/2+off],[tw/2+8,-21],[-tw/2-8,20]];
+  if(active)for(const d of [1,-1])for(const offset of [15,-15,28,-28])positions.push([offset,d*(th/2+off+1)]);
+  let best=positions.find(([dx,dy])=>{
+   const rect=[x+dx-tw/2,y+dy-th/2,x+dx+tw/2,y+dy+th/2];
+   if(rect[0]<5||rect[1]<4||rect[2]>w-5||rect[3]>h-4||hits(rect,taken)||hits(rect,spots.filter((_,n)=>n!==idx)))return false;
+   if(!multi||active||rank(c)<9)taken.push(rect);return true
+  });
+  if(!best||multi&&!active&&rank(c)>=9){s.className='unlabelled';best=[clamp(0,tw/2+8-x,w-tw/2-8-x),y<40?32:-32]}
+  s.style.transform='translate('+best[0]+'px,'+best[1]+'px)';b.append(s);
+  b.onclick=()=>{
+   if(multi){
+    const was=zoom;fit(list.map(c=>c.xy));
+    if(zoom<=was+.01){zoom=Math.min(30,was*2.5);paint()}
+    if(was>=29.9)showGroup(list);
+   }else pick(c,false);
+  };
+  nodes.append(b)
+ }
+ pinLayer.replaceChildren(nodes);
+ if(focused)[...pinLayer.children].find(n=>n.dataset.keys===focused)?.focus({preventScroll:true});
+ const ann=$('#annotations');ann.replaceChildren();
+ for(const [lon,lat,ru,en,cl] of annotations){
+  if(cl==='stream'&&zoom<1.6)continue;
+  const [x,y]=screen(mercator(lon,lat)),s=document.createElement('span');
+  let dx=cl==='inland'?39:cl==='stream'?28:w<480?48:96;
+  if(x<dx||x+dx>w||hits([x-dx,y-11,x+dx,y+11],taken.concat(spots)))continue;
+  s.className=cl;s.textContent=tr(ru,en);s.style.left=x+'px';s.style.top=y+'px';ann.append(s)
+ }
+}
+function showGroup(list){
+ dialog(tr('Выбери локацию','Choose a place'),list.map(c=>'<a href="'+link(c)+'">'+title(c)+icon('arrow')+'</a>').join(''))
+}
+function pick(c,fly){
+ selected=c;if(!c)return;
+ if(fly){
+  const [x,y]=screen(c.xy);
+  if(x<38||x>w-62||y<38||y>h-60||visible.some(a=>a!==c&&Math.hypot(a.xy[0]-c.xy[0],a.xy[1]-c.xy[1])*scale<38)){
+   [cx,cy]=c.xy;
+   const near=Math.min(...visible.filter(a=>a!==c).map(a=>Math.hypot(a.xy[0]-cx,a.xy[1]-cy)));
+   zoom=Math.min(30,Math.max(zoom,52/(near*fitScale)))
+  }
+ }
+ updateChoice();paint();remember()
+}
+function updateChoice(){
+ const c=selected;
+ if(!c){
+  choice.innerHTML='<div class="empty"><h2>'+tr('Нет совпадений','No matches')+'</h2><p>'+tr('Попробуй другой запрос или выбери все районы.','Try another search or choose all areas.')+'</p><button id="clearRegion" class="link">'+tr('Сбросить фильтры','Clear filters')+'</button></div>';
+  $('#clearRegion').onclick=()=>{search.value='';areas.value='';narrow()};return;
+ }
+ const name=title(c),i=visible.indexOf(c),n=visible.length;
+ const photo=c.key==='krasnodar'?'thumbs/capital.jpg':c.pic;
+ choice.innerHTML='<a class="photo" href="'+link(c)+'" aria-label="'+name+'"><img alt="" src="'+photo+'"><span class="coord">'+icon('pin')+tr(c.tag,c.tagEn)+'</span></a>'+
+ '<div class="infoPlace"><div class="stepper"'+(n<2?' hidden':'')+'><span>'+String(i+1).padStart(2,'0')+' / '+n+'</span><button id="prevPlace" aria-label="'+tr('Предыдущая локация','Previous place')+'">'+icon('arrow')+'</button><button id="nextPlace" aria-label="'+tr('Следующая локация','Next place')+'">'+icon('arrow')+'</button></div><h2 class="'+(name.length>12?'long':'')+'">'+name+'</h2><p>'+tr(c.copy,c.copyEn)+'</p><div class="sideActions"><a id="openCity" class="link" href="'+link(c)+'">'+tr('Открыть в 3D','Explore in 3D')+icon('arrow')+'</a><button class="tourlist">'+icon('route')+tr('Экскурсия','Tour')+' · '+c.stops.length+'</button></div></div>';
+ $('#prevPlace').onclick=()=>pick(visible[(i+n-1)%n],true);
+ $('#nextPlace').onclick=()=>pick(visible[(i+1)%n],true);
+ $('.tourlist').onclick=()=>document.getElementById(c.key).querySelector('.count').click();
+}
+function remember(){
+ try{sessionStorage.setItem('lc.view.410',mapMode?'map':'cards');
+ const u=new URL(location.href);u.searchParams.set('view',mapMode?'map':'cards');
+ if(selected)u.searchParams.set('place',selected.key);
+ u.hash='';history.replaceState(null,'',u)}catch{}
+}
+function view(mode){
+ mapMode=mode;document.body.classList.toggle('mapOpen',mapMode);
+ $('#regional').hidden=!mapMode;$('#cities').hidden=mapMode;
+ $('#asMap').setAttribute('aria-pressed',String(mode));$('#asCards').setAttribute('aria-pressed',String(!mode));
+ if(mode){
+  if(!terrain.hasAttribute('src'))terrain.src=/*RELIEF*/'kuban.webp';
+  resize();updateChoice();if(visible.length&&visible.length<towns.length)fit(visible.map(c=>c.xy))
+ }
+}
+$('#asMap').onclick=()=>{view(true);remember()};
+$('#asCards').onclick=()=>{view(false);remember()};
+function regionFilter(){
+ const filter=search.value+'|'+areas.value;
+ visible=towns.filter(c=>!document.getElementById(c.key).hidden);
+ if(!visible.includes(selected))selected=visible[0];
+ $('#noCards').hidden=!!selected;$('#noCards').textContent=tr('Нет совпадений. Измени запрос или выбери все районы.','No results. Try a new search or choose all areas.');
+ if(mapMode){
+  updateChoice();
+  if(filter!==prevFilter&&prevFilter!==null&&visible.length&&visible.length<towns.length)fit(visible.map(c=>c.xy));
+  else if(filter!==prevFilter)reset();else paint()
+ }
+ prevFilter=filter
+}
+function regionRender(){
+ if(innerWidth<540)search.placeholder=tr('Поиск','Search');
+ $('#asMap span').textContent=tr('Карта','Map');$('#asCards span').textContent=tr('Карточки','Cards');
+ $('#mode').setAttribute('aria-label',tr('Вид каталога','Browse by'));
+ geo.setAttribute('aria-label',tr('Карта Краснодарского края. Стрелки перемещают карту, плюс и минус меняют масштаб.','Krasnodar Krai map. Use arrows to pan and + or − to zoom.'));
+ $('.north span').textContent=tr('С','N');
+ for(const [id,ru,en] of [['zi','Приблизить','Zoom in'],['zo','Отдалить','Zoom out'],['fit','Весь край','Show entire region']]){
+  const el=$('#'+id);el.title=tr(ru,en);el.setAttribute('aria-label',el.title)
+ }
+ $('#source').onclick=()=>dialog(tr('О карте','About this map'),'<p>'+tr('Метки соответствуют центрам 3D-макетов. Цифра в кружке показывает, сколько мест рядом. Нажми, чтобы приблизить. Границы и береговая линия обобщены для обзорного масштаба.','Pins mark the centres of 3D scenes. A number groups nearby places. Select it to zoom in. Boundaries and shorelines are simplified for this regional overview.')+'</p><a target="_blank" rel="noopener" href="https://www.naturalearthdata.com/">Natural Earth · 1:10m</a><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles · AWS Open Data</a><p>© Mapzen, USGS, NASA, NOAA, GMTED, ETOPO1, SRTM, OpenStreetMap contributors.</p>');
+ view(mapMode);
+}
+function at(x,y,f,dx=0,dy=0){
+ const a=cx+(x-w/2)/scale,b=cy+(y-h/2)/scale;
+ zoom=clamp(zoom*f,1,30);
+ cx=a-(x+dx-w/2)/(fitScale*zoom);cy=b-(y+dy-h/2)/(fitScale*zoom);
+ if(zoom===1&&!dx&&!dy)reset();
+ else if(drag){scale=fitScale*zoom;redrawSoon()}
+ else paint()
+}
+$('#zi').onclick=()=>at(w/2,h/2,1.65);$('#zo').onclick=()=>at(w/2,h/2,1/1.65);$('#fit').onclick=reset;
+geo.addEventListener('keydown',e=>{
+ if(e.key==='Home')reset();else if(['+','=','-'].includes(e.key))at(w/2,h/2,e.key==='-'?1/1.65:1.65);
+ else if(e.key.startsWith('Arrow')){cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*65/scale;cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*65/scale;paint()}else return;
+ e.preventDefault()
+});
+geo.addEventListener('wheel',e=>{
+ if(zoom<=1&&e.deltaY>0&&!e.ctrlKey)return;
+ e.preventDefault();const r=geo.getBoundingClientRect();at(e.clientX-r.left,e.clientY-r.top,Math.exp(-clamp(e.deltaY,-150,150)*.0038))
+},{passive:false});
+const pointers=new Map();let startXY,drag=false,skipClick=0;
+const gesture=()=>{let [a,b]=pointers.values();return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(3,Math.hypot(a[0]-b[0],a[1]-b[1]))]:[a[0],a[1],1]};
+geo.addEventListener('pointerdown',e=>{
+ if(e.target.closest('.geoTools,#source')||e.button!==0||pointers.size>=2)return;
+ if(!pointers.size){drag=false;skipClick=0;startXY=[e.clientX,e.clientY]}
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===2)drag=true
+});
+window.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ if(!drag&&Math.hypot(e.clientX-startXY[0],e.clientY-startXY[1])<5)return;
+ drag=true;geo.classList.add('dragging');
+ const [x,y,d]=gesture();pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ const [u,v,q]=gesture(),r=geo.getBoundingClientRect();
+ at(x-r.left,y-r.top,q/d,u-x,v-y)
+});
+for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,e=>{
+ if(!pointers.delete(e.pointerId))return;
+ if(drag)skipClick=performance.now()+350;
+ if(!pointers.size){geo.classList.remove('dragging');drag=false}
+});
+geo.addEventListener('click',e=>{if(e.detail&&performance.now()<skipClick){e.preventDefault();e.stopPropagation()}},true);
+geo.addEventListener('dblclick',e=>{if(!e.target.closest('button')){const r=geo.getBoundingClientRect();at(e.clientX-r.left,e.clientY-r.top,2)}});
+document.fonts.ready.then(redrawSoon);
+
 function narrow(){
  const q=normal(search.value);let n=0;
  document.querySelectorAll('#cities article').forEach((el,i)=>{
  const c=towns[i];el.hidden=!!((areas.value&&areas.value!==c.tag)||!normal([c.ru,c.en,c.key,c.trip,c.tripEn,...c.stops.flat()].join(' ')).includes(q));
  if(!el.hidden)n++;
  });
- $('#found').textContent=n+' / '+towns.length;
+ $('#found').textContent=n+' / '+towns.length;regionFilter();
 }
 search.oninput=areas.onchange=narrow;
 function render(){
- search.placeholder=tr('Найти город или остановку','Find a place or tour stop');
+ search.placeholder=tr('Город или остановка','Place or stop');
  search.setAttribute('aria-label',search.placeholder);
  areas.setAttribute('aria-label',tr('Ландшафт','Landscape'));
  let last=areas.value;areas.replaceChildren(new Option(tr('Все районы','All areas'),''));
@@ -132,14 +465,14 @@ function render(){
  $('.close').setAttribute('aria-label',tr('Закрыть','Close'));
  $('.region').textContent=tr('Краснодарский край','Krasnodar Krai');
  $('h1').textContent=tr('Живая Кубань','Living Kuban');
- $('#intro').textContent=tr('46 локаций в 3D. Выбери карту или начни экскурсию с любой из 424 остановок.','Explore 46 places in 3D or start a guided tour at any of 424 stops.');
+ $('#intro').textContent=tr('Выбери одно из 46 мест на карте или начни экскурсию с любой из 424 остановок.','Explore 46 places in 3D or start a guided tour at any of 424 stops.');
  $('#hint').textContent=tr('Рельеф и улицы основаны на геоданных. Движение смоделировано.','Terrain and streets use geographic data. Movement is simulated.');
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.lang===lang)));
  $('#cities').innerHTML=towns.map((c,i)=>{
    const name=tr(c.ru,c.en),route=tr(c.trip,c.tripEn);
    return '<article id="'+c.key+'"><a class="poster" href="'+link(c)+'" aria-label="'+tr('Открыть карту','Open map')+' · '+name+'"><img loading="lazy" alt="" width="1152" height="720" src="'+c.pic+'"><div class="coord">'+icon('pin')+tr(c.tag,c.tagEn)+'</div><div class="bottom"><h2>'+name+'</h2><p>'+tr(c.copy,c.copyEn)+'</p><div class="link">'+tr('Открыть карту','Open map')+icon('arrow')+'</div></div></a><div class="row"><a class="route" href="'+link(c,1)+'" aria-label="'+tr('Экскурсия','Tour')+' · '+name+'">'+icon('route')+tr('Экскурсия','Guided tour')+'</a><button type="button" class="count" aria-label="'+tr('Остановки','Stops')+' · '+name+'">'+c.stops.length+tr(' остановок',' stops')+icon('arrow')+'</button></div><p class="name">'+escapeHTML(route)+'</p></article>'
  }).join('');
- document.querySelectorAll('h2').forEach(h=>h.classList.toggle('long',h.textContent.length>=13));narrow();
+ document.querySelectorAll('h2').forEach(h=>h.classList.toggle('long',h.textContent.length>=13));regionRender();narrow();
  document.querySelectorAll('.count').forEach((b,i)=>b.onclick=()=>{
   const c=towns[i];dialog(tr(c.ru,c.en)+' · '+tr('Экскурсия','Tour'),c.stops.map(([ru,en],j)=>'<a href="'+link(c,j+1)+'"><span>'+String(j+1).padStart(2,'0')+'</span>'+escapeHTML(tr(ru,en))+icon('arrow')+'</a>').join(''))
  });
@@ -152,7 +485,7 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.lang;
 const current=embedded&&towns.find(c=>c.key===query.get('city'));
 if(current){
  $('#loading').hidden=false;$('#loading strong').textContent=tr(current.ru,current.en);$('#loading p').textContent=tr('Открываем карту…','Opening map…');
-}else{render();if(location.hash){let c=towns.find(c=>'#'+c.key===location.hash);if(c)document.getElementById(c.key).scrollIntoView({block:'nearest'})}}
+}else{render();if(!mapMode&&location.hash){let c=towns.find(c=>'#'+c.key===location.hash);if(c)document.getElementById(c.key).scrollIntoView({block:'nearest'})}}
 </script>
 <!--DATA-->
 </body></html>
