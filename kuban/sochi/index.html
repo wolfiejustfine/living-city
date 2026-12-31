@@ -1,7 +1,21 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Живой Сочи · Living City</title>
+<title>Живой Сочи · Living City</title><link rel="modulepreload" href="./map-5dfbd254595ca158.js" fetchpriority="high"><link id="lc-terrain" rel="preload" href="./data/ddc6acefdc399135.bin" as="fetch" crossorigin><script>{
+ const q=new URLSearchParams(location.search),ratio=innerWidth/innerHeight;
+ if(!navigator.connection?.saveData&&ratio>=.44&&ratio<=2.1&&
+   [...q.keys()].every(n=>['from','lang','light','date','quality','inspect','wind'].includes(n))&&
+   ['auto','mini'].includes(q.get('quality')||'auto')){
+   const path="data/debf768f8bb9a152.bin";
+   const firstBlock=()=>fetch(path,{priority:'low'}).catch(()=>null);
+   if(innerWidth<=610){
+    const pending=window.__lcStart={path,response:null};
+    document.getElementById('lc-terrain').addEventListener('load',()=>{
+     if(window.__lcStart===pending)pending.response=firstBlock()
+    },{once:true});
+   }else window.__lcStart={path,response:firstBlock()}
+ }
+}</script>
 <link rel="canonical" href="https://wolfiejustfine.github.io/living-city/kuban/sochi/">
 <meta name="description" content="Живой Сочи — интерактивная 3D-карта. Морской вокзал, река Сочи и зелёные склоны.">
 <meta property="og:type" content="website">
@@ -275,17 +289,15 @@ body:has(#sims:not([hidden])) #watch{display:none}
 }
 @media(max-height:520px){#film #picker{padding:0 3px}#film #count{font-size:11px}}
 
-</style><link rel="icon" href="./skyline.svg"><link rel="modulepreload" href="./map-8452bb2a166bb54c.js"><link rel="preload" href="./data/0a4e451033ad1133.bin" as="fetch" crossorigin><script>{
- const q=new URLSearchParams(location.search),ratio=innerWidth/innerHeight;
- if(!navigator.connection?.saveData&&ratio>=.44&&ratio<=2.1&&
-   [...q.keys()].every(n=>['from','lang','light','date','quality','inspect','wind'].includes(n))&&
-   ['auto','mini'].includes(q.get('quality')||'auto')){
-   const path="data/debf768f8bb9a152.bin";
-   window.__lcStart={path,response:fetch(path,{priority:'low'}).catch(()=>null)}
- }
-}</script></head>
+</style><link rel="icon" href="./skyline.svg"></head>
 <body>
-<div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
+<div id="map"><canvas id="city" data-label="canvas"></canvas><script>{
+ if(innerWidth<=610&&window.WebGL2RenderingContext)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!document.body.dataset.engine&&!document.hidden)try{
+   document.getElementById('city').getContext('webgl2',{alpha:true,depth:false,stencil:false,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false})
+  }catch{}
+ }))
+}</script><div class="shade"></div></div>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 56" fill="none" stroke="#9de9d9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 32 17 18 26 26 32 23M51 25 61 14 79 31M7 40H75M12 40V32H32V27H50V32H70V40M36 27V20L41 15 46 20V27M41 15V4M41 33V40M19 33V40M26 33V40M56 33V40M63 33V40M4 47Q13 43 22 47T40 47T58 47T76 47"/></svg>
 <div><h1 data-i="title"></h1><a class="brand" href="https://world.pja.fyi/" target="_blank" rel="noopener"><span lang="ru">Часть Living World</span><span lang="en">Part of Living World</span></a></div></header>
 <div id="languages" class="glass" role="group" data-label="language"><button lang="ru" aria-label="Русский" id="ru">RU</button><button lang="en" aria-label="English" id="en">EN</button></div>
@@ -405,7 +417,7 @@ THE SOFTWARE.
 window.bootFailure=()=>{const en=document.documentElement.lang==='en';document.querySelector('#boot p').textContent=en?'Unable to load the map. Check your connection and WebGL 2 support.':'Карта не загрузилась. Проверьте соединение и поддержку WebGL 2.';const b=document.querySelector('#retry');b.textContent=en?'Try again':'Повторить';b.hidden=false};
 document.querySelector('#boot h2').textContent=document.documentElement.lang==='en'?'Living Sochi':'Живой Сочи';
 </script>
-<script type="module" src="./map-8452bb2a166bb54c.js" onerror="window.bootFailure()"></script>
+<script type="module" src="./map-5dfbd254595ca158.js" onerror="window.bootFailure()"></script>
 <template id="blood-license">MIT License
 
 Copyright (c) 2026 Anomaly

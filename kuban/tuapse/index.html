@@ -1,7 +1,21 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Живой Туапсе · Living City</title>
+<title>Живой Туапсе · Living City</title><link rel="modulepreload" href="./map-1c53cf36ae3d56b1.js" fetchpriority="high"><link id="lc-terrain" rel="preload" href="./data/17d4adcc2de70f13.bin" as="fetch" crossorigin><script>{
+ const q=new URLSearchParams(location.search),ratio=innerWidth/innerHeight;
+ if(!navigator.connection?.saveData&&ratio>=.44&&ratio<=2.1&&
+   [...q.keys()].every(n=>['from','lang','light','date','quality','inspect','wind'].includes(n))&&
+   ['auto','mini'].includes(q.get('quality')||'auto')){
+   const path="data/e32c652c6372516e.bin";
+   const firstBlock=()=>fetch(path,{priority:'low'}).catch(()=>null);
+   if(innerWidth<=610){
+    const pending=window.__lcStart={path,response:null};
+    document.getElementById('lc-terrain').addEventListener('load',()=>{
+     if(window.__lcStart===pending)pending.response=firstBlock()
+    },{once:true});
+   }else window.__lcStart={path,response:firstBlock()}
+ }
+}</script>
 <link rel="canonical" href="https://wolfiejustfine.github.io/living-city/kuban/tuapse/">
 <meta name="description" content="Живой Туапсе — интерактивная 3D-карта. Порт, долины рек и скала Киселёва.">
 <meta property="og:type" content="website">
@@ -299,17 +313,15 @@ aside.touring{width:min(360px,100vw - var(--p)*2)}
  #journey{letter-spacing:.04em}
 }
 @media(max-height:520px){body:has(aside.touring) #skystrip{top:14px}.touring #story{line-height:1.35;max-height:calc(100dvh - 175px);overflow:auto}}
-</style><link rel="icon" href="./skyline.svg"><link rel="modulepreload" href="./map-f07575eb87fbb5d4.js"><link rel="preload" href="./data/3b511b64087ceefb.bin" as="fetch" crossorigin><script>{
- const q=new URLSearchParams(location.search),ratio=innerWidth/innerHeight;
- if(!navigator.connection?.saveData&&ratio>=.44&&ratio<=2.1&&
-   [...q.keys()].every(n=>['from','lang','light','date','quality','inspect','wind'].includes(n))&&
-   ['auto','mini'].includes(q.get('quality')||'auto')){
-   const path="data/e32c652c6372516e.bin";
-   window.__lcStart={path,response:fetch(path,{priority:'low'}).catch(()=>null)}
- }
-}</script></head>
+</style><link rel="icon" href="./skyline.svg"></head>
 <body>
-<div id="map"><canvas id="city" data-label="canvas"></canvas><div class="shade"></div></div>
+<div id="map"><canvas id="city" data-label="canvas"></canvas><script>{
+ if(innerWidth<=610&&window.WebGL2RenderingContext)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!document.body.dataset.engine&&!document.hidden)try{
+   document.getElementById('city').getContext('webgl2',{alpha:true,depth:false,stencil:false,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false})
+  }catch{}
+ }))
+}</script><div class="shade"></div></div>
 <header><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 124 54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32 22 17l11 6 22-18 17 14 10-5 39 19M5 43h112M14 49h32m8 0h19m11 0h25"/><path d="M32 43V26l-7-3v20m1-18 26-9v12m-5 0h10m11 15-6-10h48l-8 10m-9-10v-6h8v6m-20 0v-4h-9v4"/></svg>
 <div><h1 data-i="title"></h1><a class="brand" href="https://world.pja.fyi/" target="_blank" rel="noopener"><span lang="ru">Часть Living World</span><span lang="en">Part of Living World</span></a></div></header>
 <div id="languages" class="glass" role="group" data-label="language"><button lang="ru" aria-label="Русский" id="ru">RU</button><button lang="en" aria-label="English" id="en">EN</button></div>
@@ -427,7 +439,7 @@ THE SOFTWARE.
 window.bootFailure=()=>{const en=document.documentElement.lang==='en';document.querySelector('#boot p').textContent=en?'Unable to load the map. Check your connection and WebGL 2 support.':'Карта не загрузилась. Проверьте соединение и поддержку WebGL 2.';const b=document.querySelector('#retry');b.textContent=en?'Try again':'Повторить';b.hidden=false};
 document.querySelector('#boot h2').textContent=document.documentElement.lang==='en'?'Living Tuapse':'Живой Туапсе';
 </script>
-<script type="module" src="./map-f07575eb87fbb5d4.js" onerror="window.bootFailure()"></script>
+<script type="module" src="./map-1c53cf36ae3d56b1.js" onerror="window.bootFailure()"></script>
 <template id="blood-license">MIT License
 
 Copyright (c) 2026 Anomaly
