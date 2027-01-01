@@ -1,19 +1,18 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Живой Туапсе · Living City</title><link rel="modulepreload" href="./map-1c53cf36ae3d56b1.js" fetchpriority="high"><link id="lc-terrain" rel="preload" href="./data/17d4adcc2de70f13.bin" as="fetch" crossorigin><script>{
+<title>Живой Туапсе · Living City</title><link rel="modulepreload" href="./map-ffd0a5925bc3d23b.js" fetchpriority="high"><link id="lc-terrain" rel="preload" href="./data/c5f6573c30229b5a.bin" as="fetch" crossorigin><script>{
  const q=new URLSearchParams(location.search),ratio=innerWidth/innerHeight;
  if(!navigator.connection?.saveData&&ratio>=.44&&ratio<=2.1&&
    [...q.keys()].every(n=>['from','lang','light','date','quality','inspect','wind'].includes(n))&&
    ['auto','mini'].includes(q.get('quality')||'auto')){
-   const path="data/e32c652c6372516e.bin";
-   const firstBlock=()=>fetch(path,{priority:'low'}).catch(()=>null);
-   if(innerWidth<=610){
-    const pending=window.__lcStart={path,response:null};
-    document.getElementById('lc-terrain').addEventListener('load',()=>{
-     if(window.__lcStart===pending)pending.response=firstBlock()
-    },{once:true});
-   }else window.__lcStart={path,response:firstBlock()}
+   const boot=window.__lcStart=new Map(),add=path=>boot.set(path,null);
+   add("data/beffc810522c2925.bin");
+   
+   const schedule=()=>{
+    for(const [path,p]of boot)if(p===null)boot.set(path,fetch(path,{priority:'low'}).catch(()=>null));
+   };
+   for(const el of document.querySelectorAll('#lc-terrain,link[rel=modulepreload]'))el.addEventListener('load',schedule,{once:true});
  }
 }</script>
 <link rel="canonical" href="https://wolfiejustfine.github.io/living-city/kuban/tuapse/">
@@ -316,7 +315,7 @@ aside.touring{width:min(360px,100vw - var(--p)*2)}
 </style><link rel="icon" href="./skyline.svg"></head>
 <body>
 <div id="map"><canvas id="city" data-label="canvas"></canvas><script>{
- if(innerWidth<=610&&window.WebGL2RenderingContext)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ if(window.WebGL2RenderingContext)requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(!document.body.dataset.engine&&!document.hidden)try{
    document.getElementById('city').getContext('webgl2',{alpha:true,depth:false,stencil:false,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false})
   }catch{}
@@ -439,7 +438,7 @@ THE SOFTWARE.
 window.bootFailure=()=>{const en=document.documentElement.lang==='en';document.querySelector('#boot p').textContent=en?'Unable to load the map. Check your connection and WebGL 2 support.':'Карта не загрузилась. Проверьте соединение и поддержку WebGL 2.';const b=document.querySelector('#retry');b.textContent=en?'Try again':'Повторить';b.hidden=false};
 document.querySelector('#boot h2').textContent=document.documentElement.lang==='en'?'Living Tuapse':'Живой Туапсе';
 </script>
-<script type="module" src="./map-1c53cf36ae3d56b1.js" onerror="window.bootFailure()"></script>
+<script type="module" src="./map-ffd0a5925bc3d23b.js" onerror="window.bootFailure()"></script>
 <template id="blood-license">MIT License
 
 Copyright (c) 2026 Anomaly
